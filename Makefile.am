@@ -1,6 +1,7 @@
 ACLOCAL_AMFLAGS = -I m4
 
-SUBDIRS = test
+# build the library before the test that links to it
+SUBDIRS = . test
 
 if ENABLE_GUI
   SUBDIRS += po gui
@@ -39,6 +40,7 @@ libscanmem_la_SOURCES = commands.c \
     maps.c \
     scanmem.c \
     scanroutines.c \
+    session.h \
     sets.h \
     sets.c \
     targetmem.c \
@@ -51,7 +53,7 @@ endif
 
 libscanmem_la_LIBADD = libutil.la
 
-libscanmem_la_LDFLAGS = -version-info 1:0:0 \
+libscanmem_la_LDFLAGS = -version-info 2:0:1 \
                         -export-symbols-regex '^sm_'
 
 # scanmem CLI

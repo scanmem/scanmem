@@ -1,0 +1,396 @@
+/*
+    Test the scan sessions and the scan undo of libscanmem
+
+    This library is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Lesser General Public License as published
+    by the Free Software Foundation; either version 3 of the License, or
+    (at your option) any later version.
+
+    This library is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Lesser General Public License for more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with this library.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+/* The scanned process is a child of this one, so that no root is needed even
+ * if ptrace_scope is 1. It shares no memory with this process: its values are
+ * changed with the `write` command, like a user would do. */
+
+#include <signal.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include "scanmem.h"
+
+#define CHECK(cond) \
+    do { \
+        if (!(cond)) { \
+            fprintf(stderr, "FAILED at line %d: %s\n", __LINE__, #cond); \
+            if (child > 0) kill(child, SIGKILL); \
+            exit(1); \
+        } \
+    } while (0)
+
+#define NUM_VALUES 64
+
+/* Computed at runtime, so that the executable does not contain the values
+ * themselves, which a scan would find as well */
+static volatile int32_t int_seed = 1234567890;
+static volatile float float_seed = 54320.125f;
+#define INT_VALUE (int_seed + 1)
+#define FLOAT_VALUE (float_seed + 1)
+
+/* Global, so that they are in .data, which is part of the default regions */
+static volatile int32_t int_values[NUM_VALUES] = { 1 };
+static volatile float float_values[NUM_VALUES] = { 1 };
+
+static pid_t child = -1;
+
+static void command(const char *cmd)
+{
+    sm_backend_exec_cmd(cmd);
+}
+
+/* Set up the active session for its first scan. The scope is limited to the
+ * heap and the executable, because AddressSanitizer reserves
+ * terabytes of other memory in the child. */
+static void prepare_session(const char *data_type)
+{
+    char cmd[100];
+    snprintf(cmd, sizeof(cmd), "option scan_data_type %s", data_type);
+    command(cmd);
+    command("option region_scan_level 1");
+    command("reset");
+
+    /* registers saved on the stack may hold copies of the test values */
+    for (element_t *np = sm_globals.regions->head; np; np = np->next) {
+        const region_t *region = np->data;
+        if (region->type == REGION_TYPE_STACK) {
+            snprintf(cmd, sizeof(cmd), "dregion %u", region->id);
+            command(cmd);
+            break;
+        }
+    }
+}
+
+static void set_int(int idx, int32_t value)
+{
+    char cmd[100];
+    snprintf(cmd, sizeof(cmd), "write int32 %lx %d",
+             (unsigned long)&int_values[idx], value);
+    command(cmd);
+}
+
+static void scan_int(int32_t value)
+{
+    char cmd[100];
+    snprintf(cmd, sizeof(cmd), "%d", value);
+    command(cmd);
+}
+
+/* A checksum over the addresses, flags and old values of all matches */
+static uint64_t matches_hash(void)
+{
+    const matches_and_old_values_swath *swath;
+    uint64_t hash = 14695981039346656037u;
+
+    if (sm_globals.matches == NULL)
+        return 0;
+
+    for (swath = sm_globals.matches->swaths; swath->first_byte_in_child;
+         swath = (const void *)&swath->data[swath->number_of_bytes]) {
+        for (size_t i = 0; i < swath->number_of_bytes; i++) {
+            uint64_t parts[] = { (uintptr_t)swath->first_byte_in_child + i,
+                                 swath->data[i].old_value,
+                                 swath->data[i].match_info };
+            for (size_t j = 0; j < 3; j++)
+                hash = (hash ^ parts[j]) * 1099511628211u;
+        }
+    }
+    return hash;
+}
+
+static void start_child(void)
+{
+    int ready[2];
+    char c = 0;
+
+    CHECK(pipe(ready) == 0);
+    child = fork();
+    CHECK(child != -1);
+
+    if (child == 0) {
+        for (int i = 0; i < NUM_VALUES; i++) {
+            int_values[i] = INT_VALUE;
+            float_values[i] = FLOAT_VALUE;
+        }
+        if (write(ready[1], &c, 1) != 1)
+            _exit(1);
+        while (true)
+            pause();
+    }
+
+    CHECK(read(ready[0], &c, 1) == 1);
+    close(ready[0]);
+    close(ready[1]);
+}
+
+static void select_child(void)
+{
+    char cmd[100];
+    snprintf(cmd, sizeof(cmd), "pid %d", child);
+    command(cmd);
+    CHECK(sm_globals.target == child);
+}
+
+static void test_sessions(void)
+{
+    sm_session_t *ints = sm_session_new();
+    sm_session_t *floats = sm_session_new();
+    unsigned long num_floats;
+    uint64_t floats_hash;
+
+    CHECK(ints && floats);
+
+    /* two sessions with different data types */
+    CHECK(sm_session_select(ints));
+    CHECK(!sm_is_scanned());
+    prepare_session("int32");
+    scan_int(INT_VALUE);
+    CHECK(sm_is_scanned());
+    CHECK(sm_get_num_matches() == NUM_VALUES);
+
+    CHECK(sm_session_select(floats));
+    CHECK(!sm_is_scanned());
+    CHECK(sm_get_num_matches() == 0);
+    CHECK(sm_get_scan_progress() == 0);
+    prepare_session("float32");
+    command("54321.125");
+    num_floats = sm_get_num_matches();
+    floats_hash = matches_hash();
+    CHECK(num_floats == NUM_VALUES);
+
+    /* a next scan in one leaves the other unchanged */
+    CHECK(sm_session_select(ints));
+    CHECK(sm_get_num_matches() == NUM_VALUES);
+    CHECK(sm_globals.options.scan_data_type == INTEGER32);
+    set_int(3, 99);
+    scan_int(99);
+    CHECK(sm_get_num_matches() == 1);
+
+    CHECK(sm_session_select(floats));
+    CHECK(sm_get_num_matches() == num_floats);
+    CHECK(matches_hash() == floats_hash);
+    CHECK(sm_globals.options.scan_data_type == FLOAT32);
+
+    /* the default session has not been touched either */
+    CHECK(sm_session_select(NULL));
+    CHECK(!sm_is_scanned());
+    CHECK(sm_globals.options.scan_data_type == ANYINTEGER);
+
+    /* only an inactive session can be freed, and not the default one */
+    CHECK(!sm_session_free(NULL));
+    CHECK(sm_session_select(ints));
+    CHECK(!sm_session_free(ints));
+    CHECK(sm_get_num_matches() == 1);
+    CHECK(sm_session_free(floats));
+    CHECK(!sm_session_select(floats));
+    CHECK(sm_session_select(NULL));
+    CHECK(sm_session_free(ints));
+
+    set_int(3, INT_VALUE);
+}
+
+static void test_undo_off(void)
+{
+    sm_session_t *session = sm_session_new();
+
+    CHECK(session && sm_session_select(session));
+    prepare_session("int32");
+    scan_int(INT_VALUE);
+    scan_int(INT_VALUE);
+    CHECK(sm_get_num_matches() == NUM_VALUES);
+    CHECK(sm_get_undo_count() == 0);
+    CHECK(!sm_undo_scan());
+    CHECK(sm_get_num_matches() == NUM_VALUES);
+
+    CHECK(sm_session_select(NULL));
+    CHECK(sm_session_free(session));
+}
+
+static void test_undo(void)
+{
+    sm_session_t *session = sm_session_new();
+    sm_session_t *other = sm_session_new();
+    unsigned long counts[5];
+    uint64_t hashes[5];
+    pid_t target;
+
+    sm_set_undo_enabled(true);
+
+    CHECK(other && sm_session_select(other));
+    prepare_session("int32");
+    scan_int(INT_VALUE);
+    CHECK(sm_get_undo_count() == 1);
+
+    CHECK(session && sm_session_select(session));
+    CHECK(sm_get_undo_count() == 0);
+    CHECK(!sm_undo_scan());
+    prepare_session("int32");
+
+    /* Each scan stores other values. The counts include a snapshot, and go
+     * down to one match. */
+    for (int i = 0; i < 5; i++) {
+        counts[i] = sm_get_num_matches();
+        hashes[i] = matches_hash();
+        CHECK(sm_get_undo_count() == (size_t)i);
+
+        if (i == 0) {
+            command("snapshot");
+            CHECK(sm_get_num_matches() > NUM_VALUES);
+        } else if (i == 1) {
+            scan_int(INT_VALUE);
+            CHECK(sm_get_num_matches() == NUM_VALUES);
+        } else if (i == 2) {
+            for (int j = 0; j < 10; j++)
+                set_int(j, 1000 + j);
+            command("!=");
+            CHECK(sm_get_num_matches() == 10);
+        } else if (i == 3) {
+            /* same matches, but new values */
+            for (int j = 0; j < 10; j++)
+                set_int(j, 2000 + j);
+            command("update");
+            CHECK(sm_get_num_matches() == 10);
+            CHECK(matches_hash() != hashes[3]);
+        } else {
+            scan_int(2004);
+            CHECK(sm_get_num_matches() == 1);
+        }
+    }
+    CHECK(sm_get_undo_count() == 5);
+
+    /* undo in one session leaves the other unchanged */
+    CHECK(sm_session_select(other));
+    CHECK(sm_get_undo_count() == 1);
+    CHECK(sm_undo_scan());
+    CHECK(!sm_is_scanned());
+    CHECK(sm_session_select(session));
+    CHECK(sm_get_undo_count() == 5);
+    CHECK(sm_get_num_matches() == 1);
+
+    /* several undos in a row, until the session is unscanned */
+    for (int i = 4; i >= 0; i--) {
+        CHECK(sm_undo_scan());
+        CHECK(sm_get_undo_count() == (size_t)i);
+        CHECK(sm_get_num_matches() == counts[i]);
+        CHECK(matches_hash() == hashes[i]);
+        CHECK(sm_is_scanned() == (i > 0));
+        CHECK(sm_get_scan_progress() == (i > 0 ? 1.0 : 0.0));
+    }
+    CHECK(!sm_undo_scan());
+
+    /* the restored old values are the ones to compare against */
+    for (int j = 0; j < 10; j++)
+        set_int(j, INT_VALUE);
+    scan_int(INT_VALUE);
+    CHECK(sm_get_num_matches() == NUM_VALUES);
+    set_int(5, INT_VALUE + 1);
+    command("update");
+    CHECK(sm_undo_scan());
+    command("+");
+    CHECK(sm_get_num_matches() == 1);
+    CHECK(sm_undo_scan());
+    set_int(5, INT_VALUE);
+
+    /* a next scan that finds nothing */
+    hashes[0] = matches_hash();
+    scan_int(987654321);
+    CHECK(sm_is_scanned());
+    CHECK(sm_get_num_matches() == 0);
+    CHECK(sm_undo_scan());
+    CHECK(sm_get_num_matches() == NUM_VALUES);
+    CHECK(matches_hash() == hashes[0]);
+
+    /* deleted matches come back with the scan before them */
+    scan_int(INT_VALUE);
+    command("delete 0..9");
+    CHECK(sm_get_num_matches() == NUM_VALUES - 10);
+    CHECK(sm_get_undo_count() == 2);
+    CHECK(sm_undo_scan());
+    CHECK(sm_get_num_matches() == NUM_VALUES);
+    CHECK(matches_hash() == hashes[0]);
+
+    /* a scan that cannot attach changes nothing. This process can never
+     * attach to itself. */
+    target = sm_globals.target;
+    sm_globals.target = getpid();
+    scan_int(INT_VALUE);
+    sm_globals.target = target;
+    CHECK(sm_get_num_matches() == NUM_VALUES);
+    CHECK(matches_hash() == hashes[0]);
+    CHECK(sm_get_undo_count() == 1);
+
+    /* reset only clears its own history */
+    CHECK(sm_session_select(other));
+    scan_int(INT_VALUE);
+    scan_int(INT_VALUE);
+    CHECK(sm_get_undo_count() == 2);
+    CHECK(sm_session_select(session));
+    command("reset");
+    CHECK(!sm_is_scanned());
+    CHECK(sm_get_undo_count() == 0);
+    CHECK(sm_session_select(other));
+    CHECK(sm_get_undo_count() == 2);
+
+    /* removing a region and taking a new snapshot also clear it */
+    command("dregion 0");
+    CHECK(sm_get_undo_count() == 0);
+    prepare_session("int32");
+    command("snapshot");
+    command("snapshot");
+    CHECK(sm_get_undo_count() == 1);
+    CHECK(sm_undo_scan());
+    CHECK(!sm_is_scanned());
+
+    /* turning undo off drops what was recorded */
+    scan_int(INT_VALUE);
+    CHECK(sm_get_undo_count() == 1);
+    sm_set_undo_enabled(false);
+    CHECK(sm_get_undo_count() == 0);
+    sm_set_undo_enabled(true);
+
+    /* Leave both sessions with matches and history, one of them inactive:
+     * sm_cleanup() has to free them, which AddressSanitizer checks */
+    scan_int(INT_VALUE);
+    CHECK(sm_session_select(session));
+    scan_int(INT_VALUE);
+    CHECK(sm_get_undo_count() == 1);
+}
+
+int main(void)
+{
+    start_child();
+
+    sm_set_backend();
+    CHECK(sm_init());
+    select_child();
+
+    test_sessions();
+    test_undo_off();
+    test_undo();
+
+    sm_cleanup();
+
+    kill(child, SIGKILL);
+    waitpid(child, NULL, 0);
+    return 0;
+}

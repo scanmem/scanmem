@@ -77,6 +77,21 @@ const char *sm_get_version(void);
 double sm_get_scan_progress(void);
 void sm_set_stop_flag(bool stop_flag);
 
+/* Scan sessions: each one has its own matches, regions, scan data type, region
+ * scan level and undo history. Commands always work on the active session. */
+typedef struct sm_session sm_session_t;
+
+sm_session_t *sm_session_new(void);             /* NULL on allocation failure */
+/* NULL selects the built-in default session. Returns false for an unknown session. */
+bool sm_session_select(sm_session_t *session);
+bool sm_session_free(sm_session_t *session);    /* refuses the active session */
+
+/* Scan undo, for the active session. Turning it off drops all history. */
+void sm_set_undo_enabled(bool enabled);  /* off by default */
+size_t sm_get_undo_count(void);          /* undo steps available */
+bool sm_undo_scan(void);                 /* false if there is nothing to undo */
+bool sm_is_scanned(void);                /* false before the first scan, even if undone back to it */
+
 /* ptrace.c */
 bool sm_detach(pid_t target);
 bool sm_setaddr(pid_t target, void *addr, const value_t *to);

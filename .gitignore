@@ -55,3 +55,6 @@ readline-*
 ncurses-*
 readline
 ncurses
+
+# Reference files
+reference/

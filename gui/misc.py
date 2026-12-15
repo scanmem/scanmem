@@ -19,10 +19,17 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+import glob
+import os
+import re
+import struct
+import sys
+
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
 from gi.repository import Gdk
+from gi.repository import GLib
 
 # check command syntax, data range etc.
 # return a valid scanmem command
@@ -165,6 +172,58 @@ def combobox_open_on_click(combobox):
     # the menu scrolled, with arrows over the first and last options
     combobox.set_wrap_width(1)
 
+# check if the theme gives `widget` light text, which means a dark background
+def has_dark_theme(widget):
+    text = widget.get_style_context().get_color(Gtk.StateFlags.NORMAL)
+    return 0.299 * text.red + 0.587 * text.green + 0.114 * text.blue > 0.5
+
+# set the theme of the application, `theme` is 'system', 'dark' or 'light'
+def set_theme(theme):
+    settings = Gtk.Settings.get_default()
+    # go back to the theme of the desktop, the others are derived from it
+    for name in ('gtk-theme-name', 'gtk-application-prefer-dark-theme', 'gtk-icon-theme-name'):
+        settings.reset_property(name)
+    if theme == 'system':
+        return
+    dark = (theme == 'dark')
+
+    # A theme may have its dark variant inside, or as a separate theme with a
+    # suffix, or not at all. The CSS of the user can also set fixed colors. So
+    # look at the result, and use the default theme of GTK if nothing else fits.
+    system_name = settings.props.gtk_theme_name
+    candidates = [system_name] + _get_theme_variants(system_name, dark)
+    settings.props.gtk_application_prefer_dark_theme = dark
+    for name in [n for n in candidates if _is_gtk_theme_installed(n)] + ['Adwaita']:
+        settings.props.gtk_theme_name = name
+        window = Gtk.Window() # existing widgets may not be up to date yet
+        is_dark = has_dark_theme(window)
+        window.destroy()
+        if is_dark == dark:
+            break
+
+    # many icons have a fixed color, which must fit the background
+    for name in _get_theme_variants(settings.props.gtk_icon_theme_name, dark):
+        if _is_icon_theme_installed(name):
+            settings.props.gtk_icon_theme_name = name
+            break
+
+# possible names of the dark or light variant of a theme, e.g. Breeze and Breeze-Dark
+def _get_theme_variants(name, dark):
+    base = re.sub('[-_](dark|light)$', '', name, flags=re.IGNORECASE)
+    suffixes = ('-dark', '-Dark') if dark else ('-light', '-Light')
+    return [base + suffix for suffix in suffixes] + [base]
+
+# GTK silently uses its default theme instead of a missing one
+def _is_gtk_theme_installed(name):
+    dirs = [os.path.join(GLib.get_home_dir(), '.themes')]
+    dirs += [os.path.join(d, 'themes') for d in [GLib.get_user_data_dir()] + GLib.get_system_data_dirs()]
+    return any(glob.glob(os.path.join(glob.escape(os.path.join(d, name)), 'gtk-3.*', 'gtk.css'))
+               for d in dirs)
+
+def _is_icon_theme_installed(name):
+    return any(os.path.isfile(os.path.join(d, name, 'index.theme'))
+               for d in Gtk.IconTheme.get_default().get_search_path())
+
 # sort column according to datatype (callback for TreeView)
 def value_compare(treemodel, iter1, iter2, user_data):
     sort_col, isnumeric = user_data
@@ -189,12 +248,13 @@ def format16(col, cell, model, iter, hex_col):
 
 # append a column to `treeview`, with given `title`
 # keyword parameters
+#   data_func -- if not None, called to set up the renderer of each row
 #   renderer_class -- default: Gtk.CellRendererText
 #   attributes --  if not None, will be applied to renderer
 #   properties -- if not None, will be applied to renderer
 #   signals -- if not None, will be connected to renderer
 # the latter two should be a list of tuples, i.e.  ((name1, value1), (name2, value2))
-def treeview_append_column(treeview, title, sort_id=None, resizable=True, hex_col=None, **kwargs):
+def treeview_append_column(treeview, title, sort_id=None, resizable=True, hex_col=None, data_func=None, **kwargs):
     renderer_class = kwargs.get('renderer_class', Gtk.CellRendererText)
     attributes = kwargs.get('attributes')
     properties = kwargs.get('properties')
@@ -209,6 +269,8 @@ def treeview_append_column(treeview, title, sort_id=None, resizable=True, hex_co
     column.pack_start(renderer, True)
     if hex_col is not None:
         column.set_cell_data_func(renderer, format16, hex_col)
+    elif data_func is not None:
+        column.set_cell_data_func(renderer, data_func)
     if attributes:
         for k,v in attributes:
             column.add_attribute(renderer, k, v)
@@ -236,3 +298,18 @@ def encode(unicode_string, errors='strict'):
 # Convert codepoints to integers byte by byte
 def str2bytes(string):
     return bytes(string)
+
+# check if the raw bytes `data` of a match are what scanmem listed as `listed`
+# scanmem rounds floats, lists most integers as unsigned, and replaces the
+# unprintable characters of strings, so the text can differ from our own
+def is_listed_value(typename, data, listed):
+    if typename == 'bytearray':
+        return listed.split() == ['%02x' % (i,) for i in data]
+    if typename == 'string':
+        return listed == ''.join(chr(i) if 0x20 <= i < 0x7f else '.' for i in data)
+    if typename.startswith('float'):
+        value = struct.unpack('f' if typename == 'float32' else 'd', data)[0]
+        return listed.replace('-nan', 'nan') == '%g' % (value,)
+    # integers
+    return int(listed) in (int.from_bytes(data, sys.byteorder, signed=False),
+                           int.from_bytes(data, sys.byteorder, signed=True))

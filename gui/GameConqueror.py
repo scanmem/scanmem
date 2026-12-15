@@ -36,8 +36,10 @@ import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
 from gi.repository import Gdk
+from gi.repository import GdkPixbuf
 from gi.repository import GObject
 from gi.repository import GLib
+from gi.repository import Pango
 
 from consts import *
 from hexview import HexView
@@ -59,6 +61,17 @@ PROGRESS_INTERVAL = 100 # for scan progress updates
 DATA_WORKER_INTERVAL = 500 # for read(update)/write(lock)
 HEXEDIT_SPAN = 1024 # hexview half-height
 SCAN_RESULT_LIST_LIMIT = 10000 # maximal number of entries that can be displayed
+FONT_SIZE = 9 # in points, the font family is the one of the desktop
+PROGRESSBAR_HEIGHT = 14 # in pixels
+LOGO_SIZE = 36 # in pixels, the height of the row with the process label and the progress bar
+TAB_NAME_MAX_CHARS = 20 # longer tab names are ellipsized
+# text color of scan results whose value changed since the last scan
+CHANGED_COLOR_ON_LIGHT = '#c01c28'
+CHANGED_COLOR_ON_DARK = '#ff8078' # plain red is hard to read on a dark background
+
+# SETTINGS has the defaults, this file has what was changed in the settings dialog
+SETTINGS_FILE = os.path.join(GLib.get_user_config_dir(), 'gameconqueror', 'settings.json')
+THEMES = ['system', 'dark', 'light']
 
 SCAN_VALUE_TYPES = ['int', 'int8', 'int16', 'int32', 'int64', 'float', 'float32', 'float64', 'number', 'bytearray', 'string']
 
@@ -150,10 +163,42 @@ def _read_proc_username(pid):
     return ''
 
 
+class ScanTab():
+    """
+    The state of one scan tab. The scan widgets are shared by all tabs, so the
+    inputs of the current tab are only up to date here after switching away.
+    """
+    def __init__(self, name, session, data_type, search_scope):
+        self.name = name
+        self.session = session # of the backend
+        self.is_first_scan = True
+        self.search_text = ''
+        self.data_type = data_type
+        self.search_scope = search_scope
+        # liststore contents:           addr,                value, type, valid, offset,              region type, match_id,
+        self.liststore = Gtk.ListStore(GObject.TYPE_UINT64, str,   str,  bool,  GObject.TYPE_UINT64, str,         int,
+        #                              value as listed by the last scan, unchanged live value (None if not seen yet), changed
+                                       str,                              str,                                         bool)
+
+        self.page = Gtk.Box() # always empty, the notebook is only used for its tabs
+        self.page.show()
+        self.label = None
+        self.close_button = None
+        self.rename_on_release = False # set by a double click
+
+
 class GameConqueror():
     def __init__(self):
         ##################################
         # init GUI
+        gtk_settings = Gtk.Settings.get_default()
+        font = Pango.FontDescription(gtk_settings.props.gtk_font_name)
+        font.set_size(FONT_SIZE * Pango.SCALE)
+        gtk_settings.props.gtk_font_name = font.to_string()
+
+        self.load_settings()
+        misc.set_theme(SETTINGS['theme'])
+
         self.builder = Gtk.Builder()
         self.builder.set_translation_domain(GETTEXT_PACKAGE)
         self.builder.add_from_file(os.path.join(WORK_DIR, 'GameConqueror.ui'))
@@ -163,9 +208,18 @@ class GameConqueror():
         self.about_dialog = self.builder.get_object('AboutDialog')
         # set version
         self.about_dialog.set_version(VERSION)
+        self.valuehelp_window = self.builder.get_object('ValueHelp_Window')
 
         self.process_list_dialog = self.builder.get_object('ProcessListDialog')
         self.addcheat_dialog = self.builder.get_object('AddCheatDialog')
+
+        # init settings dialog
+        self.settings_dialog = self.builder.get_object('SettingsDialog')
+        self.theme_radiobuttons = {'system': self.builder.get_object('ThemeSystem_RadioButton'),
+                                   'dark': self.builder.get_object('ThemeDark_RadioButton'),
+                                   'light': self.builder.get_object('ThemeLight_RadioButton')}
+        # signals are not connected yet, so this does not save the settings
+        self.theme_radiobuttons[SETTINGS['theme']].set_active(True)
 
         # init memory editor
         self.memoryeditor_window = self.builder.get_object('MemoryEditor_Window')
@@ -183,11 +237,22 @@ class GameConqueror():
         
         self.scanoption_frame = self.builder.get_object('ScanOption_Frame')
         self.scanprogress_progressbar = self.builder.get_object('ScanProgress_ProgressBar')
+        # themes draw the bar only a few pixels high, and only CSS can change that
+        css = Gtk.CssProvider()
+        css.load_from_data(('#ScanProgress_ProgressBar trough, #ScanProgress_ProgressBar progress'
+                            ' { min-height: %dpx; }' % PROGRESSBAR_HEIGHT).encode())
+        Gtk.StyleContext.add_provider_for_screen(self.main_window.get_screen(), css,
+                                                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.builder.get_object('Logo_Image').set_from_pixbuf(
+            GdkPixbuf.Pixbuf.new_from_file_at_size(os.path.join(WORK_DIR, 'GameConqueror_72x72.png'),
+                                                   LOGO_SIZE, LOGO_SIZE))
         self.input_box = self.builder.get_object('Value_Input')
 
         self.scan_button = self.builder.get_object('Scan_Button')
         self.stop_button = self.builder.get_object('Stop_Button')
         self.reset_button = self.builder.get_object('Reset_Button')
+        self.undo_button = self.builder.get_object('Undo_Button')
+        self.scantabs_notebook = self.builder.get_object('ScanTabs_Notebook')
 
         ###
         # Set scan data type
@@ -211,17 +276,15 @@ class GameConqueror():
 
         # init scanresult treeview
         # we may need a cell data func here
-        # create model
+        # its model belongs to the current scan tab, see switch_to_tab
         self.scanresult_tv = self.builder.get_object('ScanResult_TreeView')
-        # liststore contents:                     addr,                value, type, valid, offset,              region type, match_id
-        self.scanresult_liststore = Gtk.ListStore(GObject.TYPE_UINT64, str,   str,  bool,  GObject.TYPE_UINT64, str,         int)
-        self.scanresult_tv.set_model(self.scanresult_liststore)
         # init columns
         misc.treeview_append_column(self.scanresult_tv, _('Address'), 0, hex_col=0,
                                     attributes=(('text',0),),
                                     properties = (('family', 'monospace'),)
                                    )
         misc.treeview_append_column(self.scanresult_tv, _('Value'), 1,
+                                    data_func=self.scanresult_value_data_func,
                                     attributes=(('text',1),),
                                     properties = (('family', 'monospace'),)
                                    )
@@ -233,6 +296,10 @@ class GameConqueror():
                                     attributes=(('text',5),),
                                     properties = (('family', 'monospace'),)
                                    )
+
+        # the color of changed values follows the theme
+        self.scanresult_tv.connect('style-updated', self.scanresult_style_updated_cb)
+        self.scanresult_style_updated_cb(self.scanresult_tv)
 
         # init CheatList TreeView
         self.cheatlist_tv = self.builder.get_object('CheatList_TreeView')
@@ -311,9 +378,11 @@ class GameConqueror():
 
 
         # get list of things to be disabled during scan
+        # the undo button is not one of them, since it may have to stay disabled after it
         self.disablelist = [self.cheatlist_tv,
+                            self.scantabs_notebook,
                             self.scanresult_tv,
-                            self.builder.get_object('processGrid'),
+                            self.builder.get_object('SelectProcess_Button'),
                             self.value_input,
                             self.reset_button,
                             self.builder.get_object('buttonGrid'),
@@ -349,8 +418,16 @@ class GameConqueror():
         misc.menu_append_item(self.cheatlist_popup, _('Remove this entry'), self.cheatlist_popup_cb, 'remove_entry')
         self.cheatlist_popup.show_all()
 
+        # init popup menu for scan tabs
+        self.scantab_popup = Gtk.Menu()
+        self.scantab_popup_tab = None # the tab it was opened for
+        misc.menu_append_item(self.scantab_popup, _('Rename tab'), self.scantab_popup_cb, 'rename')
+        misc.menu_append_item(self.scantab_popup, _('Close tab'), self.scantab_popup_cb, 'close')
+        self.scantab_popup.show_all()
+
         self.builder.connect_signals(self)
         self.main_window.connect('destroy', self.exit)
+        self.main_window.connect('key-press-event', self.main_window_key_press_event_cb)
 
         ###########################
         # init others (backend, flag...)
@@ -360,12 +437,32 @@ class GameConqueror():
         self.exit_flag = False # currently for data_worker only, other 'threads' may also use this flag
 
         self.backend = Scanmem(os.path.join(LIBDIR, 'libscanmem.so.1'))
-        self.check_backend_version()
-        self.is_first_scan = True
-        GLib.timeout_add(DATA_WORKER_INTERVAL, self.data_worker)
         self.command_lock = threading.RLock()
         self.progress_watcher_id = None
 
+        # init scan tabs, this needs the backend
+        # the order of the tabs is only known by the notebook, since they can be dragged
+        self.scan_tabs = {} # notebook page -> ScanTab
+        self.scan_tab_counter = 0 # for the default names
+        self.current_tab = None
+        self.add_tab()
+
+        self.check_backend_version()
+        GLib.timeout_add(DATA_WORKER_INTERVAL, self.data_worker)
+
+    # these belong to the current tab
+
+    @property
+    def scanresult_liststore(self):
+        return self.current_tab.liststore
+
+    @property
+    def is_first_scan(self):
+        return self.current_tab.is_first_scan
+
+    @is_first_scan.setter
+    def is_first_scan(self, value):
+        self.current_tab.is_first_scan = value
 
     ###########################
     # GUI callbacks
@@ -547,10 +644,51 @@ class GameConqueror():
         self.reset_scan()
         return True
 
+    def Undo_Button_clicked_cb(self, button, data=None):
+        self.undo_scan()
+        return True
+
+    def NewTab_Button_clicked_cb(self, button, data=None):
+        self.add_tab()
+        return True
+
+    def ScanTabs_Notebook_switch_page_cb(self, notebook, page, page_num, data=None):
+        # This is called before the notebook changes its current page.
+        # It also happens while the window is destroyed, when the backend is gone.
+        if not self.exit_flag:
+            self.switch_to_tab(self.scan_tabs[page])
+
     def Logo_EventBox_button_release_event_cb(self, widget, data=None):
         self.about_dialog.run()
         self.about_dialog.hide()
         return True
+
+    # Settings, they are applied and saved immediately
+
+    def Settings_Button_clicked_cb(self, button, data=None):
+        self.settings_dialog.run()
+        self.settings_dialog.hide()
+        return True
+
+    def Theme_RadioButton_toggled_cb(self, radiobutton, data=None):
+        # this is also called for the button that is switched off
+        if not radiobutton.get_active():
+            return
+        for theme, button in self.theme_radiobuttons.items():
+            if button is radiobutton:
+                SETTINGS['theme'] = theme
+        misc.set_theme(SETTINGS['theme'])
+        self.save_settings()
+
+    # not modal, so it can stay open while typing in the value input
+    def ValueHelp_Button_clicked_cb(self, button, data=None):
+        self.valuehelp_window.present()
+
+    def valuehelp_key_press_event_cb(self, window, event, data=None):
+        pressedkey = Gdk.keyval_name(event.keyval)
+        if pressedkey == 'Escape' or \
+           (pressedkey == 'w' and (event.state & Gdk.ModifierType.CONTROL_MASK)):
+            window.hide()
 
     # Process list
 
@@ -648,10 +786,71 @@ class GameConqueror():
 
     # Main window
 
+    def main_window_key_press_event_cb(self, window, event, data=None):
+        pressedkey = Gdk.keyval_name(Gdk.keyval_to_lower(event.keyval))
+        modifiers = event.state & Gtk.accelerator_get_default_mod_mask()
+        if modifiers == 0 and pressedkey == 'F2':
+            action = lambda: self.rename_tab(self.current_tab)
+        elif modifiers != Gdk.ModifierType.CONTROL_MASK:
+            return False
+        elif pressedkey == 't':
+            action = self.add_tab
+        elif pressedkey == 'w':
+            action = lambda: self.close_tab(self.current_tab)
+        elif pressedkey in {'Page_Up', 'KP_Page_Up'}:
+            action = self.scantabs_notebook.prev_page
+        elif pressedkey in {'Page_Down', 'KP_Page_Down'}:
+            action = self.scantabs_notebook.next_page
+        else:
+            return False
+        # the backend can only work on one tab at a time
+        if not self.is_scanning:
+            action()
+        return True
+
+    # The left button must be passed on to the notebook, which needs it for
+    # switching and dragging tabs
+    def scantab_button_press_event_cb(self, eventbox, event, tab):
+        tab.rename_on_release = (event.button == 1 and event.type == Gdk.EventType._2BUTTON_PRESS)
+        if event.button == 3 and event.type == Gdk.EventType.BUTTON_PRESS:
+            self.scantab_popup_tab = tab
+            self.scantab_popup.popup(None, None, None, None, event.button, event.get_time())
+            return True
+        return False
+
+    # A press may start a drag, and a dialog opened before the release would
+    # leave the tab stuck to the pointer. So wait until the notebook has seen it.
+    def scantab_button_release_event_cb(self, eventbox, event, tab):
+        if event.button == 1 and tab.rename_on_release:
+            tab.rename_on_release = False
+            GLib.idle_add(self.rename_tab, tab)
+        return False
+
+    def scantab_popup_cb(self, menuitem, data=None):
+        if data == 'rename':
+            self.rename_tab(self.scantab_popup_tab)
+        elif data == 'close':
+            self.close_tab(self.scantab_popup_tab)
+        return True
+
     def cheatlist_edit_start(self, a, b, c):
         self.cheatlist_editing = True
     def cheatlist_edit_cancel(self, a):
         self.cheatlist_editing = False
+
+    def scanresult_style_updated_cb(self, treeview, data=None):
+        is_dark = misc.has_dark_theme(treeview)
+        self.changed_color = CHANGED_COLOR_ON_DARK if is_dark else CHANGED_COLOR_ON_LIGHT
+
+    # mark the values that changed since the last scan (callback for TreeView)
+    def scanresult_value_data_func(self, column, cell, model, iter, data=None):
+        changed = model.get_value(iter, 9)
+        cell.set_property('weight', Pango.Weight.BOLD if changed else Pango.Weight.NORMAL)
+        # selected rows keep the text color that fits their background
+        if changed and not self.scanresult_tv.get_selection().iter_is_selected(iter):
+            cell.set_property('foreground', self.changed_color)
+        else:
+            cell.set_property('foreground-set', False)
 
     def scanresult_delete_selected_matches(self, menuitem, data=None):
         (model, pathlist) = self.scanresult_tv.get_selection().get_selected_rows()
@@ -825,6 +1024,23 @@ class GameConqueror():
 
     ############################
     # core functions
+    def load_settings(self):
+        try:
+            with open(SETTINGS_FILE, 'r') as f:
+                theme = json.load(f)['theme']
+        except (OSError, ValueError, KeyError, TypeError):
+            return # not saved yet, or damaged
+        if theme in THEMES:
+            SETTINGS['theme'] = theme
+
+    def save_settings(self):
+        try:
+            os.makedirs(os.path.dirname(SETTINGS_FILE), exist_ok=True)
+            with open(SETTINGS_FILE, 'w') as f:
+                json.dump({'theme': SETTINGS['theme']}, f)
+        except OSError as e:
+            self.show_error(_('Cannot save the settings: %s') % (e,))
+
     def show_error(self, msg):
         dialog = Gtk.MessageDialog(transient_for=self.main_window,
                                    modal=True,
@@ -833,6 +1049,144 @@ class GameConqueror():
                                    text=msg)
         dialog.run()
         dialog.destroy()
+
+    # scan tabs
+
+    # add a tab after the existing ones and switch to it
+    def add_tab(self):
+        self.scan_tab_counter += 1
+        tab = ScanTab(_('Scan %d') % (self.scan_tab_counter,),
+                      self.backend.new_session(),
+                      self.scan_data_type_combobox.get_active_text(),
+                      self.search_scope_scale.get_value())
+        self.scan_tabs[tab.page] = tab
+
+        # the first page is switched to right when it is added
+        num = self.scantabs_notebook.append_page(tab.page, self.build_tab_label(tab))
+        self.scantabs_notebook.set_tab_reorderable(tab.page, True)
+        self.scantabs_notebook.set_current_page(num)
+        self.update_close_buttons()
+
+    def build_tab_label(self, tab):
+        tab.label = Gtk.Label()
+        tab.close_button = Gtk.Button.new_from_icon_name('window-close', Gtk.IconSize.MENU)
+        tab.close_button.set_relief(Gtk.ReliefStyle.NONE)
+        tab.close_button.set_can_focus(False)
+        tab.close_button.set_tooltip_text(_('Close tab'))
+        tab.close_button.connect('clicked', lambda button: self.close_tab(tab))
+
+        box = Gtk.Box(spacing=2)
+        box.pack_start(tab.label, True, True, 0)
+        box.pack_start(tab.close_button, False, False, 0)
+
+        eventbox = Gtk.EventBox()
+        eventbox.set_visible_window(False)
+        eventbox.add(box)
+        eventbox.connect('button-press-event', self.scantab_button_press_event_cb, tab)
+        eventbox.connect('button-release-event', self.scantab_button_release_event_cb, tab)
+        eventbox.show_all()
+
+        self.set_tab_name(tab, tab.name)
+        return eventbox
+
+    def set_tab_name(self, tab, name):
+        tab.name = name
+        tab.label.set_text(name)
+        tab.label.set_tooltip_text(name)
+        # A notebook gives its tabs their minimum size, which is almost nothing
+        # for a label that can be ellipsized. So only do this to long names.
+        if len(name) > TAB_NAME_MAX_CHARS:
+            tab.label.set_ellipsize(gi.repository.Pango.EllipsizeMode.END)
+            tab.label.set_width_chars(TAB_NAME_MAX_CHARS)
+        else:
+            tab.label.set_ellipsize(gi.repository.Pango.EllipsizeMode.NONE)
+            tab.label.set_width_chars(-1)
+
+    # the last tab cannot be closed
+    def update_close_buttons(self):
+        closable = len(self.scan_tabs) > 1
+        for tab in self.scan_tabs.values():
+            tab.close_button.set_sensitive(closable)
+        self.scantab_popup.get_children()[-1].set_sensitive(closable)
+
+    def rename_tab(self, tab):
+        dialog = Gtk.Dialog(title=_('Rename tab'), transient_for=self.main_window, modal=True)
+        dialog.add_button(_('_Cancel'), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_('_OK'), Gtk.ResponseType.OK)
+        dialog.set_default_response(Gtk.ResponseType.OK)
+
+        entry = Gtk.Entry(text=tab.name, activates_default=True, hexpand=True)
+        box = Gtk.Box(spacing=5, border_width=10)
+        box.pack_start(Gtk.Label(label=_('Tab name:')), False, False, 0)
+        box.pack_start(entry, True, True, 0)
+        box.show_all()
+        dialog.get_content_area().add(box)
+        entry.grab_focus() # this selects the text
+
+        response = dialog.run()
+        name = entry.get_text().strip()
+        dialog.destroy()
+        if response == Gtk.ResponseType.OK and name:
+            self.set_tab_name(tab, name)
+
+    def close_tab(self, tab):
+        if len(self.scan_tabs) <= 1:
+            return
+        if not tab.is_first_scan:
+            dialog = Gtk.MessageDialog(transient_for=self.main_window,
+                                       modal=True,
+                                       message_type=Gtk.MessageType.QUESTION,
+                                       buttons=Gtk.ButtonsType.NONE,
+                                       text=_('Close "%s"? Its matches will be lost.') % (tab.name,))
+            dialog.add_button(_('_Cancel'), Gtk.ResponseType.CANCEL)
+            dialog.add_button(_('_Close'), Gtk.ResponseType.OK)
+            dialog.set_default_response(Gtk.ResponseType.OK)
+            response = dialog.run()
+            dialog.destroy()
+            if response != Gtk.ResponseType.OK:
+                return
+
+        # if this is the current tab, removing its page switches to another one,
+        # and only then its session can be freed
+        self.scantabs_notebook.remove_page(self.scantabs_notebook.page_num(tab.page))
+        del self.scan_tabs[tab.page]
+        with self.command_lock:
+            self.backend.free_session(tab.session)
+        self.update_close_buttons()
+
+    # Swap the contents of the shared scan widgets.
+    # Only for the switch-page signal, use the notebook to change the tab.
+    def switch_to_tab(self, tab):
+        old_tab = self.current_tab
+        if tab is old_tab:
+            return
+        if old_tab is not None:
+            old_tab.search_text = self.value_input.get_text()
+            old_tab.data_type = self.scan_data_type_combobox.get_active_text()
+            old_tab.search_scope = self.search_scope_scale.get_value()
+
+        with self.command_lock:
+            self.backend.select_session(tab.session)
+        self.current_tab = tab
+
+        self.scanresult_tv.set_model(tab.liststore)
+        self.value_input.set_text(tab.search_text)
+        misc.combobox_set_active_item(self.scan_data_type_combobox, tab.data_type)
+        self.search_scope_scale.set_value(tab.search_scope)
+        self.update_found_count()
+        self.update_scan_state()
+        self.value_input.grab_focus()
+
+    # reset all tabs but the current one
+    def reset_other_tabs(self):
+        with self.command_lock:
+            for tab in self.scan_tabs.values():
+                if tab is not self.current_tab:
+                    self.backend.select_session(tab.session)
+                    self.backend.send_command('reset')
+                    tab.liststore.clear()
+                    tab.is_first_scan = True
+            self.backend.select_session(self.current_tab.session)
 
     # return None if unknown
     def get_pointer_width(self):
@@ -983,6 +1337,8 @@ class GameConqueror():
         with self.command_lock:
             self.backend.send_command('pid %d' % (pid,))
             self.reset_scan()
+            # the addresses in the other tabs do not apply to this process either
+            self.reset_other_tabs()
 
         # unlock all entries in cheat list
         for i in range(len(self.cheatlist_liststore)):
@@ -1017,10 +1373,29 @@ class GameConqueror():
             self.backend.send_command('reset')
             self.update_scan_result()
 
-        self.scanprogress_progressbar.set_fraction(0.0)
-        self.scanoption_frame.set_sensitive(True)
-        self.is_first_scan = True
+        self.update_scan_state()
         self.value_input.grab_focus()
+
+    # go back to the state before the last scan of the current tab
+    def undo_scan(self):
+        if self.is_scanning:
+            return
+        with self.command_lock:
+            self.backend.undo_scan()
+            self.update_scan_result()
+        self.update_scan_state()
+        self.value_input.grab_focus()
+
+    # make the widgets match the scan state of the current tab
+    def update_scan_state(self):
+        # this is also False if the first scan was undone or could not be started
+        self.is_first_scan = not self.backend.is_scanned()
+        self.scanoption_frame.set_sensitive(self.is_first_scan)
+        self.scanprogress_progressbar.set_fraction(self.backend.get_scan_progress())
+        self.update_undo_button()
+
+    def update_undo_button(self):
+        self.undo_button.set_sensitive(self.backend.get_undo_count() > 0)
 
     def apply_scan_settings (self):
         # scan data type
@@ -1062,6 +1437,7 @@ class GameConqueror():
         # disable set of widgets interfering with the scan
         for wid in self.disablelist:
             wid.set_sensitive(False)
+        self.undo_button.set_sensitive(False)
         
         # Replace scan_button with stop_button
         self.scan_button.set_visible(False)
@@ -1088,8 +1464,6 @@ class GameConqueror():
     def _on_scan_finished(self):
         GLib.source_remove(self.progress_watcher_id)
 
-        self.scanprogress_progressbar.set_fraction(1.0)
-
         # enable set of widgets interfering with the scan
         for wid in self.disablelist:
             wid.set_sensitive(True)
@@ -1102,12 +1476,17 @@ class GameConqueror():
 
         self.is_scanning = False
         self.update_scan_result()
+        self.update_scan_state()
 
         return False  # one-shot
 
-    def update_scan_result(self):
+    def update_found_count(self):
         match_count = self.backend.get_match_count()
         self.found_count_label.set_text(_('Found: %d') % (match_count,))
+        return match_count
+
+    def update_scan_result(self):
+        match_count = self.update_found_count()
         if (match_count > SCAN_RESULT_LIST_LIMIT) or (self.backend.process_is_dead(self.pid)):
             self.scanresult_liststore.clear()
         else:
@@ -1129,8 +1508,8 @@ class GameConqueror():
                 # Still 5x faster even with the extra baggage
                 addr.set_uint64(int(addr_str, 16))
                 off.set_uint64(int(off_str, 16))
-                self.scanresult_liststore.insert_with_valuesv(-1, [0, 1, 2, 3, 4, 5, 6], [addr, val, t, True, off, rt, mid])
-                # self.scanresult_liststore.append([addr, val, t, True, off, rt, mid])
+                self.scanresult_liststore.insert_with_valuesv(-1, [0, 1, 2, 3, 4, 5, 6, 7], [addr, val, t, True, off, rt, mid, val])
+                # self.scanresult_liststore.append([addr, val, t, True, off, rt, mid, val, None, False])
             self.scanresult_tv.set_model(self.scanresult_liststore)
 
     # return range(r1, r2) where all rows between r1 and r2 (EXCLUSIVE) are visible
@@ -1170,10 +1549,19 @@ class GameConqueror():
                     row = self.scanresult_liststore[i]
                     addr, cur_value, scanmem_type, valid = row[:4]
                     if valid:
-                        new_value = self.read_value(addr, TYPENAMES_S2G[scanmem_type.split(' ', 1)[0]], cur_value)
-                        if new_value is not None:
-                            row[1] = str(new_value)
+                        scan_value, unchanged_value = row[7], row[8]
+                        typestr = TYPENAMES_S2G[scanmem_type.split(' ', 1)[0]]
+                        # the size is taken from the scanned value, the one of a decoded string may differ
+                        data = self.read_memory(addr, self.get_type_size(typestr, scan_value))
+                        if data is not None:
+                            new_value = str(self.bytes2value(typestr, data))
+                            if unchanged_value is None and misc.is_listed_value(typestr, data, scan_value):
+                                # from now on compare live values, they have the full precision
+                                row[8] = unchanged_value = new_value
+                            row[9] = new_value != unchanged_value
+                            row[1] = new_value
                         else:
+                            row[9] = False
                             row[1] = '??'
                             row[3] = False
             finally:

@@ -1,5 +1,6 @@
-# memfake exe
+# test programs
 memfake
+session_test
 
 # Test results
 *.log

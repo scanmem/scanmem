@@ -54,6 +54,7 @@
 #include "interrupt.h"
 #include "scanmem.h"
 #include "scanroutines.h"
+#include "session.h"
 #include "sets.h"
 #include "show_message.h"
 
@@ -562,6 +563,7 @@ bool handler__reset(globals_t * vars, char **argv, unsigned argc)
     vars->scan_progress = 0;
 
     if (vars->matches) { free(vars->matches); vars->matches = NULL; vars->num_matches = 0; }
+    undo_clear();
 
     /* refresh list of regions */
     l_destroy(vars->regions);
@@ -619,7 +621,12 @@ bool handler__snapshot(globals_t *vars, char **argv, unsigned argc)
     }
 
     /* remove any existing matches */
-    if (vars->matches) { free(vars->matches); vars->matches = NULL; vars->num_matches = 0; }
+    if (vars->matches) {
+        free(vars->matches);
+        vars->matches = NULL;
+        vars->num_matches = 0;
+        undo_clear();
+    }
 
     if (sm_searchregions(vars, MATCHANY, NULL) != true) {
         show_error("failed to save target address space.\n");
@@ -658,6 +665,9 @@ bool handler__dregion(globals_t *vars, char **argv, unsigned argc)
         show_error("failed to parse the set, try `help dregion`.\n");
         return false;
     }
+
+    /* the history may hold matches in the regions to be removed */
+    undo_clear();
 
     /* loop for every reg_id in the set */
     for (size_t set_idx = 0; set_idx < reg_set.size; set_idx++) {
@@ -702,6 +712,8 @@ bool handler__dregion(globals_t *vars, char **argv, unsigned argc)
 
         l_remove(vars->regions, pp, NULL);
     }
+
+    set_cleanup(&reg_set);
 
     return true;
 }

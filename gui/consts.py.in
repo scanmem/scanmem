@@ -10,4 +10,5 @@ PACKAGE_BUGREPORT = '@PACKAGE_BUGREPORT@'
 SETTINGS = {'scan_data_type':'int32'
            ,'lock_data_type':'int32'
            ,'search_scope'  : 1      # normal
+           ,'theme'         :'system' # or 'dark', 'light'
            }

@@ -25,7 +25,20 @@ Command line
 ------------
 * With -e, a failing command now makes scanmem exit with a failure status, not 0
 
+Library
+-------
+* Scan sessions: sm_session_new(), sm_session_select() and sm_session_free()
+  keep several independent sets of matches
+* Scan undo: sm_set_undo_enabled(), sm_undo_scan(), sm_get_undo_count() and
+  sm_is_scanned(). It is off by default, and not used by the command line
+* A next scan that fails to attach to the target no longer loses the matches
+
 GUI
 ---
+* Scan tabs: several independent searches in the same process
+* "Undo scan" button to go back to the matches from before the last scan
+* Scan results whose value changed since the last scan are shown in bold red
+* Settings dialog to choose the system, dark or light theme
+* Main window layout closer to Cheat Engine, with labels on the scan buttons
 * Memory viewer display type selector (#448)
 * Georgian translation (#426)

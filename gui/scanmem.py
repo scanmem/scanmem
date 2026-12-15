@@ -39,7 +39,14 @@ class Scanmem():
         'sm_get_version' : (ctypes.c_char_p, ),
         'sm_get_scan_progress' : (ctypes.c_double, ),
         'sm_set_stop_flag' : (None, ctypes.c_bool),
-        'sm_process_is_dead' : (ctypes.c_bool, ctypes.c_int32)
+        'sm_process_is_dead' : (ctypes.c_bool, ctypes.c_int32),
+        'sm_session_new' : (ctypes.c_void_p, ),
+        'sm_session_select' : (ctypes.c_bool, ctypes.c_void_p),
+        'sm_session_free' : (ctypes.c_bool, ctypes.c_void_p),
+        'sm_set_undo_enabled' : (None, ctypes.c_bool),
+        'sm_get_undo_count' : (ctypes.c_size_t, ),
+        'sm_undo_scan' : (ctypes.c_bool, ),
+        'sm_is_scanned' : (ctypes.c_bool, )
     }
 
     def __init__(self, libpath='libscanmem.so'):
@@ -47,6 +54,7 @@ class Scanmem():
         self._init_lib_functions()
         self._lib.sm_set_backend()
         self._lib.sm_init()
+        self._lib.sm_set_undo_enabled(True)
         self.send_command('reset')
         self.version = misc.decode(self._lib.sm_get_version())
 
@@ -89,6 +97,46 @@ class Scanmem():
         Sets the flag to interrupt the current scan at the next opportunity
         """
         self._lib.sm_set_stop_flag(stop_flag)
+
+    def new_session(self):
+        """
+        Returns a new scan session, with its own matches, scan options and undo history.
+        It has to be selected before commands work on it.
+        """
+        session = self._lib.sm_session_new()
+        if session is None:
+            raise MemoryError('cannot create a scan session')
+        return session
+
+    def select_session(self, session):
+        """
+        Makes all other functions work on the given session
+        """
+        if not self._lib.sm_session_select(session):
+            raise ValueError('unknown scan session')
+
+    def free_session(self, session):
+        """
+        Frees a session, which must not be the selected one
+        """
+        if not self._lib.sm_session_free(session):
+            raise ValueError('cannot free this scan session')
+
+    def undo_scan(self):
+        """
+        Goes back to the matches from before the last scan of the selected session.
+        Returns False if there is nothing to undo.
+        """
+        return self._lib.sm_undo_scan()
+
+    def get_undo_count(self):
+        return self._lib.sm_get_undo_count()
+
+    def is_scanned(self):
+        """
+        Returns False before the first scan of the selected session, also if it was undone
+        """
+        return self._lib.sm_is_scanned()
 
     def exit_cleanup(self):
         """

@@ -59,6 +59,7 @@
 #include "value.h"
 #include "scanroutines.h"
 #include "scanmem.h"
+#include "session.h"
 #include "show_message.h"
 #include "targetmem.h"
 #include "interrupt.h"
@@ -66,7 +67,6 @@
 /* progress handling */
 #define NUM_DOTS (10)
 #define NUM_SAMPLES (100)
-#define MAX_PROGRESS (1.0)  /* 100% */
 #if (!NUM_DOTS || !NUM_SAMPLES || NUM_SAMPLES % NUM_DOTS != 0)
 #error Invalid NUM_DOTS to NUM_SAMPLES proportion!
 #endif
@@ -372,6 +372,16 @@ static inline uint16_t flags_to_memlength(scan_data_type_t scan_data_type, match
     }
 }
 
+/* Give up on a scan which has already attached to the target.
+ * If undo is on, this brings back the matches from before the scan. */
+static bool abort_scan(globals_t *vars)
+{
+    ENDINTERRUPTABLE();
+    undo_pop(vars);
+    sm_detach(vars->target);
+    return false;
+}
+
 /* This is the function that handles when you enter a value (or >, <, =) for the second or later time (i.e. when there's already a list of matches);
  * it reduces the list to those that still match. It returns false on failure to attach, detach, or reallocate memory, otherwise true. */
 bool sm_checkmatches(globals_t *vars,
@@ -407,6 +417,28 @@ bool sm_checkmatches(globals_t *vars,
     /* for user, just print the first dot */
     print_a_dot();
 
+    /* stop and attach to the target, before changing anything */
+    if (sm_attach(vars->target) == false)
+        return false;
+
+    if (undo_enabled()) {
+        /* Keep the old array for undo and write to a new one of the same size.
+           That is always enough, and only the part in use takes up memory. */
+        size_t max_bytes = vars->matches->bytes_allocated;
+
+        if (undo_push(vars) == false) {
+            show_error("could not allocate undo entry\n");
+            sm_detach(vars->target);
+            return false;
+        }
+        if ((vars->matches = malloc(max_bytes)) == NULL) {
+            show_error("could not allocate match array\n");
+            return abort_scan(vars);
+        }
+        vars->matches->bytes_allocated = max_bytes;
+        vars->matches->max_needed_bytes = max_bytes;
+    }
+
     size_t reading_iterator = 0;
     matches_and_old_values_swath *writing_swath_index = vars->matches->swaths;
     writing_swath_index->first_byte_in_child = NULL;
@@ -416,10 +448,6 @@ bool sm_checkmatches(globals_t *vars,
     vars->num_matches = 0;
     vars->scan_progress = 0.0;
     vars->stop_flag = false;
-
-    /* stop and attach to the target */
-    if (sm_attach(vars->target) == false)
-        return false;
 
     INTERRUPTABLESCAN();
 
@@ -454,7 +482,7 @@ bool sm_checkmatches(globals_t *vars,
             assert(match_length <= memlength);
 
             /* Still a candidate. Write data.
-               - We can get away with overwriting in the same array because it is guaranteed to take up the same number of bytes or fewer,
+               - Without undo, we can get away with overwriting in the same array because it is guaranteed to take up the same number of bytes or fewer,
                  and because we copied out the reading swath metadata already.
                - We can get away with assuming that the pointers will stay valid,
                  because as we never add more data to the array than there was before, it will not reallocate. */
@@ -510,7 +538,7 @@ bool sm_checkmatches(globals_t *vars,
     if (!(vars->matches = null_terminate(vars->matches, writing_swath_index)))
     {
         show_error("memory allocation error while reducing matches-array size\n");
-        return false;
+        return abort_scan(vars);
     }
 
     show_user("ok\n");
@@ -570,10 +598,18 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
     
     show_debug("allocate array, max size %ld\n", total_size);
 
+    if (undo_enabled() && undo_push(vars) == false)
+    {
+        show_error("could not allocate undo entry\n");
+        ENDINTERRUPTABLE();
+        sm_detach(vars->target);
+        return false;
+    }
+
     if (!(vars->matches = allocate_array(vars->matches, total_size)))
     {
         show_error("could not allocate match array\n");
-        return false;
+        return abort_scan(vars);
     }
     
     writing_swath_index = vars->matches->swaths;
@@ -612,7 +648,7 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
         size_t alloc_size = MIN(r->size, MAX_ALLOC_SIZE);
         if ((data = malloc(alloc_size * sizeof(char))) == NULL) {
             show_error("sorry, there was a memory allocation error.\n");
-            return false;
+            return abort_scan(vars);
         }
 
         /* print a progress meter so user knows we haven't crashed */
@@ -711,7 +747,7 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
     if (!(vars->matches = null_terminate(vars->matches, writing_swath_index)))
     {
         show_error("memory allocation error while reducing matches-array size\n");
-        return false;
+        return abort_scan(vars);
     }
 
     show_info("we currently have %ld matches.\n", vars->num_matches);
