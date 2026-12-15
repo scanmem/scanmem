@@ -1,4 +1,5 @@
 TESTS = session_test sm_test.sh
+EXTRA_DIST = sm_test.sh
 check_PROGRAMS = memfake
 # Built by a plain `make` too, such that it gets the same CFLAGS as the library,
 # e.g. for a sanitizer, even if `make check` is run without them

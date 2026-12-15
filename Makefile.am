@@ -1,5 +1,8 @@
 ACLOCAL_AMFLAGS = -I m4
 
+# `make dist` needs the GUI to be configured, so have `make distcheck` do that too
+AM_DISTCHECK_CONFIGURE_FLAGS = --enable-gui
+
 # build the library before the test that links to it
 SUBDIRS = . test
 
@@ -31,6 +34,7 @@ libscanmem_la_include_HEADERS = commands.h \
     value.h
 
 libscanmem_la_SOURCES = commands.c \
+    endianness.h \
     ptrace.c \
     handlers.h \
     handlers.c \
