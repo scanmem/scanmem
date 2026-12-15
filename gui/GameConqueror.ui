@@ -1282,11 +1282,11 @@ Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe</property>
                 <property name="can-focus">False</property>
                 <property name="active">0</property>
                 <items>
-                  <item translatable="yes">byte</item>
-                  <item translatable="yes">float32</item>
-                  <item translatable="yes">float64</item>
-                  <item translatable="yes">int32</item>
-                  <item translatable="yes">int64</item>
+                  <item>byte</item>
+                  <item>float32</item>
+                  <item>float64</item>
+                  <item>int32</item>
+                  <item>int64</item>
                 </items>
               </object>
               <packing>
@@ -1333,7 +1333,7 @@ Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe</property>
   <object class="GtkDialog" id="ProcessListDialog">
     <property name="can-focus">False</property>
     <property name="border-width">5</property>
-    <property name="title" translatable="yes">Type to search for a process</property>
+    <property name="title" translatable="yes">Select a process</property>
     <property name="modal">True</property>
     <property name="default-width">400</property>
     <property name="default-height">500</property>
@@ -1642,6 +1642,62 @@ Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe</property>
             <property name="expand">False</property>
             <property name="fill">True</property>
             <property name="position">1</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkBox" id="Language_Box">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="border-width">5</property>
+            <property name="orientation">vertical</property>
+            <property name="spacing">5</property>
+            <child>
+              <object class="GtkLabel" id="Language_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Language</property>
+                <property name="xalign">0</property>
+                <attributes>
+                  <attribute name="weight" value="bold"/>
+                </attributes>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkComboBoxText" id="Language_ComboBoxText">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <signal name="changed" handler="Language_ComboBoxText_changed_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="LanguageRestart_Label">
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Restart GameConqueror to change the language</property>
+                <property name="wrap">True</property>
+                <property name="max-width-chars">30</property>
+                <property name="xalign">0</property>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">2</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">2</property>
           </packing>
         </child>
       </object>

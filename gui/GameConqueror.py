@@ -50,6 +50,49 @@ import locale
 import gettext
 import pwd
 
+# SETTINGS has the defaults, this file has what was changed in the settings dialog
+SETTINGS_FILE = os.path.join(GLib.get_user_config_dir(), 'gameconqueror', 'settings.json')
+THEMES = ['system', 'dark', 'light']
+# the languages in po/LINGUAS and English, each with its own name for itself
+LANGUAGES = {'sr_ME': 'Crnogorski',
+             'de': 'Deutsch',
+             'en': 'English',
+             'es': 'Español',
+             'it': 'Italiano',
+             'ru': 'Русский',
+             'uk': 'Українська',
+             'ka': 'ქართული',
+             'ja': '日本語'}
+
+def load_settings():
+    try:
+        with open(SETTINGS_FILE, 'r') as f:
+            saved = json.load(f)
+    except (OSError, ValueError):
+        return # not saved yet, or damaged
+    if not isinstance(saved, dict):
+        return
+    for name, choices in (('theme', THEMES), ('language', ['system'] + list(LANGUAGES))):
+        if saved.get(name) in choices:
+            SETTINGS[name] = saved[name]
+
+# This must be done before any text is translated
+def set_language(language):
+    if language == 'system':
+        return
+    os.environ['LANGUAGE'] = language
+    # LANGUAGE is ignored in the C locale, any other one will do
+    if locale.setlocale(locale.LC_MESSAGES).split('.')[0] in ('C', 'POSIX'):
+        for name in ('en_US.UTF-8', locale.normalize(language + '.UTF-8')):
+            try:
+                locale.setlocale(locale.LC_MESSAGES, name)
+                break
+            except locale.Error:
+                pass # not installed
+
+load_settings()
+set_language(SETTINGS['language'])
+
 # In some locale, ',' is used in float numbers
 locale.setlocale(locale.LC_NUMERIC, 'C')
 locale.bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
@@ -68,10 +111,6 @@ TAB_NAME_MAX_CHARS = 20 # longer tab names are ellipsized
 # text color of scan results whose value changed since the last scan
 CHANGED_COLOR_ON_LIGHT = '#c01c28'
 CHANGED_COLOR_ON_DARK = '#ff8078' # plain red is hard to read on a dark background
-
-# SETTINGS has the defaults, this file has what was changed in the settings dialog
-SETTINGS_FILE = os.path.join(GLib.get_user_config_dir(), 'gameconqueror', 'settings.json')
-THEMES = ['system', 'dark', 'light']
 
 SCAN_VALUE_TYPES = ['int', 'int8', 'int16', 'int32', 'int64', 'float', 'float32', 'float64', 'number', 'bytearray', 'string']
 
@@ -196,7 +235,6 @@ class GameConqueror():
         font.set_size(FONT_SIZE * Pango.SCALE)
         gtk_settings.props.gtk_font_name = font.to_string()
 
-        self.load_settings()
         misc.set_theme(SETTINGS['theme'])
 
         self.builder = Gtk.Builder()
@@ -220,6 +258,14 @@ class GameConqueror():
                                    'light': self.builder.get_object('ThemeLight_RadioButton')}
         # signals are not connected yet, so this does not save the settings
         self.theme_radiobuttons[SETTINGS['theme']].set_active(True)
+        self.startup_language = SETTINGS['language']
+        self.language_restart_label = self.builder.get_object('LanguageRestart_Label')
+        self.language_combobox = self.builder.get_object('Language_ComboBoxText')
+        misc.combobox_open_on_click(self.language_combobox)
+        self.language_combobox.append('system', _('System language'))
+        for language, name in LANGUAGES.items():
+            self.language_combobox.append(language, name)
+        self.language_combobox.set_active_id(SETTINGS['language'])
 
         # init memory editor
         self.memoryeditor_window = self.builder.get_object('MemoryEditor_Window')
@@ -663,7 +709,7 @@ class GameConqueror():
         self.about_dialog.hide()
         return True
 
-    # Settings, they are applied and saved immediately
+    # Settings, they are saved immediately. All but the language are also applied immediately
 
     def Settings_Button_clicked_cb(self, button, data=None):
         self.settings_dialog.run()
@@ -678,6 +724,11 @@ class GameConqueror():
             if button is radiobutton:
                 SETTINGS['theme'] = theme
         misc.set_theme(SETTINGS['theme'])
+        self.save_settings()
+
+    def Language_ComboBoxText_changed_cb(self, combobox, data=None):
+        SETTINGS['language'] = combobox.get_active_id()
+        self.language_restart_label.set_visible(SETTINGS['language'] != self.startup_language)
         self.save_settings()
 
     # not modal, so it can stay open while typing in the value input
@@ -1024,20 +1075,11 @@ class GameConqueror():
 
     ############################
     # core functions
-    def load_settings(self):
-        try:
-            with open(SETTINGS_FILE, 'r') as f:
-                theme = json.load(f)['theme']
-        except (OSError, ValueError, KeyError, TypeError):
-            return # not saved yet, or damaged
-        if theme in THEMES:
-            SETTINGS['theme'] = theme
-
     def save_settings(self):
         try:
             os.makedirs(os.path.dirname(SETTINGS_FILE), exist_ok=True)
             with open(SETTINGS_FILE, 'w') as f:
-                json.dump({'theme': SETTINGS['theme']}, f)
+                json.dump({name: SETTINGS[name] for name in ('theme', 'language')}, f)
         except OSError as e:
             self.show_error(_('Cannot save the settings: %s') % (e,))
 
@@ -1607,7 +1649,7 @@ if __name__ == '__main__':
     # Parse cmdline arguments
     parser = argparse.ArgumentParser(prog='GameConqueror',
                                      description=_("A GUI for scanmem, a game hacking tool"),
-                                     epilog=_('Report bugs to ' + PACKAGE_BUGREPORT + '.'))
+                                     epilog=_('Report bugs to ') + PACKAGE_BUGREPORT + '.')
     parser.add_argument('-s', '--search', metavar='val', dest='search_value',
                         help=_('prefill the search box'))
     parser.add_argument('-v', '--version', action='version', version='%(prog)s ' + VERSION)

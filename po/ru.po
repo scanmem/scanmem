@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: scanmem 0.14\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 13:11-0700\n"
+"POT-Creation-Date: 2026-12-15 14:08-0700\n"
 "PO-Revision-Date: 2020-05-23 23:04+0300\n"
 "Last-Translator: M0nkey <sadm0nkeydev@gmail.com>\n"
 "Language-Team: Russian <->\n"
@@ -60,11 +60,11 @@ msgstr "Настройки"
 msgid "Select a process (CTRL+F)"
 msgstr "Выбрать процесс(CTRL+F)"
 
-#: ../gui/GameConqueror.ui.h:11 ../gui/GameConqueror.py:1330
+#: ../gui/GameConqueror.ui.h:11 ../gui/GameConqueror.py:1372
 msgid "Select a process"
 msgstr "Выбрать процесс"
 
-#: ../gui/GameConqueror.ui.h:12 ../gui/GameConqueror.py:1329
+#: ../gui/GameConqueror.ui.h:12 ../gui/GameConqueror.py:1371
 msgid "No process selected"
 msgstr "Процесс не выбран"
 
@@ -201,7 +201,7 @@ msgstr "Добавить элемент вручную"
 msgid "_Add"
 msgstr "_Добавить"
 
-#: ../gui/GameConqueror.ui.h:48 ../gui/GameConqueror.py:1142
+#: ../gui/GameConqueror.ui.h:48 ../gui/GameConqueror.py:1184
 msgid "_Close"
 msgstr "_Закрыть"
 
@@ -244,76 +244,60 @@ msgid "_Save"
 msgstr "Сохранить.."
 
 #: ../gui/GameConqueror.ui.h:58
-msgid "byte"
-msgstr ""
-
-#: ../gui/GameConqueror.ui.h:59
-msgid "float32"
-msgstr ""
-
-#: ../gui/GameConqueror.ui.h:60
-msgid "float64"
-msgstr ""
-
-#: ../gui/GameConqueror.ui.h:61
-msgid "int32"
-msgstr ""
-
-#: ../gui/GameConqueror.ui.h:62
-msgid "int64"
-msgstr ""
-
-#: ../gui/GameConqueror.ui.h:63
 msgid "Display:"
 msgstr ""
 
-#: ../gui/GameConqueror.ui.h:64
-msgid "Type to search for a process"
-msgstr "Напишите название процесса для поиска"
-
-#: ../gui/GameConqueror.ui.h:65 ../gui/GameConqueror.py:1115
+#: ../gui/GameConqueror.ui.h:59 ../gui/GameConqueror.py:1157
 msgid "_OK"
 msgstr "_OK"
 
-#: ../gui/GameConqueror.ui.h:66 ../gui/GameConqueror.py:1114
-#: ../gui/GameConqueror.py:1141
+#: ../gui/GameConqueror.ui.h:60 ../gui/GameConqueror.py:1156
+#: ../gui/GameConqueror.py:1183
 msgid "_Cancel"
 msgstr "_Отменить"
 
-#: ../gui/GameConqueror.ui.h:67
+#: ../gui/GameConqueror.ui.h:61
 msgid "_User:"
 msgstr "_Пользователь:"
 
-#: ../gui/GameConqueror.ui.h:68
+#: ../gui/GameConqueror.ui.h:62
 msgid "_Process:"
 msgstr "_Процесс:"
 
-#: ../gui/GameConqueror.ui.h:69
+#: ../gui/GameConqueror.ui.h:63
 msgid "Filter"
 msgstr "Фильтр"
 
-#: ../gui/GameConqueror.ui.h:70
+#: ../gui/GameConqueror.ui.h:64
 msgid "Theme"
 msgstr "Тема"
 
-#: ../gui/GameConqueror.ui.h:71
+#: ../gui/GameConqueror.ui.h:65
 msgid "System"
 msgstr "Системная"
 
-#: ../gui/GameConqueror.ui.h:72
+#: ../gui/GameConqueror.ui.h:66
 msgid "Dark"
 msgstr "Тёмная"
 
-#: ../gui/GameConqueror.ui.h:73
+#: ../gui/GameConqueror.ui.h:67
 msgid "Light"
 msgstr "Светлая"
 
-#: ../gui/GameConqueror.ui.h:74
+#: ../gui/GameConqueror.ui.h:68
+msgid "Language"
+msgstr "Язык"
+
+#: ../gui/GameConqueror.ui.h:69
+msgid "Restart GameConqueror to change the language"
+msgstr "Перезапустите GameConqueror, чтобы изменить язык"
+
+#: ../gui/GameConqueror.ui.h:70
 #, fuzzy
 msgid "GameConqueror - Search Syntax"
 msgstr "GameConqueror - Редактор Памяти"
 
-#: ../gui/GameConqueror.ui.h:75
+#: ../gui/GameConqueror.ui.h:71
 msgid ""
 "Syntax:\n"
 "\n"
@@ -376,157 +360,161 @@ msgstr ""
 "\n"
 " Для строк: вводите искомую строку"
 
-#: ../gui/GameConqueror.py:87
+#: ../gui/GameConqueror.py:126
 msgid "Basic"
 msgstr "Базовый"
 
-#: ../gui/GameConqueror.py:87
+#: ../gui/GameConqueror.py:126
 msgid "Normal"
 msgstr "Нормальный"
 
-#: ../gui/GameConqueror.py:87
+#: ../gui/GameConqueror.py:126
 msgid "ReadOnly"
 msgstr ""
 
-#: ../gui/GameConqueror.py:87
+#: ../gui/GameConqueror.py:126
 msgid "Full"
 msgstr "Полный"
 
+#: ../gui/GameConqueror.py:265
+msgid "System language"
+msgstr "Язык системы"
+
 #. init columns
 #. Address
-#: ../gui/GameConqueror.py:282 ../gui/GameConqueror.py:328
+#: ../gui/GameConqueror.py:328 ../gui/GameConqueror.py:374
 msgid "Address"
 msgstr "Адрес"
 
 #. Value
-#: ../gui/GameConqueror.py:286 ../gui/GameConqueror.py:345
+#: ../gui/GameConqueror.py:332 ../gui/GameConqueror.py:391
 msgid "Value"
 msgstr "Значение"
 
-#: ../gui/GameConqueror.py:291
+#: ../gui/GameConqueror.py:337
 msgid "Offset"
 msgstr "Офсет"
 
-#: ../gui/GameConqueror.py:295
+#: ../gui/GameConqueror.py:341
 msgid "Region Type"
 msgstr "Тип Региона"
 
 #. Lock
-#: ../gui/GameConqueror.py:311
+#: ../gui/GameConqueror.py:357
 msgid "Lock"
 msgstr "Заблокировать"
 
 #. Description
-#: ../gui/GameConqueror.py:320
+#: ../gui/GameConqueror.py:366
 msgid "Description"
 msgstr "Описание"
 
 #. Type
-#: ../gui/GameConqueror.py:333
+#: ../gui/GameConqueror.py:379
 msgid "Type"
 msgstr "Тип"
 
 #. second col
-#: ../gui/GameConqueror.py:370
+#: ../gui/GameConqueror.py:416
 msgid "User"
 msgstr "Пользователь"
 
 #. third col
-#: ../gui/GameConqueror.py:375
+#: ../gui/GameConqueror.py:421
 msgid "Process"
 msgstr "Процесс"
 
-#: ../gui/GameConqueror.py:408
+#: ../gui/GameConqueror.py:454
 msgid "Add to cheat list"
 msgstr "Добавить в чит-лист"
 
-#: ../gui/GameConqueror.py:409 ../gui/GameConqueror.py:416
+#: ../gui/GameConqueror.py:455 ../gui/GameConqueror.py:462
 msgid "Browse this address"
 msgstr "Просмотреть этот адрес"
 
-#: ../gui/GameConqueror.py:410
+#: ../gui/GameConqueror.py:456
 msgid "Scan for this address"
 msgstr "Искать этот адресу"
 
-#: ../gui/GameConqueror.py:411
+#: ../gui/GameConqueror.py:457
 msgid "Remove this match"
 msgstr "Удалить это совпадение/вхождение"
 
-#: ../gui/GameConqueror.py:417
+#: ../gui/GameConqueror.py:463
 msgid "Copy address"
 msgstr "Копировать адрес"
 
-#: ../gui/GameConqueror.py:418
+#: ../gui/GameConqueror.py:464
 msgid "Remove this entry"
 msgstr "Удалить этот элемент"
 
 #. the tab it was opened for
-#: ../gui/GameConqueror.py:424 ../gui/GameConqueror.py:1113
+#: ../gui/GameConqueror.py:470 ../gui/GameConqueror.py:1155
 msgid "Rename tab"
 msgstr "Переименовать вкладку"
 
-#: ../gui/GameConqueror.py:425 ../gui/GameConqueror.py:1075
+#: ../gui/GameConqueror.py:471 ../gui/GameConqueror.py:1117
 msgid "Close tab"
 msgstr "Закрыть вкладку"
 
-#: ../gui/GameConqueror.py:487 ../gui/GameConqueror.py:766
-#: ../gui/GameConqueror.py:1276
+#: ../gui/GameConqueror.py:533 ../gui/GameConqueror.py:817
+#: ../gui/GameConqueror.py:1318
 msgid "Cannot read memory"
 msgstr "Невозможно прочитать память"
 
-#: ../gui/GameConqueror.py:496 ../gui/GameConqueror.py:725
-#: ../gui/GameConqueror.py:1421
+#: ../gui/GameConqueror.py:542 ../gui/GameConqueror.py:776
+#: ../gui/GameConqueror.py:1463
 msgid "Please select a process"
 msgstr "Пожалуйста выберите процесс"
 
-#: ../gui/GameConqueror.py:509
+#: ../gui/GameConqueror.py:555
 msgid "Invalid address"
 msgstr "Некорректный адрес"
 
-#: ../gui/GameConqueror.py:519
+#: ../gui/GameConqueror.py:565
 msgid "Please enter a valid address."
 msgstr "Пожалуйста введите корректный адрес."
 
-#: ../gui/GameConqueror.py:523 ../gui/GameConqueror.py:1294
+#: ../gui/GameConqueror.py:569 ../gui/GameConqueror.py:1336
 msgid "No Description"
 msgstr "Нет Описания"
 
-#: ../gui/GameConqueror.py:552
+#: ../gui/GameConqueror.py:598
 msgid "Open.."
 msgstr "Открыть.."
 
-#: ../gui/GameConqueror.py:572
+#: ../gui/GameConqueror.py:618
 msgid "Save.."
 msgstr "Сохранить.."
 
-#: ../gui/GameConqueror.py:718
+#: ../gui/GameConqueror.py:769
 msgid "<unknown>"
 msgstr "<неизвестно>"
 
-#: ../gui/GameConqueror.py:1042
+#: ../gui/GameConqueror.py:1084
 #, python-format
 msgid "Cannot save the settings: %s"
 msgstr "Не удалось сохранить настройки: %s"
 
-#: ../gui/GameConqueror.py:1058
+#: ../gui/GameConqueror.py:1100
 #, python-format
 msgid "Scan %d"
 msgstr "Сканирование %d"
 
-#: ../gui/GameConqueror.py:1120
+#: ../gui/GameConqueror.py:1162
 msgid "Tab name:"
 msgstr "Имя вкладки:"
 
-#: ../gui/GameConqueror.py:1140
+#: ../gui/GameConqueror.py:1182
 #, python-format
 msgid "Close \"%s\"? Its matches will be lost."
 msgstr "Закрыть «%s»? Найденные совпадения будут потеряны."
 
-#: ../gui/GameConqueror.py:1232
+#: ../gui/GameConqueror.py:1274
 msgid "Unknown architecture, you may report to developers"
 msgstr "Неизвестная архитектура, вы могли бы сообщить разработчикам"
 
-#: ../gui/GameConqueror.py:1244 ../gui/GameConqueror.py:1331
+#: ../gui/GameConqueror.py:1286 ../gui/GameConqueror.py:1373
 msgid ""
 "Cannot retrieve memory maps of that process, maybe it has exited (crashed), "
 "or you don't have enough privileges"
@@ -535,26 +523,26 @@ msgstr ""
 "не существует(упал) или у вас не хватает прав"
 
 #. not readable
-#: ../gui/GameConqueror.py:1255
+#: ../gui/GameConqueror.py:1297
 #, python-format
 msgid "Address %x is not readable"
 msgstr "Адрес %x не доступен для чтения"
 
-#: ../gui/GameConqueror.py:1258
+#: ../gui/GameConqueror.py:1300
 #, python-format
 msgid "Address %x is not valid"
 msgstr "Адрес %x не корректен"
 
-#: ../gui/GameConqueror.py:1267
+#: ../gui/GameConqueror.py:1309
 msgid "Cannot find a readable region"
 msgstr "Невозможно найти область доступную для чтения"
 
-#: ../gui/GameConqueror.py:1485
+#: ../gui/GameConqueror.py:1527
 #, python-format
 msgid "Found: %d"
 msgstr "Найдено: %d"
 
-#: ../gui/GameConqueror.py:1603
+#: ../gui/GameConqueror.py:1645
 msgid ""
 "Version of scanmem mismatched, you may encounter problems. Please make sure "
 "you are using the same version of GameConqueror as scanmem."
@@ -562,19 +550,19 @@ msgstr ""
 "Используемая версия scanmem несовместима, могут быть проблемы. Убедитесь, "
 "что вы используете одинаковые версии GameConqueror и scanmem."
 
-#: ../gui/GameConqueror.py:1609
+#: ../gui/GameConqueror.py:1651
 msgid "A GUI for scanmem, a game hacking tool"
 msgstr "Графическая оболочка(GUI) для scanmem, инструмента для взлома игр"
 
-#: ../gui/GameConqueror.py:1610
+#: ../gui/GameConqueror.py:1652
 msgid "Report bugs to "
 msgstr "Сообщить о багах "
 
-#: ../gui/GameConqueror.py:1612
+#: ../gui/GameConqueror.py:1654
 msgid "prefill the search box"
 msgstr "предварительно заполните поисковую строку"
 
-#: ../gui/GameConqueror.py:1614
+#: ../gui/GameConqueror.py:1656
 msgid "PID of the process"
 msgstr "PID процесса"
 
@@ -661,3 +649,6 @@ msgstr "Редактор/Просмотрщик Памяти"
 #: ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:7
 msgid "... many to be done"
 msgstr "... многое еще только предстоит сделать"
+
+#~ msgid "Type to search for a process"
+#~ msgstr "Напишите название процесса для поиска"

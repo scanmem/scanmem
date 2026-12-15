@@ -38,7 +38,8 @@ GUI
 * Scan tabs: several independent searches in the same process
 * "Undo scan" button to go back to the matches from before the last scan
 * Scan results whose value changed since the last scan are shown in bold red
-* Settings dialog to choose the system, dark or light theme
+* Settings dialog to choose the theme and language
 * Main window layout closer to Cheat Engine, with labels on the scan buttons
 * Memory viewer display type selector (#448)
 * Georgian translation (#426)
+* Ukrainian translation and completing the Japanese translation

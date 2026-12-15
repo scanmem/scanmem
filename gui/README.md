@@ -29,12 +29,12 @@ The interface is similar to the Windows-only Cheat Engine.
 - Use tabs to search for several values at once, e.g. health and ammo
   * Each tab has its own matches, data type and search scope. The process and the list below are shared
   * Open a tab with the '+' button or Ctrl+T, and close it with its 'x' or Ctrl+W
-  * Rename a tab with a double-click, its context-menu or F2
-  * Drag a tab to move it, and switch tabs with a click or Ctrl+PageUp/PageDown
+  * Rename a tab with a double-click, its context-menu, or F2
+  * Drag a tab to move it. Switch tabs with a click or Ctrl+PageUp/PageDown
   * Selecting another process clears the matches in all tabs
 - Add a candidate address to the list below by double-click on it or use the context-menu
 - There you can edit description, value, and lock it.
-- Click the settings icon at the top left to choose the system, dark or light theme
+- Click the settings icon at the top left to choose the theme and language
 
 ## Screenshot
 
