@@ -24,7 +24,10 @@ The interface is similar to the Windows-only Cheat Engine.
   * Look in the "Processes" tab if a game is missing, e.g. because it is run by a script or Java
 - Enter a value to search in the Value entry, then press Enter or the scan buttons
   * Check supported syntax by clicking the help icon next to the 'Value' input
-  * You scan choose the search region/type via the dropdowns.
+  * Choose how to compare with "Scan Type". More types are available after the first scan, e.g. "Increased value"
+  * "Value between..." shows a second Value entry. Both limits are included
+  * With "Exact Value" the full search syntax can be used in the Value entry, e.g. `> 5`
+  * Choose the data type and the search scope before the first scan
   * Number of matches will be shown in 'Found: XX' at topleft
   * Matches will be displayed in the left list if there are not too many
   * Values that changed since the last scan are shown in bold red. They go back to normal if the old value returns
@@ -32,7 +35,7 @@ The interface is similar to the Windows-only Cheat Engine.
   * This can be repeated, with a separate history for each tab. There is no redo
   * After very large scans the oldest steps are dropped to save memory. The last scan can always be undone
 - Use tabs to search for several values at once
-  * Each tab has its own matches, data type, and search scope. The process and the list below are shared
+  * Each tab has its own matches, scan type, data type, and search scope. The process and the list below are shared
   * Open a tab with the '+' button or Ctrl+T, and close it with its 'x' or Ctrl+W
   * Rename a tab with a double-click, its context-menu, or F2
   * Drag a tab to move it. Switch tabs with a click or Ctrl+PageUp/PageDown

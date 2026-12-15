@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:49-0700\n"
+"POT-Creation-Date: 2026-12-15 16:36-0700\n"
 "PO-Revision-Date: 2023-02-18 10:52+0100\n"
 "Last-Translator: Temuri Doghonadze <temuri.doghonadze@gmail.com>\n"
 "Language-Team: \n"
@@ -58,11 +58,11 @@ msgstr "პარამეტრები"
 msgid "Select a process (CTRL+F)"
 msgstr "აირჩიეთ პროცესი (CTRL+F)"
 
-#: ../gui/GameConqueror.ui.h:11 ../gui/GameConqueror.py:1376
+#: ../gui/GameConqueror.ui.h:11 ../gui/GameConqueror.py:1463
 msgid "Select a process"
 msgstr "აირჩიეთ პროცესი"
 
-#: ../gui/GameConqueror.ui.h:12 ../gui/GameConqueror.py:1375
+#: ../gui/GameConqueror.ui.h:12 ../gui/GameConqueror.py:1462
 msgid "No process selected"
 msgstr "პროცესი არჩეული არაა"
 
@@ -122,19 +122,34 @@ msgstr "შეიყვანეთ საძებნი მნიშვნე�
 msgid "Insert value to search for (CTRL+K/L)"
 msgstr "მნიშვნელობა მოსაძებნად (CTRL + K/L)"
 
-#: ../gui/GameConqueror.ui.h:27
+#. between the two inputs of the scan type "Value between..."
+#: ../gui/GameConqueror.ui.h:28
+#, fuzzy
+msgid "and"
+msgstr "სკანირება %d"
+
+#: ../gui/GameConqueror.ui.h:29
 msgid "Show the search syntax"
 msgstr ""
 
-#: ../gui/GameConqueror.ui.h:28
+#: ../gui/GameConqueror.ui.h:30
+msgid "Specify how the memory is compared"
+msgstr ""
+
+#: ../gui/GameConqueror.ui.h:31
+#, fuzzy
+msgid "Sca_n Type:"
+msgstr "ტიპი:"
+
+#: ../gui/GameConqueror.ui.h:32
 msgid "Specify type of target data"
 msgstr "მიუთითეთ სამიზნე მონაცემების ტიპი"
 
-#: ../gui/GameConqueror.ui.h:29
+#: ../gui/GameConqueror.ui.h:33
 msgid "Data _Type:"
 msgstr "მონაცემების _ტიპი:"
 
-#: ../gui/GameConqueror.ui.h:30
+#: ../gui/GameConqueror.ui.h:34
 msgid ""
 "<b>Basic:</b>      Fastest but may miss some values\n"
 "<b>Normal:</b>  Works for most cases\n"
@@ -145,27 +160,31 @@ msgstr ""
 "<b>ნორმალური:</b>  მუშაობს უმეტეს შემთხვევაში\n"
 "<b>სრული:</b>         არასოდეს გამოტოვებს მნიშვნელობებს, მაგრამ ნელია"
 
-#: ../gui/GameConqueror.ui.h:33
+#: ../gui/GameConqueror.ui.h:37
 msgid "_Search Scope:"
 msgstr "_ძებნის დიაპაზონი:"
 
-#: ../gui/GameConqueror.ui.h:34
+#: ../gui/GameConqueror.ui.h:38
+msgid "Memory Scan Options"
+msgstr ""
+
+#: ../gui/GameConqueror.ui.h:39
 msgid "Save address list to file (CTRL+S)"
 msgstr "მისამართების სიის ფაილში შენახვა (CTRL+ S)"
 
-#: ../gui/GameConqueror.ui.h:35
+#: ../gui/GameConqueror.ui.h:40
 msgid "Load address list from file (CTRL+O)"
 msgstr "ჩატვირთეთ მისამართების სია ფაილიდან (CTRL+O)"
 
-#: ../gui/GameConqueror.ui.h:36
+#: ../gui/GameConqueror.ui.h:41
 msgid "Remove all entries (CTRL+D)"
 msgstr "ყველა ჩანაწერის წაშლა (CTRL+D)"
 
-#: ../gui/GameConqueror.ui.h:37
+#: ../gui/GameConqueror.ui.h:42
 msgid "Manually add an entry (CTRL+M)"
 msgstr "ჩანაწერის ხელით დამატება (CTRL+M)"
 
-#: ../gui/GameConqueror.ui.h:38
+#: ../gui/GameConqueror.ui.h:43
 msgid ""
 "Copyright (C) 2009-2014 WANG Lu  <coolwanglu@gmail.com>\n"
 "Copyright (C) 2010 Bryan Cain\n"
@@ -181,127 +200,127 @@ msgstr ""
 "\n"
 "განსაკუთრებული მადლობა: იგორ გნატენკო, მატიას მუენსტერი, ჟანგ ჟე"
 
-#: ../gui/GameConqueror.ui.h:44
+#: ../gui/GameConqueror.ui.h:49
 msgid "A graphical frontend of scanmem"
 msgstr "გრაფიკული წინაბოლო scanmem-სთვის"
 
-#: ../gui/GameConqueror.ui.h:45
+#: ../gui/GameConqueror.ui.h:50
 msgid "Homepage"
 msgstr "Homepage"
 
-#: ../gui/GameConqueror.ui.h:46
+#: ../gui/GameConqueror.ui.h:51
 msgid "Manually add an entry"
 msgstr "ჩანაწერის ხელით დამატება"
 
-#: ../gui/GameConqueror.ui.h:47
+#: ../gui/GameConqueror.ui.h:52
 msgid "_Add"
 msgstr "_დამატება"
 
-#: ../gui/GameConqueror.ui.h:48 ../gui/GameConqueror.py:1161
+#: ../gui/GameConqueror.ui.h:53 ../gui/GameConqueror.py:1214
 msgid "_Close"
 msgstr "დახურვა"
 
-#: ../gui/GameConqueror.ui.h:49
+#: ../gui/GameConqueror.ui.h:54
 msgid "Memory address of the value"
 msgstr "მნიშვნელობის მეხსიერების მისამართი"
 
-#: ../gui/GameConqueror.ui.h:50
+#: ../gui/GameConqueror.ui.h:55
 msgid "Addres_s:"
 msgstr "_მისამართი:"
 
-#: ../gui/GameConqueror.ui.h:51
+#: ../gui/GameConqueror.ui.h:56
 msgid "Give a brief description of the value"
 msgstr "მნიშვნელობის მოკლე აღწერა"
 
-#: ../gui/GameConqueror.ui.h:52
+#: ../gui/GameConqueror.ui.h:57
 msgid "_Description:"
 msgstr "_აღწერა:"
 
-#: ../gui/GameConqueror.ui.h:53
+#: ../gui/GameConqueror.ui.h:58
 msgid "_Type:"
 msgstr "ტიპი:"
 
-#: ../gui/GameConqueror.ui.h:54
+#: ../gui/GameConqueror.ui.h:59
 msgid "Specify data length (string/bytearray only)"
 msgstr ""
 "მიუთითეთ მონაცემების სიგრძე (მხოლოდ სტრიქონისთვის/ბაიტების მასივისთვის)"
 
-#: ../gui/GameConqueror.ui.h:55
+#: ../gui/GameConqueror.ui.h:60
 msgid "_Length:"
 msgstr "სიგრძე:"
 
-#: ../gui/GameConqueror.ui.h:56
+#: ../gui/GameConqueror.ui.h:61
 msgid "Memory editor configuration"
 msgstr ""
 
-#: ../gui/GameConqueror.ui.h:57
+#: ../gui/GameConqueror.ui.h:62
 #, fuzzy
 msgid "_Save"
 msgstr "_შენახვა..."
 
-#: ../gui/GameConqueror.ui.h:58
+#: ../gui/GameConqueror.ui.h:63
 msgid "Display:"
 msgstr ""
 
-#: ../gui/GameConqueror.ui.h:59 ../gui/GameConqueror.py:1134
+#: ../gui/GameConqueror.ui.h:64 ../gui/GameConqueror.py:1187
 msgid "_OK"
 msgstr "კარგი"
 
-#: ../gui/GameConqueror.ui.h:60 ../gui/GameConqueror.py:1133
-#: ../gui/GameConqueror.py:1160
+#: ../gui/GameConqueror.ui.h:65 ../gui/GameConqueror.py:1186
+#: ../gui/GameConqueror.py:1213
 msgid "_Cancel"
 msgstr "&გაუქმება"
 
-#: ../gui/GameConqueror.ui.h:61
+#: ../gui/GameConqueror.ui.h:66
 msgid "_User:"
 msgstr "_მომხმარებელი:"
 
-#: ../gui/GameConqueror.ui.h:62
+#: ../gui/GameConqueror.ui.h:67
 msgid "_Process:"
 msgstr "_პროცესი:"
 
-#: ../gui/GameConqueror.ui.h:63
+#: ../gui/GameConqueror.ui.h:68
 msgid "Filter"
 msgstr "ფილტრი"
 
-#: ../gui/GameConqueror.ui.h:64
+#: ../gui/GameConqueror.ui.h:69
 msgid "Applications"
 msgstr "აპლიკაციები"
 
-#: ../gui/GameConqueror.ui.h:65
+#: ../gui/GameConqueror.ui.h:70
 msgid "Processes"
 msgstr "პროცესები"
 
-#: ../gui/GameConqueror.ui.h:66
+#: ../gui/GameConqueror.ui.h:71
 msgid "Theme"
 msgstr "თემა"
 
-#: ../gui/GameConqueror.ui.h:67
+#: ../gui/GameConqueror.ui.h:72
 msgid "System"
 msgstr "სისტემა"
 
-#: ../gui/GameConqueror.ui.h:68
+#: ../gui/GameConqueror.ui.h:73
 msgid "Dark"
 msgstr "მუქი"
 
-#: ../gui/GameConqueror.ui.h:69
+#: ../gui/GameConqueror.ui.h:74
 msgid "Light"
 msgstr "ღია"
 
-#: ../gui/GameConqueror.ui.h:70
+#: ../gui/GameConqueror.ui.h:75
 msgid "Language"
 msgstr "ენა"
 
-#: ../gui/GameConqueror.ui.h:71
+#: ../gui/GameConqueror.ui.h:76
 msgid "Restart GameConqueror to change the language"
 msgstr "ენის შესაცვლელად თავიდან გაუშვით GameConqueror"
 
-#: ../gui/GameConqueror.ui.h:72
+#: ../gui/GameConqueror.ui.h:77
 #, fuzzy
 msgid "GameConqueror - Search Syntax"
 msgstr "GameConqueror - მეხსიერების რედაქტორი"
 
-#: ../gui/GameConqueror.ui.h:73
+#: ../gui/GameConqueror.ui.h:78
 msgid ""
 "Syntax:\n"
 "\n"
@@ -364,147 +383,200 @@ msgstr ""
 "\n"
 "სტრიქონისთვის: პირდაპირ შეიყვანეთ სტრიქონი"
 
-#: ../gui/GameConqueror.py:129
+#. names of the scan types, and the search syntax they stand for
+#. each %s is a value input that is needed
+#: ../gui/GameConqueror.py:130
+#, fuzzy
+msgid "Exact Value"
+msgstr "მნიშვნელობა"
+
+#. can also be any other search syntax
+#: ../gui/GameConqueror.py:131
+msgid "Bigger than..."
+msgstr ""
+
+#: ../gui/GameConqueror.py:132
+msgid "Smaller than..."
+msgstr ""
+
+#: ../gui/GameConqueror.py:133
+msgid "Value between..."
+msgstr ""
+
+#: ../gui/GameConqueror.py:134
+msgid "Unknown initial value"
+msgstr ""
+
+#: ../gui/GameConqueror.py:135
+msgid "Increased value"
+msgstr ""
+
+#: ../gui/GameConqueror.py:136
+msgid "Increased value by ..."
+msgstr ""
+
+#: ../gui/GameConqueror.py:137
+msgid "Decreased value"
+msgstr ""
+
+#: ../gui/GameConqueror.py:138
+msgid "Decreased value by ..."
+msgstr ""
+
+#: ../gui/GameConqueror.py:139
+#, fuzzy
+msgid "Changed value"
+msgstr "არასწორი მნიშვნელობა: %s"
+
+#: ../gui/GameConqueror.py:140
+msgid "Unchanged value"
+msgstr ""
+
+#: ../gui/GameConqueror.py:141
+msgid "Ignore value"
+msgstr ""
+
+#: ../gui/GameConqueror.py:158
 msgid "Basic"
 msgstr "ძირითადი"
 
-#: ../gui/GameConqueror.py:129
+#: ../gui/GameConqueror.py:158
 msgid "Normal"
 msgstr "ნორმალური"
 
-#: ../gui/GameConqueror.py:129
+#: ../gui/GameConqueror.py:158
 msgid "ReadOnly"
 msgstr "მხოლოდწასაკითხად"
 
-#: ../gui/GameConqueror.py:129
+#: ../gui/GameConqueror.py:158
 msgid "Full"
 msgstr "მთლიანი"
 
-#: ../gui/GameConqueror.py:236
+#: ../gui/GameConqueror.py:267
 msgid "System language"
 msgstr "სისტემის ენა"
 
 #. init columns
 #. Address
-#: ../gui/GameConqueror.py:302 ../gui/GameConqueror.py:348
+#: ../gui/GameConqueror.py:342 ../gui/GameConqueror.py:388
 msgid "Address"
 msgstr "მისამართი"
 
 #. Value
-#: ../gui/GameConqueror.py:306 ../gui/GameConqueror.py:365
+#: ../gui/GameConqueror.py:346 ../gui/GameConqueror.py:405
 msgid "Value"
 msgstr "მნიშვნელობა"
 
-#: ../gui/GameConqueror.py:311
+#: ../gui/GameConqueror.py:351
 msgid "Offset"
 msgstr "წანაცვლება"
 
-#: ../gui/GameConqueror.py:315
+#: ../gui/GameConqueror.py:355
 msgid "Region Type"
 msgstr "რეგიონის ტიპი"
 
 #. Lock
-#: ../gui/GameConqueror.py:331
+#: ../gui/GameConqueror.py:371
 msgid "Lock"
 msgstr "ჩაკეტვა"
 
 #. Description
-#: ../gui/GameConqueror.py:340
+#: ../gui/GameConqueror.py:380
 msgid "Description"
 msgstr "აღწერა"
 
 #. Type
-#: ../gui/GameConqueror.py:353
+#: ../gui/GameConqueror.py:393
 msgid "Type"
 msgstr "ტიპი"
 
-#: ../gui/GameConqueror.py:415
+#: ../gui/GameConqueror.py:459
 msgid "Add to cheat list"
 msgstr "მოტყუების სიაში დამატება"
 
-#: ../gui/GameConqueror.py:416 ../gui/GameConqueror.py:423
+#: ../gui/GameConqueror.py:460 ../gui/GameConqueror.py:467
 msgid "Browse this address"
 msgstr "ამ მისამართის დათვალიერება"
 
-#: ../gui/GameConqueror.py:417
+#: ../gui/GameConqueror.py:461
 msgid "Scan for this address"
 msgstr "ამ მისამართის სკანირება"
 
-#: ../gui/GameConqueror.py:418
+#: ../gui/GameConqueror.py:462
 msgid "Remove this match"
 msgstr "ამ დამთხვევის წაშლა"
 
-#: ../gui/GameConqueror.py:424
+#: ../gui/GameConqueror.py:468
 msgid "Copy address"
 msgstr "მისამართის კოპირება"
 
-#: ../gui/GameConqueror.py:425
+#: ../gui/GameConqueror.py:469
 msgid "Remove this entry"
 msgstr "ამ ჩანაწერის წაშლა"
 
 #. the tab it was opened for
-#: ../gui/GameConqueror.py:431 ../gui/GameConqueror.py:1132
+#: ../gui/GameConqueror.py:475 ../gui/GameConqueror.py:1185
 msgid "Rename tab"
 msgstr "ჩანართის გადარქმევა"
 
-#: ../gui/GameConqueror.py:432 ../gui/GameConqueror.py:1094
+#: ../gui/GameConqueror.py:476 ../gui/GameConqueror.py:1147
 msgid "Close tab"
 msgstr "ჩანართის დახურვა"
 
-#: ../gui/GameConqueror.py:494 ../gui/GameConqueror.py:795
-#: ../gui/GameConqueror.py:1295
+#: ../gui/GameConqueror.py:538 ../gui/GameConqueror.py:848
+#: ../gui/GameConqueror.py:1353
 msgid "Cannot read memory"
 msgstr "მეხსიერებიდან წაკითხვის შეცდომა"
 
-#: ../gui/GameConqueror.py:503 ../gui/GameConqueror.py:759
-#: ../gui/GameConqueror.py:1467
+#: ../gui/GameConqueror.py:547 ../gui/GameConqueror.py:811
+#: ../gui/GameConqueror.py:1585
 msgid "Please select a process"
 msgstr "გთხოვთ აირჩიოთ პროცესი"
 
-#: ../gui/GameConqueror.py:516
+#: ../gui/GameConqueror.py:560
 msgid "Invalid address"
 msgstr "არასწორი მისამართი"
 
-#: ../gui/GameConqueror.py:526
+#: ../gui/GameConqueror.py:570
 msgid "Please enter a valid address."
 msgstr "შეიყვანეთ სწორი მისამართი."
 
-#: ../gui/GameConqueror.py:530 ../gui/GameConqueror.py:1313
+#: ../gui/GameConqueror.py:574 ../gui/GameConqueror.py:1371
 msgid "No Description"
 msgstr "აღწერის გარეშე"
 
-#: ../gui/GameConqueror.py:559
+#: ../gui/GameConqueror.py:603
 msgid "Open.."
 msgstr "გახსნა.."
 
-#: ../gui/GameConqueror.py:579
+#: ../gui/GameConqueror.py:623
 msgid "Save.."
 msgstr "_შენახვა..."
 
-#: ../gui/GameConqueror.py:1061
+#: ../gui/GameConqueror.py:1114
 #, python-format
 msgid "Cannot save the settings: %s"
 msgstr "პარამეტრების შენახვა შეუძლებელია: %s"
 
-#: ../gui/GameConqueror.py:1077
+#: ../gui/GameConqueror.py:1130
 #, python-format
 msgid "Scan %d"
 msgstr "სკანირება %d"
 
-#: ../gui/GameConqueror.py:1139
+#: ../gui/GameConqueror.py:1192
 msgid "Tab name:"
 msgstr "ჩანართის სახელი:"
 
-#: ../gui/GameConqueror.py:1159
+#: ../gui/GameConqueror.py:1212
 #, python-format
 msgid "Close \"%s\"? Its matches will be lost."
 msgstr "დავხუროთ \"%s\"? მისი დამთხვევები დაიკარგება."
 
-#: ../gui/GameConqueror.py:1251
+#: ../gui/GameConqueror.py:1308
 msgid "Unknown architecture, you may report to developers"
 msgstr "არქიტექტურა უცნობია. შეგიძლიათ, პროგრამისტებს დაუკავშირდეთ"
 
-#: ../gui/GameConqueror.py:1263 ../gui/GameConqueror.py:1377
+#: ../gui/GameConqueror.py:1321 ../gui/GameConqueror.py:1464
 msgid ""
 "Cannot retrieve memory maps of that process, maybe it has exited (crashed), "
 "or you don't have enough privileges"
@@ -513,34 +585,34 @@ msgstr ""
 "(ავარიულად), ან საკმარისი პრივილეგიები არ გაგაჩნიათ"
 
 #. not readable
-#: ../gui/GameConqueror.py:1274
+#: ../gui/GameConqueror.py:1332
 #, python-format
 msgid "Address %x is not readable"
 msgstr "მისამართის %x ჩაწერადი არაა"
 
-#: ../gui/GameConqueror.py:1277
+#: ../gui/GameConqueror.py:1335
 #, python-format
 msgid "Address %x is not valid"
 msgstr "მისამართი %x არასწორია"
 
-#: ../gui/GameConqueror.py:1286
+#: ../gui/GameConqueror.py:1344
 msgid "Cannot find a readable region"
 msgstr "წაკითხვადი რეგიონის მოძებნა შეუძლებელია"
 
-#: ../gui/GameConqueror.py:1331
+#: ../gui/GameConqueror.py:1389
 msgid "Process"
 msgstr "პროცესი"
 
-#: ../gui/GameConqueror.py:1346
+#: ../gui/GameConqueror.py:1404
 msgid "User"
 msgstr "მომხმარებელი"
 
-#: ../gui/GameConqueror.py:1531
+#: ../gui/GameConqueror.py:1650
 #, python-format
 msgid "Found: %s"
 msgstr "მოიძებნა: %s"
 
-#: ../gui/GameConqueror.py:1649
+#: ../gui/GameConqueror.py:1769
 msgid ""
 "Version of scanmem mismatched, you may encounter problems. Please make sure "
 "you are using the same version of GameConqueror as scanmem."
@@ -548,47 +620,47 @@ msgstr ""
 "Scanmem-ის ვერსია არ ემთხვევა. შეიძლება პრობლემები შეგექმნათ. დარწმუნდით, "
 "რომ GameConqueror-ის და scanmem-ის იგივე ვერსიებს იყენებთ."
 
-#: ../gui/GameConqueror.py:1655
+#: ../gui/GameConqueror.py:1775
 msgid "A GUI for scanmem, a game hacking tool"
 msgstr "ინტერფეისის წინაბოლო scanmem-სთვის.. ის თამაშის დასაჰაკი პროგრამაა"
 
-#: ../gui/GameConqueror.py:1656
+#: ../gui/GameConqueror.py:1776
 msgid "Report bugs to "
 msgstr "შეცდომების შესახებ მიწერეთ "
 
-#: ../gui/GameConqueror.py:1658
+#: ../gui/GameConqueror.py:1778
 msgid "prefill the search box"
 msgstr "ძებნის ზოლის წინასწარი შევსება"
 
-#: ../gui/GameConqueror.py:1660
+#: ../gui/GameConqueror.py:1780
 msgid "PID of the process"
 msgstr "პროცესის PID-ით"
 
-#: ../gui/misc.py:39
+#: ../gui/misc.py:61 ../gui/misc.py:133 ../gui/misc.py:139
 msgid "No value provided"
 msgstr "მნიშვნელობა მითითებული არაა"
 
-#: ../gui/misc.py:57 ../gui/misc.py:63 ../gui/misc.py:109
+#: ../gui/misc.py:79 ../gui/misc.py:85 ../gui/misc.py:152
 #, python-format
 msgid "Bad value: %s"
 msgstr "არასწორი მნიშვნელობა: %s"
 
-#: ../gui/misc.py:71
+#: ../gui/misc.py:93
 #, python-format
 msgid "Command \"%s\" is not valid for the first scan"
 msgstr "ბრძანება \"%s\" პირველი სკანირებისას არასწორია"
 
-#: ../gui/misc.py:116
+#: ../gui/misc.py:159
 #, python-format
 msgid "%s is not an integer"
 msgstr "%s მთელი რიცხვი არაა"
 
-#: ../gui/misc.py:122
+#: ../gui/misc.py:165
 #, python-format
 msgid "%s is too bulky for %s"
 msgstr "%s ძალიან დიდია %s-სთვის"
 
-#: ../gui/misc.py:142
+#: ../gui/misc.py:185
 #, python-format
 msgid "Cannot locate item: %s"
 msgstr "ელემენტის აღმოჩენა შეუძლებელია: %s"

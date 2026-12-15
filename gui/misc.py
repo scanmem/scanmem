@@ -119,6 +119,27 @@ def check_scan_command (data_type, cmd, is_first_scan):
         # finally
         return cmd
 
+# return the scanmem command for the values that were entered for a scan type
+# `syntax` is the search syntax of the scan type, with %s in place of each value
+# `value2` is only used by the scan type 'between'
+# raise if something is invalid
+def get_scan_command(scan_type, syntax, data_type, value, value2, is_first_scan):
+    if scan_type == 'unknown':
+        return 'snapshot'
+    if scan_type == 'ignore':
+        return 'update'
+    if scan_type == 'between':
+        if value.strip() == '' or value2.strip() == '':
+            raise ValueError(_('No value provided'))
+        # scanmem needs the smaller number first
+        syntax = syntax % tuple(sorted((eval_operand(value.strip()), eval_operand(value2.strip()))))
+    elif '%s' in syntax:
+        # without a value some operators have another meaning
+        if value.strip() == '' and scan_type != 'exact':
+            raise ValueError(_('No value provided'))
+        syntax = syntax % (value,)
+    return check_scan_command(data_type, syntax, is_first_scan)
+
 # evaluate the expression
 def eval_operand(s):
     try:

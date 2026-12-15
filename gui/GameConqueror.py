@@ -125,6 +125,27 @@ CHANGED_COLOR_ON_DARK = '#ff8078' # plain red is hard to read on a dark backgrou
 
 SCAN_VALUE_TYPES = ['int', 'int8', 'int16', 'int32', 'int64', 'float', 'float32', 'float64', 'number', 'bytearray', 'string']
 
+# names of the scan types, and the search syntax they stand for
+# each %s is a value input that is needed
+SCAN_TYPES = {'exact':        (_('Exact Value'), '%s'), # can also be any other search syntax
+              'bigger':       (_('Bigger than...'), '> %s'),
+              'smaller':      (_('Smaller than...'), '< %s'),
+              'between':      (_('Value between...'), '%s..%s'),
+              'unknown':      (_('Unknown initial value'), '?'),
+              'increased':    (_('Increased value'), '+'),
+              'increased_by': (_('Increased value by ...'), '+ %s'),
+              'decreased':    (_('Decreased value'), '-'),
+              'decreased_by': (_('Decreased value by ...'), '- %s'),
+              'changed':      (_('Changed value'), '!='),
+              'unchanged':    (_('Unchanged value'), '='),
+              'ignore':       (_('Ignore value'), '?')}
+FIRST_SCAN_TYPES = ['exact', 'bigger', 'smaller', 'between', 'unknown']
+NEXT_SCAN_TYPES = ['exact', 'bigger', 'smaller', 'between',
+                   'increased', 'increased_by', 'decreased', 'decreased_by',
+                   'changed', 'unchanged', 'ignore']
+# scanmem cannot compare bytearrays and strings in any other way
+NON_NUMERIC_SCAN_TYPES = {'exact', 'unknown', 'ignore'}
+
 LOCK_FLAG_TYPES = misc.build_simple_str_liststore(['=', '+', '-'])
 
 MEMORY_TYPES = ['int8', 'uint8',
@@ -191,6 +212,8 @@ class ScanTab():
         self.session = session # of the backend
         self.is_first_scan = True
         self.search_text = ''
+        self.search_text2 = '' # only used by the scan type 'between'
+        self.scan_type = 'exact'
         self.data_type = data_type
         self.search_scope = search_scope
         # liststore contents:           addr,                value, type, valid, offset,              region type, match_id,
@@ -259,6 +282,9 @@ class GameConqueror():
         self.found_count_label = self.builder.get_object('FoundCount_Label')
         self.process_label = self.builder.get_object('Process_Label')
         self.value_input = self.builder.get_object('Value_Input')
+        # these are only visible if a scan type needs two values
+        self.value2_input = self.builder.get_object('Value2_Input')
+        self.value_and_label = self.builder.get_object('ValueAnd_Label')
         
         self.scanoption_frame = self.builder.get_object('ScanOption_Frame')
         self.scanprogress_progressbar = self.builder.get_object('ScanProgress_ProgressBar')
@@ -281,6 +307,12 @@ class GameConqueror():
         self.reset_button = self.builder.get_object('Reset_Button')
         self.undo_button = self.builder.get_object('Undo_Button')
         self.scantabs_notebook = self.builder.get_object('ScanTabs_Notebook')
+
+        ###
+        # the scan types depend on the state of the current tab, see update_scan_types
+        self.scan_type_combobox = self.builder.get_object('ScanType_ComboBoxText')
+        misc.combobox_open_on_click(self.scan_type_combobox)
+        self.listed_scan_types = []
 
         ###
         # Set scan data type
@@ -400,6 +432,9 @@ class GameConqueror():
                             self.scanresult_tv,
                             self.builder.get_object('SelectProcess_Button'),
                             self.value_input,
+                            self.value2_input,
+                            self.scan_type_combobox,
+                            self.scan_data_type_combobox,
                             self.reset_button,
                             self.builder.get_object('buttonGrid'),
                             self.memoryeditor_window]
@@ -606,6 +641,15 @@ class GameConqueror():
 
     def SearchScope_Scale_value_changed_cb(self, scale, data=None):
         self.search_scope_label.set_text(SEARCH_SCOPE_NAMES[int(scale.get_value())])
+
+    def ScanType_ComboBoxText_changed_cb(self, combobox, data=None):
+        # there is no active scan type while the list is being replaced
+        if combobox.get_active_id() is not None:
+            self.update_value_input()
+            self.focus_value_input()
+
+    def ScanDataType_ComboBoxText_changed_cb(self, combobox, data=None):
+        self.update_scan_types(self.scan_type_combobox.get_active_id())
 
     def Value_Input_activate_cb(self, entry, data=None):
         self.do_scan()
@@ -1190,6 +1234,8 @@ class GameConqueror():
             return
         if old_tab is not None:
             old_tab.search_text = self.value_input.get_text()
+            old_tab.search_text2 = self.value2_input.get_text()
+            old_tab.scan_type = self.scan_type_combobox.get_active_id()
             old_tab.data_type = self.scan_data_type_combobox.get_active_text()
             old_tab.search_scope = self.search_scope_scale.get_value()
 
@@ -1199,11 +1245,13 @@ class GameConqueror():
 
         self.scanresult_tv.set_model(tab.liststore)
         self.value_input.set_text(tab.search_text)
+        self.value2_input.set_text(tab.search_text2)
         misc.combobox_set_active_item(self.scan_data_type_combobox, tab.data_type)
         self.search_scope_scale.set_value(tab.search_scope)
         self.update_found_count()
         self.update_scan_state()
-        self.value_input.grab_focus()
+        self.update_scan_types(tab.scan_type)
+        self.focus_value_input()
 
     # reset all tabs but the current one
     def reset_other_tabs(self):
@@ -1262,6 +1310,7 @@ class GameConqueror():
         self.reset_scan()
         self.value_input.set_text('%#x'%(addr,))
         misc.combobox_set_active_item(self.scan_data_type_combobox, 'int%d'%(bits,))
+        self.scan_type_combobox.set_active_id('exact')
         self.do_scan()
 
     def browse_memory(self, addr=None):
@@ -1458,7 +1507,7 @@ class GameConqueror():
             self.update_scan_result()
 
         self.update_scan_state()
-        self.value_input.grab_focus()
+        self.focus_value_input()
 
     # go back to the state before the last scan of the current tab
     def undo_scan(self):
@@ -1468,15 +1517,46 @@ class GameConqueror():
             self.backend.undo_scan()
             self.update_scan_result()
         self.update_scan_state()
-        self.value_input.grab_focus()
+        self.focus_value_input()
 
     # make the widgets match the scan state of the current tab
     def update_scan_state(self):
         # this is also False if the first scan was undone or could not be started
         self.is_first_scan = not self.backend.is_scanned()
         self.scanoption_frame.set_sensitive(self.is_first_scan)
+        self.scan_data_type_combobox.set_sensitive(self.is_first_scan)
+        self.update_scan_types(self.scan_type_combobox.get_active_id())
         self.scanprogress_progressbar.set_fraction(self.backend.get_scan_progress())
         self.update_undo_button()
+
+    # list the scan types that are possible now, and select `scan_type` if it is one of them
+    def update_scan_types(self, scan_type):
+        scan_types = FIRST_SCAN_TYPES if self.is_first_scan else NEXT_SCAN_TYPES
+        if self.scan_data_type_combobox.get_active_text() in {'bytearray', 'string'}:
+            scan_types = [i for i in scan_types if i in NON_NUMERIC_SCAN_TYPES]
+
+        if scan_types != self.listed_scan_types:
+            self.listed_scan_types = scan_types
+            self.scan_type_combobox.remove_all()
+            for i in scan_types:
+                self.scan_type_combobox.append(i, SCAN_TYPES[i][0])
+        self.scan_type_combobox.set_active_id(scan_type if scan_type in scan_types else 'exact')
+        # a scan may have enabled it without changing the scan type
+        self.update_value_input()
+
+    def update_value_input(self):
+        syntax = SCAN_TYPES[self.scan_type_combobox.get_active_id()][1]
+        value_count = syntax.count('%s')
+        self.value_input.set_sensitive(value_count > 0)
+        self.value_and_label.set_visible(value_count > 1)
+        self.value2_input.set_visible(value_count > 1)
+
+    # if no value is needed, Enter can still be used to scan
+    def focus_value_input(self):
+        if self.value_input.get_sensitive():
+            self.value_input.grab_focus()
+        else:
+            self.scan_button.grab_focus()
 
     def update_undo_button(self):
         self.undo_button.set_sensitive(self.backend.get_undo_count() > 0)
@@ -1506,10 +1586,12 @@ class GameConqueror():
             return
         assert(self.scan_data_type_combobox.get_active() >= 0)
         data_type = self.scan_data_type_combobox.get_active_text()
-        cmd = self.value_input.get_text()
-   
+        scan_type = self.scan_type_combobox.get_active_id()
+
         try:
-            cmd = misc.check_scan_command(data_type, cmd, self.is_first_scan)
+            cmd = misc.get_scan_command(scan_type, SCAN_TYPES[scan_type][1], data_type,
+                                        self.value_input.get_text(), self.value2_input.get_text(),
+                                        self.is_first_scan)
         except Exception as e:
             # this is not quite good
             self.show_error(e.args[0])
@@ -1556,11 +1638,10 @@ class GameConqueror():
         self.stop_button.set_visible(False)
         self.scan_button.set_visible(True)
 
-        self.value_input.grab_focus()
-
         self.is_scanning = False
         self.update_scan_result()
         self.update_scan_state()
+        self.focus_value_input()
 
         return False  # one-shot
 
