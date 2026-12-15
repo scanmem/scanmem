@@ -93,6 +93,13 @@ def set_language(language):
 load_settings()
 set_language(SETTINGS['language'])
 
+# Keep the digit grouping of the user's locale, the next line resets it
+try:
+    locale.setlocale(locale.LC_NUMERIC, '')
+except locale.Error:
+    pass # not installed
+NUMBER_FORMAT = locale.localeconv()
+
 # In some locale, ',' is used in float numbers
 locale.setlocale(locale.LC_NUMERIC, 'C')
 locale.bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR);
@@ -1559,7 +1566,8 @@ class GameConqueror():
 
     def update_found_count(self):
         match_count = self.backend.get_match_count()
-        self.found_count_label.set_text(_('Found: %d') % (match_count,))
+        self.found_count_label.set_text(_('Found: %s') % (
+            misc.group_digits(match_count, NUMBER_FORMAT['thousands_sep'], NUMBER_FORMAT['grouping']),))
         return match_count
 
     def update_scan_result(self):

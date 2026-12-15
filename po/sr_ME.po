@@ -537,8 +537,8 @@ msgstr "Korisnik"
 
 #: ../gui/GameConqueror.py:1531
 #, python-format
-msgid "Found: %d"
-msgstr "Pronađeno: %d"
+msgid "Found: %s"
+msgstr "Pronađeno: %s"
 
 #: ../gui/GameConqueror.py:1649
 msgid ""

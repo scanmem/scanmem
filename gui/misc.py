@@ -20,6 +20,7 @@
 """
 
 import glob
+import locale
 import os
 import re
 import struct
@@ -30,6 +31,27 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
 from gi.repository import Gdk
 from gi.repository import GLib
+
+# format a non-negative integer, e.g. 1234567 -> '1,234,567'
+# `separator` and `grouping` are 'thousands_sep' and 'grouping' of locale.localeconv()
+def group_digits(number, separator, grouping):
+    digits = str(number)
+    groups = []
+    size = 0
+    sizes = iter(grouping)
+    while digits:
+        # 0 repeats the previous size, CHAR_MAX ends the grouping
+        new_size = next(sizes, 0)
+        if new_size == locale.CHAR_MAX:
+            break
+        size = new_size or size
+        if not size:
+            break
+        groups.insert(0, digits[-size:])
+        digits = digits[:-size]
+    if digits:
+        groups.insert(0, digits)
+    return separator.join(groups)
 
 # check command syntax, data range etc.
 # return a valid scanmem command

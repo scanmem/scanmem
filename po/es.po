@@ -532,8 +532,8 @@ msgstr "Usuario"
 
 #: ../gui/GameConqueror.py:1531
 #, python-format
-msgid "Found: %d"
-msgstr "Encontrado: %d"
+msgid "Found: %s"
+msgstr "Encontrado: %s"
 
 #: ../gui/GameConqueror.py:1649
 msgid ""

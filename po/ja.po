@@ -533,8 +533,8 @@ msgstr "ユーザー"
 
 #: ../gui/GameConqueror.py:1531
 #, python-format
-msgid "Found: %d"
-msgstr "%d 件見つかりました"
+msgid "Found: %s"
+msgstr "%s 件見つかりました"
 
 #: ../gui/GameConqueror.py:1649
 msgid ""
