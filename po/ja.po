@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: scanmem 0.14\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:08-0700\n"
+"POT-Creation-Date: 2026-12-15 15:49-0700\n"
 "PO-Revision-Date: 2013-10-30 02:13+0900\n"
 "Last-Translator: Kuina <kuinanein(a)gmail.com>\n"
 "Language-Team: Japanese\n"
@@ -57,11 +57,11 @@ msgstr "設定"
 msgid "Select a process (CTRL+F)"
 msgstr "プロセスを選択 (CTRL+F)"
 
-#: ../gui/GameConqueror.ui.h:11 ../gui/GameConqueror.py:1372
+#: ../gui/GameConqueror.ui.h:11 ../gui/GameConqueror.py:1376
 msgid "Select a process"
 msgstr "プロセスを選択してください"
 
-#: ../gui/GameConqueror.ui.h:12 ../gui/GameConqueror.py:1371
+#: ../gui/GameConqueror.ui.h:12 ../gui/GameConqueror.py:1375
 msgid "No process selected"
 msgstr "プロセスが選択されていません"
 
@@ -196,7 +196,7 @@ msgstr "手動入力"
 msgid "_Add"
 msgstr "追加(_A)"
 
-#: ../gui/GameConqueror.ui.h:48 ../gui/GameConqueror.py:1184
+#: ../gui/GameConqueror.ui.h:48 ../gui/GameConqueror.py:1161
 msgid "_Close"
 msgstr "閉じる(_C)"
 
@@ -240,12 +240,12 @@ msgstr "保存(_S)"
 msgid "Display:"
 msgstr "表示形式:"
 
-#: ../gui/GameConqueror.ui.h:59 ../gui/GameConqueror.py:1157
+#: ../gui/GameConqueror.ui.h:59 ../gui/GameConqueror.py:1134
 msgid "_OK"
 msgstr "OK(_O)"
 
-#: ../gui/GameConqueror.ui.h:60 ../gui/GameConqueror.py:1156
-#: ../gui/GameConqueror.py:1183
+#: ../gui/GameConqueror.ui.h:60 ../gui/GameConqueror.py:1133
+#: ../gui/GameConqueror.py:1160
 msgid "_Cancel"
 msgstr "キャンセル(_C)"
 
@@ -262,34 +262,42 @@ msgid "Filter"
 msgstr "フィルタ"
 
 #: ../gui/GameConqueror.ui.h:64
+msgid "Applications"
+msgstr "アプリケーション"
+
+#: ../gui/GameConqueror.ui.h:65
+msgid "Processes"
+msgstr "プロセス"
+
+#: ../gui/GameConqueror.ui.h:66
 msgid "Theme"
 msgstr "テーマ"
 
-#: ../gui/GameConqueror.ui.h:65
+#: ../gui/GameConqueror.ui.h:67
 msgid "System"
 msgstr "システム"
 
-#: ../gui/GameConqueror.ui.h:66
+#: ../gui/GameConqueror.ui.h:68
 msgid "Dark"
 msgstr "ダーク"
 
-#: ../gui/GameConqueror.ui.h:67
+#: ../gui/GameConqueror.ui.h:69
 msgid "Light"
 msgstr "ライト"
 
-#: ../gui/GameConqueror.ui.h:68
+#: ../gui/GameConqueror.ui.h:70
 msgid "Language"
 msgstr "言語"
 
-#: ../gui/GameConqueror.ui.h:69
+#: ../gui/GameConqueror.ui.h:71
 msgid "Restart GameConqueror to change the language"
 msgstr "言語を変更するには GameConqueror を再起動してください"
 
-#: ../gui/GameConqueror.ui.h:70
+#: ../gui/GameConqueror.ui.h:72
 msgid "GameConqueror - Search Syntax"
 msgstr "GameConqueror - 検索の構文"
 
-#: ../gui/GameConqueror.ui.h:71
+#: ../gui/GameConqueror.ui.h:73
 msgid ""
 "Syntax:\n"
 "\n"
@@ -352,161 +360,147 @@ msgstr ""
 "\n"
 " 文字列を検索する場合: 検索したい文字列をそのまま入力してください"
 
-#: ../gui/GameConqueror.py:126
+#: ../gui/GameConqueror.py:129
 msgid "Basic"
 msgstr "基本"
 
-#: ../gui/GameConqueror.py:126
+#: ../gui/GameConqueror.py:129
 msgid "Normal"
 msgstr "標準"
 
-#: ../gui/GameConqueror.py:126
+#: ../gui/GameConqueror.py:129
 msgid "ReadOnly"
 msgstr "読み取り専用"
 
-#: ../gui/GameConqueror.py:126
+#: ../gui/GameConqueror.py:129
 msgid "Full"
 msgstr "完全"
 
-#: ../gui/GameConqueror.py:265
+#: ../gui/GameConqueror.py:236
 msgid "System language"
 msgstr "システムの言語"
 
 #. init columns
 #. Address
-#: ../gui/GameConqueror.py:328 ../gui/GameConqueror.py:374
+#: ../gui/GameConqueror.py:302 ../gui/GameConqueror.py:348
 msgid "Address"
 msgstr "アドレス"
 
 #. Value
-#: ../gui/GameConqueror.py:332 ../gui/GameConqueror.py:391
+#: ../gui/GameConqueror.py:306 ../gui/GameConqueror.py:365
 msgid "Value"
 msgstr "値"
 
-#: ../gui/GameConqueror.py:337
+#: ../gui/GameConqueror.py:311
 msgid "Offset"
 msgstr "オフセット"
 
-#: ../gui/GameConqueror.py:341
+#: ../gui/GameConqueror.py:315
 msgid "Region Type"
 msgstr "領域の種類"
 
 #. Lock
-#: ../gui/GameConqueror.py:357
+#: ../gui/GameConqueror.py:331
 msgid "Lock"
 msgstr "ロック"
 
 #. Description
-#: ../gui/GameConqueror.py:366
+#: ../gui/GameConqueror.py:340
 msgid "Description"
 msgstr "概要"
 
 #. Type
-#: ../gui/GameConqueror.py:379
+#: ../gui/GameConqueror.py:353
 msgid "Type"
 msgstr "型"
 
-#. second col
-#: ../gui/GameConqueror.py:416
-msgid "User"
-msgstr "ユーザー"
-
-#. third col
-#: ../gui/GameConqueror.py:421
-msgid "Process"
-msgstr "プロセス"
-
-#: ../gui/GameConqueror.py:454
+#: ../gui/GameConqueror.py:415
 msgid "Add to cheat list"
 msgstr "チートリストに追加"
 
-#: ../gui/GameConqueror.py:455 ../gui/GameConqueror.py:462
+#: ../gui/GameConqueror.py:416 ../gui/GameConqueror.py:423
 msgid "Browse this address"
 msgstr "このアドレスのメモリ内容を表示"
 
-#: ../gui/GameConqueror.py:456
+#: ../gui/GameConqueror.py:417
 msgid "Scan for this address"
 msgstr "このアドレスを指すポインタをスキャン"
 
-#: ../gui/GameConqueror.py:457
+#: ../gui/GameConqueror.py:418
 msgid "Remove this match"
 msgstr "この結果を削除"
 
-#: ../gui/GameConqueror.py:463
+#: ../gui/GameConqueror.py:424
 msgid "Copy address"
 msgstr "アドレスをコピー"
 
-#: ../gui/GameConqueror.py:464
+#: ../gui/GameConqueror.py:425
 msgid "Remove this entry"
 msgstr "この項目を削除"
 
 #. the tab it was opened for
-#: ../gui/GameConqueror.py:470 ../gui/GameConqueror.py:1155
+#: ../gui/GameConqueror.py:431 ../gui/GameConqueror.py:1132
 msgid "Rename tab"
 msgstr "タブの名前を変更"
 
-#: ../gui/GameConqueror.py:471 ../gui/GameConqueror.py:1117
+#: ../gui/GameConqueror.py:432 ../gui/GameConqueror.py:1094
 msgid "Close tab"
 msgstr "タブを閉じる"
 
-#: ../gui/GameConqueror.py:533 ../gui/GameConqueror.py:817
-#: ../gui/GameConqueror.py:1318
+#: ../gui/GameConqueror.py:494 ../gui/GameConqueror.py:795
+#: ../gui/GameConqueror.py:1295
 msgid "Cannot read memory"
 msgstr "メモリを読み込めません"
 
-#: ../gui/GameConqueror.py:542 ../gui/GameConqueror.py:776
-#: ../gui/GameConqueror.py:1463
+#: ../gui/GameConqueror.py:503 ../gui/GameConqueror.py:759
+#: ../gui/GameConqueror.py:1467
 msgid "Please select a process"
 msgstr "プロセスを選択してください"
 
-#: ../gui/GameConqueror.py:555
+#: ../gui/GameConqueror.py:516
 msgid "Invalid address"
 msgstr "無効なアドレスです"
 
-#: ../gui/GameConqueror.py:565
+#: ../gui/GameConqueror.py:526
 msgid "Please enter a valid address."
 msgstr "有効なメモリアドレスを入力してください."
 
-#: ../gui/GameConqueror.py:569 ../gui/GameConqueror.py:1336
+#: ../gui/GameConqueror.py:530 ../gui/GameConqueror.py:1313
 msgid "No Description"
 msgstr "説明なし"
 
-#: ../gui/GameConqueror.py:598
+#: ../gui/GameConqueror.py:559
 msgid "Open.."
 msgstr "開く.."
 
-#: ../gui/GameConqueror.py:618
+#: ../gui/GameConqueror.py:579
 msgid "Save.."
 msgstr "保存.."
 
-#: ../gui/GameConqueror.py:769
-msgid "<unknown>"
-msgstr "<不明>"
-
-#: ../gui/GameConqueror.py:1084
+#: ../gui/GameConqueror.py:1061
 #, python-format
 msgid "Cannot save the settings: %s"
 msgstr "設定を保存できません: %s"
 
-#: ../gui/GameConqueror.py:1100
+#: ../gui/GameConqueror.py:1077
 #, python-format
 msgid "Scan %d"
 msgstr "スキャン %d"
 
-#: ../gui/GameConqueror.py:1162
+#: ../gui/GameConqueror.py:1139
 msgid "Tab name:"
 msgstr "タブ名:"
 
-#: ../gui/GameConqueror.py:1182
+#: ../gui/GameConqueror.py:1159
 #, python-format
 msgid "Close \"%s\"? Its matches will be lost."
 msgstr "「%s」を閉じますか？結果は失われます。"
 
-#: ../gui/GameConqueror.py:1274
+#: ../gui/GameConqueror.py:1251
 msgid "Unknown architecture, you may report to developers"
 msgstr "未知のアーキテクチャです。必要であれば開発者に報告してください。"
 
-#: ../gui/GameConqueror.py:1286 ../gui/GameConqueror.py:1373
+#: ../gui/GameConqueror.py:1263 ../gui/GameConqueror.py:1377
 msgid ""
 "Cannot retrieve memory maps of that process, maybe it has exited (crashed), "
 "or you don't have enough privileges"
@@ -515,26 +509,34 @@ msgstr ""
 "したか、この操作に必要な権限がない可能性があります。"
 
 #. not readable
-#: ../gui/GameConqueror.py:1297
+#: ../gui/GameConqueror.py:1274
 #, python-format
 msgid "Address %x is not readable"
 msgstr "アドレス %x を読み込めません"
 
-#: ../gui/GameConqueror.py:1300
+#: ../gui/GameConqueror.py:1277
 #, python-format
 msgid "Address %x is not valid"
 msgstr "アドレス %x は無効です"
 
-#: ../gui/GameConqueror.py:1309
+#: ../gui/GameConqueror.py:1286
 msgid "Cannot find a readable region"
 msgstr "読み込み可能なメモリ範囲が見つかりません"
 
-#: ../gui/GameConqueror.py:1527
+#: ../gui/GameConqueror.py:1331
+msgid "Process"
+msgstr "プロセス"
+
+#: ../gui/GameConqueror.py:1346
+msgid "User"
+msgstr "ユーザー"
+
+#: ../gui/GameConqueror.py:1531
 #, python-format
 msgid "Found: %d"
 msgstr "%d 件見つかりました"
 
-#: ../gui/GameConqueror.py:1645
+#: ../gui/GameConqueror.py:1649
 msgid ""
 "Version of scanmem mismatched, you may encounter problems. Please make sure "
 "you are using the same version of GameConqueror as scanmem."
@@ -543,19 +545,19 @@ msgstr ""
 "scanmem 本体と同じバージョンの Game Conqueror を使用しているか確認してくださ"
 "い。"
 
-#: ../gui/GameConqueror.py:1651
+#: ../gui/GameConqueror.py:1655
 msgid "A GUI for scanmem, a game hacking tool"
 msgstr "ゲーム向けプロセスメモリエディタ scanmem の GUI"
 
-#: ../gui/GameConqueror.py:1652
+#: ../gui/GameConqueror.py:1656
 msgid "Report bugs to "
 msgstr "バグの報告先: "
 
-#: ../gui/GameConqueror.py:1654
+#: ../gui/GameConqueror.py:1658
 msgid "prefill the search box"
 msgstr "検索欄にあらかじめ値を入力します"
 
-#: ../gui/GameConqueror.py:1656
+#: ../gui/GameConqueror.py:1660
 msgid "PID of the process"
 msgstr "プロセスの PID"
 
@@ -639,6 +641,9 @@ msgstr "メモリビューア/エディタ"
 #: ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:7
 msgid "... many to be done"
 msgstr "... 今後さらに追加予定"
+
+#~ msgid "<unknown>"
+#~ msgstr "<不明>"
 
 #~ msgid "Type to search for a process"
 #~ msgstr "入力してプロセスを検索"

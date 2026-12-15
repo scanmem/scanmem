@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: scanmem 0.17-pre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:08-0700\n"
+"POT-Creation-Date: 2026-12-15 15:49-0700\n"
 "PO-Revision-Date: 2017-09-02 12:31+0300\n"
 "Last-Translator: Salvador Pardiñas <darkfm(at)vera.com.uy>\n"
 "Language: es\n"
@@ -55,11 +55,11 @@ msgstr "Configuración"
 msgid "Select a process (CTRL+F)"
 msgstr "Seleccionar un proceso (CTRL+F)"
 
-#: ../gui/GameConqueror.ui.h:11 ../gui/GameConqueror.py:1372
+#: ../gui/GameConqueror.ui.h:11 ../gui/GameConqueror.py:1376
 msgid "Select a process"
 msgstr "Seleccionar un proceso"
 
-#: ../gui/GameConqueror.ui.h:12 ../gui/GameConqueror.py:1371
+#: ../gui/GameConqueror.ui.h:12 ../gui/GameConqueror.py:1375
 msgid "No process selected"
 msgstr "Ningún proceso seleccionado"
 
@@ -193,7 +193,7 @@ msgstr "Añadir una dirección manualmente"
 msgid "_Add"
 msgstr "_Añadir"
 
-#: ../gui/GameConqueror.ui.h:48 ../gui/GameConqueror.py:1184
+#: ../gui/GameConqueror.ui.h:48 ../gui/GameConqueror.py:1161
 msgid "_Close"
 msgstr "_Cerrar"
 
@@ -238,12 +238,12 @@ msgstr "Guardar.."
 msgid "Display:"
 msgstr ""
 
-#: ../gui/GameConqueror.ui.h:59 ../gui/GameConqueror.py:1157
+#: ../gui/GameConqueror.ui.h:59 ../gui/GameConqueror.py:1134
 msgid "_OK"
 msgstr "_OK"
 
-#: ../gui/GameConqueror.ui.h:60 ../gui/GameConqueror.py:1156
-#: ../gui/GameConqueror.py:1183
+#: ../gui/GameConqueror.ui.h:60 ../gui/GameConqueror.py:1133
+#: ../gui/GameConqueror.py:1160
 msgid "_Cancel"
 msgstr "_Cancelar"
 
@@ -260,35 +260,43 @@ msgid "Filter"
 msgstr "Filtro"
 
 #: ../gui/GameConqueror.ui.h:64
+msgid "Applications"
+msgstr "Aplicaciones"
+
+#: ../gui/GameConqueror.ui.h:65
+msgid "Processes"
+msgstr "Procesos"
+
+#: ../gui/GameConqueror.ui.h:66
 msgid "Theme"
 msgstr "Tema"
 
-#: ../gui/GameConqueror.ui.h:65
+#: ../gui/GameConqueror.ui.h:67
 msgid "System"
 msgstr "Sistema"
 
-#: ../gui/GameConqueror.ui.h:66
+#: ../gui/GameConqueror.ui.h:68
 msgid "Dark"
 msgstr "Oscuro"
 
-#: ../gui/GameConqueror.ui.h:67
+#: ../gui/GameConqueror.ui.h:69
 msgid "Light"
 msgstr "Claro"
 
-#: ../gui/GameConqueror.ui.h:68
+#: ../gui/GameConqueror.ui.h:70
 msgid "Language"
 msgstr "Idioma"
 
-#: ../gui/GameConqueror.ui.h:69
+#: ../gui/GameConqueror.ui.h:71
 msgid "Restart GameConqueror to change the language"
 msgstr "Reinicie GameConqueror para cambiar el idioma"
 
-#: ../gui/GameConqueror.ui.h:70
+#: ../gui/GameConqueror.ui.h:72
 #, fuzzy
 msgid "GameConqueror - Search Syntax"
 msgstr "GameConqueror - Editor de memoria"
 
-#: ../gui/GameConqueror.ui.h:71
+#: ../gui/GameConqueror.ui.h:73
 msgid ""
 "Syntax:\n"
 "\n"
@@ -351,161 +359,147 @@ msgstr ""
 "\n"
 " Para strings: inserte el string directamente"
 
-#: ../gui/GameConqueror.py:126
+#: ../gui/GameConqueror.py:129
 msgid "Basic"
 msgstr "Básico"
 
-#: ../gui/GameConqueror.py:126
+#: ../gui/GameConqueror.py:129
 msgid "Normal"
 msgstr "Normal"
 
-#: ../gui/GameConqueror.py:126
+#: ../gui/GameConqueror.py:129
 msgid "ReadOnly"
 msgstr ""
 
-#: ../gui/GameConqueror.py:126
+#: ../gui/GameConqueror.py:129
 msgid "Full"
 msgstr "Completo"
 
-#: ../gui/GameConqueror.py:265
+#: ../gui/GameConqueror.py:236
 msgid "System language"
 msgstr "Idioma del sistema"
 
 #. init columns
 #. Address
-#: ../gui/GameConqueror.py:328 ../gui/GameConqueror.py:374
+#: ../gui/GameConqueror.py:302 ../gui/GameConqueror.py:348
 msgid "Address"
 msgstr "Dirección"
 
 #. Value
-#: ../gui/GameConqueror.py:332 ../gui/GameConqueror.py:391
+#: ../gui/GameConqueror.py:306 ../gui/GameConqueror.py:365
 msgid "Value"
 msgstr "Valor"
 
-#: ../gui/GameConqueror.py:337
+#: ../gui/GameConqueror.py:311
 msgid "Offset"
 msgstr "Offset"
 
-#: ../gui/GameConqueror.py:341
+#: ../gui/GameConqueror.py:315
 msgid "Region Type"
 msgstr "Tipo de región"
 
 #. Lock
-#: ../gui/GameConqueror.py:357
+#: ../gui/GameConqueror.py:331
 msgid "Lock"
 msgstr "Bloqueo"
 
 #. Description
-#: ../gui/GameConqueror.py:366
+#: ../gui/GameConqueror.py:340
 msgid "Description"
 msgstr "Descripción"
 
 #. Type
-#: ../gui/GameConqueror.py:379
+#: ../gui/GameConqueror.py:353
 msgid "Type"
 msgstr "Tipo"
 
-#. second col
-#: ../gui/GameConqueror.py:416
-msgid "User"
-msgstr "Usuario"
-
-#. third col
-#: ../gui/GameConqueror.py:421
-msgid "Process"
-msgstr "Proceso"
-
-#: ../gui/GameConqueror.py:454
+#: ../gui/GameConqueror.py:415
 msgid "Add to cheat list"
 msgstr "Añadir a lista de trucos"
 
-#: ../gui/GameConqueror.py:455 ../gui/GameConqueror.py:462
+#: ../gui/GameConqueror.py:416 ../gui/GameConqueror.py:423
 msgid "Browse this address"
 msgstr "Ver esta dirección"
 
-#: ../gui/GameConqueror.py:456
+#: ../gui/GameConqueror.py:417
 msgid "Scan for this address"
 msgstr "Escanear esta dirección"
 
-#: ../gui/GameConqueror.py:457
+#: ../gui/GameConqueror.py:418
 msgid "Remove this match"
 msgstr "Eliminar esta dirección"
 
-#: ../gui/GameConqueror.py:463
+#: ../gui/GameConqueror.py:424
 msgid "Copy address"
 msgstr "Copiar dirección"
 
-#: ../gui/GameConqueror.py:464
+#: ../gui/GameConqueror.py:425
 msgid "Remove this entry"
 msgstr "Eliminar esta dirección"
 
 #. the tab it was opened for
-#: ../gui/GameConqueror.py:470 ../gui/GameConqueror.py:1155
+#: ../gui/GameConqueror.py:431 ../gui/GameConqueror.py:1132
 msgid "Rename tab"
 msgstr "Renombrar pestaña"
 
-#: ../gui/GameConqueror.py:471 ../gui/GameConqueror.py:1117
+#: ../gui/GameConqueror.py:432 ../gui/GameConqueror.py:1094
 msgid "Close tab"
 msgstr "Cerrar pestaña"
 
-#: ../gui/GameConqueror.py:533 ../gui/GameConqueror.py:817
-#: ../gui/GameConqueror.py:1318
+#: ../gui/GameConqueror.py:494 ../gui/GameConqueror.py:795
+#: ../gui/GameConqueror.py:1295
 msgid "Cannot read memory"
 msgstr "No se puede leer memoria"
 
-#: ../gui/GameConqueror.py:542 ../gui/GameConqueror.py:776
-#: ../gui/GameConqueror.py:1463
+#: ../gui/GameConqueror.py:503 ../gui/GameConqueror.py:759
+#: ../gui/GameConqueror.py:1467
 msgid "Please select a process"
 msgstr "Por favor seleccione un proceso"
 
-#: ../gui/GameConqueror.py:555
+#: ../gui/GameConqueror.py:516
 msgid "Invalid address"
 msgstr "Dirección inválida"
 
-#: ../gui/GameConqueror.py:565
+#: ../gui/GameConqueror.py:526
 msgid "Please enter a valid address."
 msgstr "Por favor ingrese una dirección válida."
 
-#: ../gui/GameConqueror.py:569 ../gui/GameConqueror.py:1336
+#: ../gui/GameConqueror.py:530 ../gui/GameConqueror.py:1313
 msgid "No Description"
 msgstr "Sin descripción"
 
-#: ../gui/GameConqueror.py:598
+#: ../gui/GameConqueror.py:559
 msgid "Open.."
 msgstr "Abrir.."
 
-#: ../gui/GameConqueror.py:618
+#: ../gui/GameConqueror.py:579
 msgid "Save.."
 msgstr "Guardar.."
 
-#: ../gui/GameConqueror.py:769
-msgid "<unknown>"
-msgstr "<desconocido>"
-
-#: ../gui/GameConqueror.py:1084
+#: ../gui/GameConqueror.py:1061
 #, python-format
 msgid "Cannot save the settings: %s"
 msgstr "No se puede guardar la configuración: %s"
 
-#: ../gui/GameConqueror.py:1100
+#: ../gui/GameConqueror.py:1077
 #, python-format
 msgid "Scan %d"
 msgstr "Escaneo %d"
 
-#: ../gui/GameConqueror.py:1162
+#: ../gui/GameConqueror.py:1139
 msgid "Tab name:"
 msgstr "Nombre de la pestaña:"
 
-#: ../gui/GameConqueror.py:1182
+#: ../gui/GameConqueror.py:1159
 #, python-format
 msgid "Close \"%s\"? Its matches will be lost."
 msgstr "¿Cerrar \"%s\"? Se perderán sus resultados."
 
-#: ../gui/GameConqueror.py:1274
+#: ../gui/GameConqueror.py:1251
 msgid "Unknown architecture, you may report to developers"
 msgstr "Arquitectura desconocida, puede reportarlo a los desarrolladores"
 
-#: ../gui/GameConqueror.py:1286 ../gui/GameConqueror.py:1373
+#: ../gui/GameConqueror.py:1263 ../gui/GameConqueror.py:1377
 msgid ""
 "Cannot retrieve memory maps of that process, maybe it has exited (crashed), "
 "or you don't have enough privileges"
@@ -514,26 +508,34 @@ msgstr ""
 "(crasheado), o no tienes suficientes privilegios"
 
 #. not readable
-#: ../gui/GameConqueror.py:1297
+#: ../gui/GameConqueror.py:1274
 #, python-format
 msgid "Address %x is not readable"
 msgstr "Dirección %x no es legible"
 
-#: ../gui/GameConqueror.py:1300
+#: ../gui/GameConqueror.py:1277
 #, python-format
 msgid "Address %x is not valid"
 msgstr "Dirección %x no es válida"
 
-#: ../gui/GameConqueror.py:1309
+#: ../gui/GameConqueror.py:1286
 msgid "Cannot find a readable region"
 msgstr "No se puede encontrar una región legible"
 
-#: ../gui/GameConqueror.py:1527
+#: ../gui/GameConqueror.py:1331
+msgid "Process"
+msgstr "Proceso"
+
+#: ../gui/GameConqueror.py:1346
+msgid "User"
+msgstr "Usuario"
+
+#: ../gui/GameConqueror.py:1531
 #, python-format
 msgid "Found: %d"
 msgstr "Encontrado: %d"
 
-#: ../gui/GameConqueror.py:1645
+#: ../gui/GameConqueror.py:1649
 msgid ""
 "Version of scanmem mismatched, you may encounter problems. Please make sure "
 "you are using the same version of GameConqueror as scanmem."
@@ -541,19 +543,19 @@ msgstr ""
 "Versión de scanmem incorrecta, puede encontrar problemas. Por favor "
 "asegúrese de estar usando la misma versión de GameConqueror que scanmem."
 
-#: ../gui/GameConqueror.py:1651
+#: ../gui/GameConqueror.py:1655
 msgid "A GUI for scanmem, a game hacking tool"
 msgstr "Una interfaz para scanmem, una herramienta para hackear juegos"
 
-#: ../gui/GameConqueror.py:1652
+#: ../gui/GameConqueror.py:1656
 msgid "Report bugs to "
 msgstr "Reportar bugs a "
 
-#: ../gui/GameConqueror.py:1654
+#: ../gui/GameConqueror.py:1658
 msgid "prefill the search box"
 msgstr "pre-llenar la caja de búsqueda"
 
-#: ../gui/GameConqueror.py:1656
+#: ../gui/GameConqueror.py:1660
 msgid "PID of the process"
 msgstr "PID del proceso"
 
@@ -639,6 +641,9 @@ msgstr "Visor/Editor de memoria"
 #: ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:7
 msgid "... many to be done"
 msgstr "... muchas a completar"
+
+#~ msgid "<unknown>"
+#~ msgstr "<desconocido>"
 
 #~ msgid "Type to search for a process"
 #~ msgstr "Escriba para buscar un proceso"

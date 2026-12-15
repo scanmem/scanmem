@@ -45,10 +45,10 @@ from consts import *
 from hexview import HexView
 from scanmem import Scanmem
 import misc
+import processlist
 
 import locale
 import gettext
-import pwd
 
 # SETTINGS has the defaults, this file has what was changed in the settings dialog
 SETTINGS_FILE = os.path.join(GLib.get_user_config_dir(), 'gameconqueror', 'settings.json')
@@ -102,12 +102,15 @@ CLIPBOARD = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
 WORK_DIR = os.path.dirname(sys.argv[0])
 PROGRESS_INTERVAL = 100 # for scan progress updates
 DATA_WORKER_INTERVAL = 500 # for read(update)/write(lock)
+PROCESS_LIST_INTERVAL = 500 # for updates of the process list while it is open
 HEXEDIT_SPAN = 1024 # hexview half-height
 SCAN_RESULT_LIST_LIMIT = 10000 # maximal number of entries that can be displayed
 FONT_SIZE = 9 # in points, the font family is the one of the desktop
 PROGRESSBAR_HEIGHT = 14 # in pixels
 NEWTAB_BUTTON_SIZE = 24 # in pixels, both width and height, without the border
 LOGO_SIZE = 36 # in pixels, the height of the row with the process label and the progress bar
+PROCESS_ICON_SIZE = 24 # in pixels, both width and height
+TOOLTIP_MAX_CHARS = 500 # some command lines would fill the screen
 TAB_NAME_MAX_CHARS = 20 # longer tab names are ellipsized
 # text color of scan results whose value changed since the last scan
 CHANGED_COLOR_ON_LIGHT = '#c01c28'
@@ -170,38 +173,6 @@ TYPESIZES = {'int8':1
             ,'float32':4
             ,'float64':8
             }
-
-def _read_proc_cmdline(pid):
-    cmdline_path = os.path.join('/proc', str(pid), 'cmdline')
-    try:
-        with open(cmdline_path, 'rb') as fh:
-            raw = fh.read(4096)
-    except OSError:
-        raw = b''
-    if raw:
-        return raw.replace(b'\0', b' ').decode('utf-8', 'replace').strip()
-    exelink = os.path.join('/proc', str(pid), 'exe')
-    if os.path.exists(exelink):
-        return os.path.realpath(exelink)
-    return ''
-
-
-def _read_proc_username(pid):
-    status_path = os.path.join('/proc', str(pid), 'status')
-    try:
-        with open(status_path, 'r', encoding='utf-8', errors='replace') as fh:
-            for line in fh:
-                if line.startswith('Uid:'):
-                    parts = line.split()
-                    if len(parts) >= 2:
-                        try:
-                            return pwd.getpwuid(int(parts[1])).pw_name
-                        except (KeyError, ValueError):
-                            return parts[1]
-    except OSError:
-        pass
-    return ''
-
 
 class ScanTab():
     """
@@ -404,28 +375,16 @@ class GameConqueror():
         # init ProcessList
         self.processfilter_input = self.builder.get_object('ProcessFilter_Input')
         self.userfilter_input = self.builder.get_object('UserFilter_Input')
-        # init ProcessList_TreeView
+        # both lists show the same rows, but the first one only those of applications
+        self.processlist_notebook = self.builder.get_object('ProcessList_Notebook')
+        self.applicationlist_tv = self.builder.get_object('ApplicationList_TreeView')
         self.processlist_tv = self.builder.get_object('ProcessList_TreeView')
-        self.processlist_liststore = Gtk.ListStore(int, str, str)
-        self.processlist_filter = self.processlist_liststore.filter_new(root=None)
-        self.processlist_filter.set_visible_func(self.processlist_filter_func, data=None)
-        self.processlist_tv.set_model(Gtk.TreeModelSort(model=self.processlist_filter))
-        self.processlist_tv.set_search_column(2)
-
-        # first col
-        misc.treeview_append_column(self.processlist_tv, 'PID', 0
-                                        ,attributes = (('text',0),)
-                                   )
-        # second col
-        misc.treeview_append_column(self.processlist_tv, _('User'), 1
-                                        ,attributes = (('text',1),)
-                                   )
-
-        # third col
-        misc.treeview_append_column(self.processlist_tv, _('Process'), 2
-                                        ,attributes = (('text',2),)
-                                   )
-
+        self.process_icons = processlist.IconLoader(PROCESS_ICON_SIZE)
+        # processlist contents:                    pid, user, name, command, icon,             is application
+        self.processlist_liststore = Gtk.ListStore(int, str,  str,  str,     GdkPixbuf.Pixbuf, bool)
+        self.processlist_rows = [] # the same contents, which are slow to read from there
+        for tv, only_apps in ((self.applicationlist_tv, True), (self.processlist_tv, False)):
+            self.init_processlist_treeview(tv, only_apps)
 
         # get list of things to be disabled during scan
         # the undo button is not one of them, since it may have to stay disabled after it
@@ -754,37 +713,54 @@ class GameConqueror():
         self.ProcessList_Refilter_Generic()
 
     def ProcessList_Refilter_Generic(self):
-        self.processlist_filter.refilter()
-        self.processlist_tv.set_cursor(0)
+        for tv in (self.applicationlist_tv, self.processlist_tv):
+            tv.get_model().get_model().refilter()
+            tv.set_cursor(0)
+
+    def ProcessList_Notebook_switch_page_cb(self, notebook, page, page_num, data=None):
+        # a row may have been selected that the other list does not have
+        self.get_current_processlist().set_cursor(0)
+
+    def ProcessList_TreeView_query_tooltip_cb(self, treeview, x, y, keyboard_mode, tooltip, data=None):
+        (is_row, _x, _y, model, path, iter) = treeview.get_tooltip_context(x, y, keyboard_mode)
+        if not is_row:
+            return False
+        command = model.get_value(iter, 3)
+        if not command:
+            return False
+        if len(command) > TOOLTIP_MAX_CHARS:
+            command = command[:TOOLTIP_MAX_CHARS] + '…'
+        tooltip.set_text(command)
+        treeview.set_tooltip_row(tooltip, path)
+        return True
 
     def ProcessList_TreeView_row_activated_cb(self, treeview, path, view_column, data=None):
-        (model, iter) = self.processlist_tv.get_selection().get_selected()
-        if iter is not None:
-            (pid, process) = model.get(iter, 0, 2)
-            self.select_process(pid, process)
+        if self.select_process_of_list(treeview):
             self.process_list_dialog.response(Gtk.ResponseType.CANCEL)
             return True
         return False
 
     def SelectProcess_Button_clicked_cb(self, button, data=None):
         self.processlist_liststore.clear()
-        pl = self.get_process_list()
-        for p in pl:
-            self.processlist_liststore.append([p[0], (p[1] if len(p) > 1 else _('<unknown>')), (p[2] if len(p) > 2 else _('<unknown>'))])
+        self.processlist_rows = []
+        processes = processlist.ProcessList()
+        self.update_processlist(processes)
+        if not any(is_app for (*_row, is_app) in self.processlist_rows):
+            self.processlist_notebook.set_current_page(
+                self.processlist_notebook.page_num(self.processlist_tv.get_parent()))
+        self.ProcessList_Refilter_Generic()
+        self.processfilter_input.grab_focus()
         self.process_list_dialog.show()
+        timer = GLib.timeout_add(PROCESS_LIST_INTERVAL, self.update_processlist, processes)
         while True:
             res = self.process_list_dialog.run()
             if res == Gtk.ResponseType.OK: # -5
-                (model, iter) = self.processlist_tv.get_selection().get_selected()
-                if iter is None:
-                    self.show_error(_('Please select a process'))
-                    continue
-                else:
-                    (pid, process) = model.get(iter, 0, 2)
-                    self.select_process(pid, process)
+                if self.select_process_of_list(self.get_current_processlist()):
                     break
+                self.show_error(_('Please select a process'))
             else: # for None and Cancel
                 break
+        GLib.source_remove(timer)
         self.process_list_dialog.hide()
         return True
 
@@ -1068,14 +1044,13 @@ class GameConqueror():
 
     # Process list
 
-    def processlist_filter_func(self, model, iter, data=None):
-        (user, process) = model.get(iter, 1, 2)
-        return process is not None and \
-                self.processfilter_input.get_text().lower() in process.lower() and \
-                user is not None and \
+    def processlist_filter_func(self, model, iter, only_apps):
+        (user, name, command, is_app) = model.get(iter, 1, 2, 3, 5)
+        if user is None or (only_apps and not is_app):
+            return False # the row is still empty, or not for this list
+        process_filter = self.processfilter_input.get_text().lower()
+        return (process_filter in name.lower() or process_filter in command.lower()) and \
                 self.userfilter_input.get_text().lower() in user.lower()
-        
-
 
     ############################
     # core functions
@@ -1350,17 +1325,73 @@ class GameConqueror():
         else:
             self.cheatlist_liststore.prepend([False, description, addr, vt, str(value), True])
 
-    def get_process_list(self):
-        plist = []
-        for entry in os.listdir('/proc'):
-            if not entry.isdigit():
-                continue
-            pid = int(entry)
-            user = _read_proc_username(pid)
-            pname = _read_proc_cmdline(pid)
-            plist.append((pid, user, pname))
-        plist.sort(key=lambda item: item[0], reverse=True)
-        return plist
+    def init_processlist_treeview(self, treeview, only_apps):
+        model = self.processlist_liststore.filter_new(root=None)
+        model.set_visible_func(self.processlist_filter_func, only_apps)
+        treeview.set_model(Gtk.TreeModelSort(model=model))
+
+        misc.treeview_append_column(treeview, _('Process'), 2
+                                        ,attributes = (('text',2),)
+                                        ,properties = (('ellipsize', Pango.EllipsizeMode.END),)
+                                   )
+        column = treeview.get_column(0)
+        column.set_expand(True)
+        icon_renderer = Gtk.CellRendererPixbuf()
+        column.pack_start(icon_renderer, False)
+        column.reorder(icon_renderer, 0)
+        column.add_attribute(icon_renderer, 'pixbuf', 4)
+        column.set_spacing(4)
+
+        misc.treeview_append_column(treeview, 'PID', 0
+                                        ,attributes = (('text',0),)
+                                   )
+        misc.treeview_append_column(treeview, _('User'), 1
+                                        ,attributes = (('text',1),)
+                                   )
+        treeview.set_search_column(2)
+
+    # Show the current processes. Rows that stay are not replaced, to keep the
+    # selection and the scroll position.
+    def update_processlist(self, processes):
+        rows = [(p.pid, p.user, p.get_name(), p.cmdline, self.process_icons.get_icon(p), p.is_app)
+                for p in processes.update()]
+        empty_lists = [tv for tv in (self.applicationlist_tv, self.processlist_tv) if not len(tv.get_model())]
+
+        store = self.processlist_liststore
+        old_rows = self.processlist_rows
+        pids = {row[0] for row in rows}
+        for i in reversed(range(len(old_rows))):
+            if old_rows[i][0] not in pids:
+                store.remove(store.get_iter(i))
+                del old_rows[i]
+        # both are sorted by PID, and the old rows are all in the new ones
+        for (i, row) in enumerate(rows):
+            if i >= len(old_rows) or old_rows[i][0] != row[0]:
+                store.insert(i, row)
+                old_rows.insert(i, row)
+            elif old_rows[i] != row:
+                store[i] = row
+        self.processlist_rows = rows
+
+        # e.g. the filter has the name of a game that was just started
+        for tv in empty_lists:
+            if len(tv.get_model()):
+                tv.set_cursor(0)
+        return True # keep the timer
+
+    # the process list in the visible tab of the dialog
+    def get_current_processlist(self):
+        page = self.processlist_notebook.get_nth_page(self.processlist_notebook.get_current_page())
+        return page.get_child()
+
+    # return False if no process is selected in `treeview`
+    def select_process_of_list(self, treeview):
+        (model, iter) = treeview.get_selection().get_selected()
+        if iter is None:
+            return False
+        (pid, command) = model.get(iter, 0, 3)
+        self.select_process(pid, command)
+        return True
 
     def select_process(self, pid, process_name):
         # ask backend for attaching the target process
@@ -1665,7 +1696,7 @@ if __name__ == '__main__':
 
     # Attach to given pid (if any)
     if (args.pid is not None) :
-        process_name = _read_proc_cmdline(args.pid)
+        process_name = processlist.read_cmdline(args.pid)
         gc_instance.select_process(args.pid, process_name)
 
     # Prefill the search box (if asked)

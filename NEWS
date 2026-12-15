@@ -43,6 +43,9 @@ GUI
 * "Undo scan" button to go back to the matches from before the last scan
 * Scan results whose value changed since the last scan are shown in bold red
 * Settings dialog to choose the theme and language
+* Process selection with icons, short names, and a tab with only applications
+  and games. The icons of Windows games in Wine or Proton are shown as well.
+  The list is updated while it is open
 * Main window layout closer to Cheat Engine, with labels on the scan buttons
 * Memory viewer display type selector (#448)
 * Georgian translation (#426)

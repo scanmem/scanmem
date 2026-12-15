@@ -1497,19 +1497,75 @@ Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe</property>
           </packing>
         </child>
         <child>
-          <object class="GtkScrolledWindow" id="scrolledwindow1">
+          <object class="GtkNotebook" id="ProcessList_Notebook">
             <property name="visible">True</property>
             <property name="can-focus">True</property>
+            <signal name="switch-page" handler="ProcessList_Notebook_switch_page_cb" after="yes" swapped="no"/>
             <child>
-              <object class="GtkTreeView" id="ProcessList_TreeView">
+              <object class="GtkScrolledWindow" id="ApplicationList_ScrolledWindow">
                 <property name="visible">True</property>
                 <property name="can-focus">True</property>
-                <signal name="row-activated" handler="ProcessList_TreeView_row_activated_cb" swapped="no"/>
-                <child internal-child="selection">
-                  <object class="GtkTreeSelection" id="ProcessList_TreeSelection"/>
+                <child>
+                  <object class="GtkTreeView" id="ApplicationList_TreeView">
+                    <property name="visible">True</property>
+                    <property name="can-focus">True</property>
+                    <property name="has-tooltip">True</property>
+                    <signal name="query-tooltip" handler="ProcessList_TreeView_query_tooltip_cb" swapped="no"/>
+                    <signal name="row-activated" handler="ProcessList_TreeView_row_activated_cb" swapped="no"/>
+                    <child internal-child="selection">
+                      <object class="GtkTreeSelection" id="ApplicationList_TreeSelection"/>
+                    </child>
+                    <accelerator key="semicolon" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
+                  </object>
                 </child>
-                <accelerator key="semicolon" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
               </object>
+              <packing>
+                <property name="position">0</property>
+              </packing>
+            </child>
+            <child type="tab">
+              <object class="GtkLabel" id="ApplicationList_Tab_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Applications</property>
+              </object>
+              <packing>
+                <property name="position">0</property>
+                <property name="tab-fill">False</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkScrolledWindow" id="ProcessList_ScrolledWindow">
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <child>
+                  <object class="GtkTreeView" id="ProcessList_TreeView">
+                    <property name="visible">True</property>
+                    <property name="can-focus">True</property>
+                    <property name="has-tooltip">True</property>
+                    <signal name="query-tooltip" handler="ProcessList_TreeView_query_tooltip_cb" swapped="no"/>
+                    <signal name="row-activated" handler="ProcessList_TreeView_row_activated_cb" swapped="no"/>
+                    <child internal-child="selection">
+                      <object class="GtkTreeSelection" id="ProcessList_TreeSelection"/>
+                    </child>
+                    <accelerator key="semicolon" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
+                  </object>
+                </child>
+              </object>
+              <packing>
+                <property name="position">1</property>
+              </packing>
+            </child>
+            <child type="tab">
+              <object class="GtkLabel" id="ProcessList_Tab_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Processes</property>
+              </object>
+              <packing>
+                <property name="position">1</property>
+                <property name="tab-fill">False</property>
+              </packing>
             </child>
           </object>
           <packing>

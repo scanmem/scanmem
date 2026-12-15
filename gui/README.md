@@ -17,6 +17,11 @@ policykit
 
 The interface is similar to the Windows-only Cheat Engine.
 
+- Select the process of the game by clicking the computer icon at the top left
+  * The "Applications" tab has only applications and games. The "Processes" tab has everything
+  * The list is kept updated while it is open
+  * The filter also searches the full command which is shown when hovering over a process
+  * Look in the "Processes" tab if a game is missing, e.g. because it is run by a script or Java
 - Enter a value to search in the Value entry, then press Enter or the scan buttons
   * Check supported syntax by clicking the help icon next to the 'Value' input
   * You scan choose the search region/type via the dropdowns.
