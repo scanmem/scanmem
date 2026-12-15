@@ -22,6 +22,7 @@
 import gi
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
+from gi.repository import Gdk
 
 # check command syntax, data range etc.
 # return a valid scanmem command
@@ -133,6 +134,36 @@ def combobox_set_active_item(combobox, name, col=0):
     if iter is None:
         raise ValueError(_('Cannot locate item: %s')%(name,))
     combobox.set_active_iter(iter)
+
+# open the options of `combobox` when a click ends, instead of when it starts
+# GTK opens them on the button press, and may then close them on the release,
+# which under XWayland happens on every click
+def combobox_open_on_click(combobox):
+    def event_cb(button, event):
+        if event.type not in (Gdk.EventType.BUTTON_PRESS, Gdk.EventType.BUTTON_RELEASE):
+            return False
+        if event.button.button != Gdk.BUTTON_PRIMARY:
+            return False
+        if event.type == Gdk.EventType.BUTTON_RELEASE:
+            # like any button, do nothing if the pointer was moved away
+            inside = (0 <= event.button.x < button.get_allocated_width() and
+                      0 <= event.button.y < button.get_allocated_height())
+            if inside:
+                combobox.popup()
+        return True
+
+    # the button is nested in internal children, which get_children() does not list
+    def connect_button(child):
+        if isinstance(child, Gtk.ToggleButton):
+            child.connect('event', event_cb)
+        elif isinstance(child, Gtk.Container):
+            child.forall(connect_button)
+    combobox.forall(connect_button)
+
+    # a single column grid opens below the combobox. Without it GTK puts the
+    # active option over the combobox, and near the top of the screen that leaves
+    # the menu scrolled, with arrows over the first and last options
+    combobox.set_wrap_width(1)
 
 # sort column according to datatype (callback for TreeView)
 def value_compare(treemodel, iter1, iter2, user_data):

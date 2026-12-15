@@ -192,6 +192,7 @@ class GameConqueror():
         ###
         # Set scan data type
         self.scan_data_type_combobox = self.builder.get_object('ScanDataType_ComboBoxText')
+        misc.combobox_open_on_click(self.scan_data_type_combobox)
         for entry in SCAN_VALUE_TYPES:
             self.scan_data_type_combobox.append_text(entry)
         # apply setting
@@ -200,8 +201,11 @@ class GameConqueror():
         ###
         # set search scope
         self.search_scope_scale = self.builder.get_object('SearchScope_Scale')
+        self.search_scope_label = self.builder.get_object('SearchScope_Value_Label')
         # apply setting
         self.search_scope_scale.set_value(SETTINGS['search_scope'])
+        # signals are not connected yet, so show the initial value explicitly
+        self.SearchScope_Scale_value_changed_cb(self.search_scope_scale)
 
 
 
@@ -487,8 +491,8 @@ class GameConqueror():
         dialog.destroy()
         return True
 
-    def SearchScope_Scale_format_value_cb(self, scale, value, data=None):
-        return SEARCH_SCOPE_NAMES[int(value)]
+    def SearchScope_Scale_value_changed_cb(self, scale, data=None):
+        self.search_scope_label.set_text(SEARCH_SCOPE_NAMES[int(scale.get_value())])
 
     def Value_Input_activate_cb(self, entry, data=None):
         self.do_scan()

@@ -647,7 +647,6 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                               <packing>
                                 <property name="left-attach">2</property>
                                 <property name="top-attach">0</property>
-                                <property name="height">2</property>
                               </packing>
                             </child>
                             <child>
@@ -673,12 +672,25 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                                 <property name="visible">True</property>
                                 <property name="can-focus">True</property>
                                 <property name="adjustment">SearchScope_Scale_Adjustment</property>
-                                <property name="digits">0</property>
-                                <property name="value-pos">bottom</property>
-                                <signal name="format-value" handler="SearchScope_Scale_format_value_cb" swapped="no"/>
+                                <property name="draw-value">False</property>
+                                <property name="round-digits">0</property>
+                                <signal name="value-changed" handler="SearchScope_Scale_value_changed_cb" swapped="no"/>
                               </object>
                               <packing>
                                 <property name="left-attach">1</property>
+                                <property name="top-attach">1</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkLabel" id="SearchScope_Value_Label">
+                                <property name="visible">True</property>
+                                <property name="can-focus">False</property>
+                                <property name="halign">start</property>
+                                <property name="width-chars">8</property>
+                                <property name="xalign">0</property>
+                              </object>
+                              <packing>
+                                <property name="left-attach">2</property>
                                 <property name="top-attach">1</property>
                               </packing>
                             </child>

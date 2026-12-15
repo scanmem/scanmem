@@ -1,6 +1,6 @@
 # ![](https://raw.githubusercontent.com/scanmem/scanmem/main/gui/GameConqueror_48x48.png) GameConqueror
 
-Game Conqueror is a graphical game cheating tool under Linux, a frontend for scanmem.
+Game Conqueror is a graphical game cheating tool under Linux; a frontend for scanmem.
 
 
 ## Requirements
@@ -31,7 +31,7 @@ The interface is similar to the Windows-only Cheat Engine.
 
 ## Authors
 
-WANG Lu            <coolwanglu(a)gmail.com>  
+WANG Lu            <coolwanglu(a)gmail.com>
 Andrea Stacchiotti <andreastacchiotti(a)gmail.com>
 
 ## License
