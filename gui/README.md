@@ -25,9 +25,9 @@ The interface is similar to the Windows-only Cheat Engine.
   * Values that changed since the last scan are shown in bold red. They go back to normal if the old value returns
 - Click "Undo scan" to go back to the matches from before the last scan, e.g. after a typo
   * This can be repeated, with a separate history for each tab. There is no redo
-  * With very large scans only the last one can be undone, to save memory
-- Use tabs to search for several values at once, e.g. health and ammo
-  * Each tab has its own matches, data type and search scope. The process and the list below are shared
+  * After very large scans the oldest steps are dropped to save memory. The last scan can always be undone
+- Use tabs to search for several values at once
+  * Each tab has its own matches, data type, and search scope. The process and the list below are shared
   * Open a tab with the '+' button or Ctrl+T, and close it with its 'x' or Ctrl+W
   * Rename a tab with a double-click, its context-menu, or F2
   * Drag a tab to move it. Switch tabs with a click or Ctrl+PageUp/PageDown

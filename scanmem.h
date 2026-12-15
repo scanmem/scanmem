@@ -89,7 +89,7 @@ bool sm_session_free(sm_session_t *session);    /* refuses the active session */
 /* Scan undo, for the active session. Turning it off drops all history. */
 void sm_set_undo_enabled(bool enabled);  /* off by default */
 size_t sm_get_undo_count(void);          /* undo steps available */
-bool sm_undo_scan(void);                 /* false if there is nothing to undo */
+bool sm_undo_scan(void);                 /* false if there is nothing to undo or no memory */
 bool sm_is_scanned(void);                /* false before the first scan, even if undone back to it */
 
 /* ptrace.c */

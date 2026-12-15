@@ -5,7 +5,7 @@
     Copyright (C) 2009           Eli Dupree <elidupree@charter.net>
     Copyright (C) 2009-2013      WANG Lu <coolwanglu@gmail.com>
     Copyright (C) 2016           Sebastian Parschauer <s.parschauer@gmx.de>
- 
+
     This file is part of libscanmem.
 
     This library is free software: you can redistribute it and/or modify
@@ -38,6 +38,7 @@
 #include "scanmem.h"
 #include "commands.h"
 #include "handlers.h"
+#include "matchpack.h"
 #include "session.h"
 #include "show_message.h"
 
@@ -76,12 +77,15 @@ globals_t sm_globals = {
     }
 };
 
-/* Older undo steps are dropped once the history of a session exceeds this */
+/* Older undo steps are dropped once the history of a session exceeds this.
+ * Compressed matches count with their compressed size. */
 #define UNDO_MAX_BYTES ((size_t)256 << 20)
 
-/* The state before a scan. `matches` is NULL if there was no scan before it. */
+/* The state before a scan. The matches are either in `matches` or in `pack`.
+ * Both are NULL if there was no scan before it. */
 typedef struct undo_entry {
     matches_and_old_values_array *matches;
+    match_pack_t *pack;         /* the same, but compressed */
     unsigned long num_matches;
     struct undo_entry *next;    /* the next older one */
 } undo_entry_t;
@@ -130,6 +134,9 @@ static void free_undo_entries(undo_entry_t *entry)
         undo_entry_t *next = entry->next;
 
         free(entry->matches);
+        if (entry->pack) {
+            match_pack_free(entry->pack);
+        }
         free(entry);
         entry = next;
     }
@@ -154,8 +161,9 @@ sm_session_t *sm_session_new(void)
 {
     sm_session_t *session = calloc(1, sizeof(*session));
 
-    if (session == NULL)
+    if (session == NULL) {
         return NULL;
+    }
 
     /* scans expect a list, even if it is empty */
     if ((session->regions = l_init()) == NULL) {
@@ -216,15 +224,41 @@ bool undo_enabled(void)
     return undo_is_enabled;
 }
 
+static size_t undo_entry_bytes(const undo_entry_t *entry)
+{
+    if (entry->pack) {
+        return match_pack_size(entry->pack);
+    }
+
+    return entry->matches ? entry->matches->bytes_allocated : 0;
+}
+
+/* Keep the newest entry in any case and as many older ones as the limit allows */
+static void undo_apply_limit(void)
+{
+    undo_entry_t *entry = active_session->undo;
+    size_t total_bytes = undo_entry_bytes(entry);
+
+    for ( ; entry->next; entry = entry->next) {
+        total_bytes += undo_entry_bytes(entry->next);
+
+        if (total_bytes > UNDO_MAX_BYTES) {
+            free_undo_entries(entry->next);
+            entry->next = NULL;
+            break;
+        }
+    }
+}
+
 bool undo_push(globals_t *vars)
 {
     undo_entry_t *entry = malloc(sizeof(*entry));
-    size_t total_bytes;
 
     if (entry == NULL)
         return false;
 
     entry->matches = vars->matches;
+    entry->pack = NULL;
     entry->num_matches = vars->num_matches;
     entry->next = active_session->undo;
     active_session->undo = entry;
@@ -232,32 +266,63 @@ bool undo_push(globals_t *vars)
     vars->matches = NULL;
     vars->num_matches = 0;
 
-    /* always keep the new entry, and as many older ones as the limit allows */
-    total_bytes = entry->matches ? entry->matches->bytes_allocated : 0;
-    while (entry->next) {
-        if (entry->next->matches)
-            total_bytes += entry->next->matches->bytes_allocated;
+    return true;
+}
 
-        if (total_bytes > UNDO_MAX_BYTES) {
-            free_undo_entries(entry->next);
-            entry->next = NULL;
-            break;
-        }
-        entry = entry->next;
+void undo_read_start(void)
+{
+    undo_entry_t *entry = active_session->undo;
+
+    if ((entry->pack = match_pack_start(entry->matches)) != NULL)
+        /* It belongs to the pack now. */
+        entry->matches = NULL;
+    else
+        undo_apply_limit();
+}
+
+void undo_read_until(const void *position)
+{
+    undo_entry_t *entry = active_session->undo;
+
+    if (entry->pack) {
+        match_pack_advance(entry->pack, position);
+
+        /* Make room as early as possible; not only at the end of the scan. */
+        undo_apply_limit();
+    }
+}
+
+void undo_read_end(void)
+{
+    undo_entry_t *entry = active_session->undo;
+
+    if (entry->pack) {
+        match_pack_finish(entry->pack);
     }
 
-    return true;
+    undo_apply_limit();
 }
 
 bool undo_pop(globals_t *vars)
 {
     undo_entry_t *entry = active_session->undo;
 
-    if (entry == NULL)
+    if (entry == NULL) {
         return false;
+    }
 
-    free(vars->matches);
-    vars->matches = entry->matches;
+    if (entry->pack) {
+        matches_and_old_values_array *matches = match_pack_restore(entry->pack, &vars->matches);
+
+        if (matches == NULL) {
+            show_error("could not allocate match array\n");
+            return false;
+        }
+        vars->matches = matches;
+    } else {
+        free(vars->matches);
+        vars->matches = entry->matches;
+    }
     vars->num_matches = entry->num_matches;
     vars->scan_progress = vars->matches ? MAX_PROGRESS : 0;
 
@@ -277,7 +342,7 @@ void sm_set_undo_enabled(bool enabled)
 {
     undo_is_enabled = enabled;
 
-    /* Without undo the matches are changed in place, so that a history
+    /* Without undo the matches are changed in place so that a history
        which is kept would miss steps once undo is turned on again */
     if (!enabled) {
         sm_session_t *session;
@@ -296,8 +361,9 @@ size_t sm_get_undo_count(void)
     const undo_entry_t *entry;
     size_t count = 0;
 
-    for (entry = active_session->undo; entry; entry = entry->next)
+    for (entry = active_session->undo; entry; entry = entry->next) {
         ++count;
+    }
 
     return count;
 }

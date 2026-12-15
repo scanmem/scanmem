@@ -106,6 +106,7 @@ HEXEDIT_SPAN = 1024 # hexview half-height
 SCAN_RESULT_LIST_LIMIT = 10000 # maximal number of entries that can be displayed
 FONT_SIZE = 9 # in points, the font family is the one of the desktop
 PROGRESSBAR_HEIGHT = 14 # in pixels
+NEWTAB_BUTTON_SIZE = 24 # in pixels, both width and height, without the border
 LOGO_SIZE = 36 # in pixels, the height of the row with the process label and the progress bar
 TAB_NAME_MAX_CHARS = 20 # longer tab names are ellipsized
 # text color of scan results whose value changed since the last scan
@@ -286,7 +287,10 @@ class GameConqueror():
         # themes draw the bar only a few pixels high, and only CSS can change that
         css = Gtk.CssProvider()
         css.load_from_data(('#ScanProgress_ProgressBar trough, #ScanProgress_ProgressBar progress'
-                            ' { min-height: %dpx; }' % PROGRESSBAR_HEIGHT).encode())
+                            ' { min-height: %dpx; }'
+                            # themes may round the button, so it is an oval unless it is square
+                            '#NewTab_Button { min-width: %dpx; min-height: %dpx; padding: 0; }'
+                            % (PROGRESSBAR_HEIGHT, NEWTAB_BUTTON_SIZE, NEWTAB_BUTTON_SIZE)).encode())
         Gtk.StyleContext.add_provider_for_screen(self.main_window.get_screen(), css,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.builder.get_object('Logo_Image').set_from_pixbuf(

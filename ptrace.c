@@ -382,6 +382,36 @@ static bool abort_scan(globals_t *vars)
     return false;
 }
 
+/* Allocate the array for the results of a scan which reads from `old`.
+ *
+ * The scan goes through both at the same time. It was 40% slower on an AMD Zen 4
+ * CPU if their distance was a multiple of 512 MiB, probably because the addresses
+ * look the same to its cache. Large allocations do end up like that sometimes, so
+ * get another place then. */
+static matches_and_old_values_array *
+allocate_next_array(const matches_and_old_values_array *old, size_t max_bytes)
+{
+    const uintptr_t distance_mask = ((uintptr_t)1 << 26) - ((uintptr_t)1 << 12);
+    matches_and_old_values_array *array = malloc(max_bytes);
+
+    if (array && (((uintptr_t)array ^ (uintptr_t)old) & distance_mask) == 0) {
+        /* A different size such that it does not end up at the same distance again.
+           What is not used does not take up memory. */
+        matches_and_old_values_array *other = malloc(max_bytes + ((size_t)5 << 20));
+
+        if (other) {
+            free(array);
+            array = other;
+        }
+    }
+
+    if (array) {
+        array->bytes_allocated = max_bytes;
+        array->max_needed_bytes = max_bytes;
+    }
+    return array;
+}
+
 /* This is the function that handles when you enter a value (or >, <, =) for the second or later time (i.e. when there's already a list of matches);
  * it reduces the list to those that still match. It returns false on failure to attach, detach, or reallocate memory, otherwise true. */
 bool sm_checkmatches(globals_t *vars,
@@ -421,22 +451,22 @@ bool sm_checkmatches(globals_t *vars,
     if (sm_attach(vars->target) == false)
         return false;
 
-    if (undo_enabled()) {
+    const bool keep_old_matches = undo_enabled();
+    if (keep_old_matches) {
         /* Keep the old array for undo and write to a new one of the same size.
            That is always enough, and only the part in use takes up memory. */
-        size_t max_bytes = vars->matches->bytes_allocated;
+        const matches_and_old_values_array *old = vars->matches;
 
         if (undo_push(vars) == false) {
             show_error("could not allocate undo entry\n");
             sm_detach(vars->target);
             return false;
         }
-        if ((vars->matches = malloc(max_bytes)) == NULL) {
+        if ((vars->matches = allocate_next_array(old, old->bytes_allocated)) == NULL) {
             show_error("could not allocate match array\n");
             return abort_scan(vars);
         }
-        vars->matches->bytes_allocated = max_bytes;
-        vars->matches->max_needed_bytes = max_bytes;
+        undo_read_start();
     }
 
     size_t reading_iterator = 0;
@@ -507,6 +537,8 @@ bool sm_checkmatches(globals_t *vars,
             if (LIKELY(--samples_remaining > 0)) {
                 /* for front-end, update percentage */
                 vars->scan_progress += PROGRESS_PER_SAMPLE;
+                if (keep_old_matches)
+                    undo_read_until(&reading_swath_index->data[reading_iterator]);
                 if (UNLIKELY(--samples_to_dot == 0)) {
                     samples_to_dot = SAMPLES_PER_DOT;
                     /* for user, just print a dot */
@@ -534,6 +566,9 @@ bool sm_checkmatches(globals_t *vars,
     }
 
     ENDINTERRUPTABLE();
+
+    if (keep_old_matches)
+        undo_read_end();
 
     if (!(vars->matches = null_terminate(vars->matches, writing_swath_index)))
     {

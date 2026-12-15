@@ -111,6 +111,36 @@ AS_IF([test "x$with_readline" != "xno"], [
   ])
 ])
 
+# LZ4 is optional: without it, the matches kept for scan undo are not compressed.
+AC_ARG_WITH([lz4], [AS_HELP_STRING([--without-lz4],
+                            [do not compress the matches kept for scan undo])])
+LZ4_LIBS=
+have_lz4="no"
+AS_IF([test "x$with_lz4" != "xno"], [
+  lz4_save_LIBS=$LIBS
+  LIBS=
+  AC_CHECK_HEADER([lz4.h], [
+    # before glibc 2.34, the threads are in a separate library
+    AC_SEARCH_LIBS([pthread_create], [pthread], [
+      AC_SEARCH_LIBS([LZ4_compress_default], [lz4], [have_lz4="yes"])
+    ])
+  ])
+  AS_IF([test "x$have_lz4" = "xyes"], [LZ4_LIBS=$LIBS])
+  LIBS=$lz4_save_LIBS
+
+  AS_IF([test "x$have_lz4" = "xno"], [
+    AS_IF([test "x$with_lz4" = "xyes"], [
+      AC_MSG_ERROR([liblz4 could not be found. The liblz4-dev package may be required.])
+    ], [
+      AC_MSG_WARN([liblz4 could not be found, so scan undo will need more memory.])
+    ])
+  ])
+])
+AS_IF([test "x$have_lz4" = "xyes"], [
+  AC_DEFINE([HAVE_LZ4], [1], [Compress the matches kept for scan undo])
+])
+AC_SUBST([LZ4_LIBS])
+
 GETTEXT_PACKAGE=GameConqueror
 AC_SUBST(GETTEXT_PACKAGE)
 AC_DEFINE_UNQUOTED([GETTEXT_PACKAGE], ["$GETTEXT_PACKAGE"],

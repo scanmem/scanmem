@@ -35,8 +35,16 @@ bool undo_enabled(void);
    Returns false, with the matches untouched, if memory ran out. */
 bool undo_push(globals_t *vars);
 
+/* For a scan that reads the matches it has just pushed: compress them in the
+   background while it goes on. undo_read_until() tells that nothing before
+   `position` will be read any more. undo_read_end() has to follow in any case,
+   before anything else is done with the history. */
+void undo_read_start(void);
+void undo_read_until(const void *position);
+void undo_read_end(void);
+
 /* Replace the current matches with the newest ones in the history.
-   Returns false if the history is empty. */
+   Returns false, with nothing changed, if the history is empty or memory ran out. */
 bool undo_pop(globals_t *vars);
 
 /* Drop the whole history */

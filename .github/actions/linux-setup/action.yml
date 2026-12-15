@@ -11,7 +11,7 @@ runs:
     - run: sudo apt --assume-yes upgrade
       shell: bash
     # Install required packages
-    - run: sudo apt --assume-yes install make gcc binutils intltool libtool autotools-dev libreadline-dev python3
+    - run: sudo apt --assume-yes install make gcc binutils intltool libtool autotools-dev libreadline-dev liblz4-dev python3
       shell: bash
     # Run auto-generate
     - run: ./autogen.sh

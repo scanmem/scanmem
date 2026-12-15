@@ -32,6 +32,10 @@ Library
 * Scan undo: sm_set_undo_enabled(), sm_undo_scan(), sm_get_undo_count() and
   sm_is_scanned(). It is off by default, and not used by the command line
 * A next scan that fails to attach to the target no longer loses the matches
+* The matches kept for scan undo are compressed if liblz4 is available
+  (optional, see --without-lz4)
+* Matches take up a fourth less memory. This changes old_value_and_match_info
+  in targetmem.h, so programs that read the matches have to be recompiled
 
 GUI
 ---

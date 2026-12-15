@@ -35,8 +35,9 @@
 
 /* Public structs */
 
-/* Single match struct */
-typedef struct {
+/* Single match struct. There is one for every byte covered by the matches.
+   It is packed to not waste a fourth of the memory for padding. */
+typedef struct __attribute__((packed)) {
     uint8_t old_value;
     match_flags match_info;
 } old_value_and_match_info;
@@ -47,7 +48,7 @@ typedef struct {
    - the number_of_bytes refers to the number of bytes in the child
      process's memory that are covered, not the number of bytes the struct
      takes up. It's the length of data. */
-typedef struct __attribute__((packed,aligned(sizeof(old_value_and_match_info)))) {
+typedef struct __attribute__((packed)) {
     void *first_byte_in_child;
     size_t number_of_bytes;
     old_value_and_match_info data[0];

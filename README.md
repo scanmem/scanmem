@@ -37,6 +37,7 @@ To read documentation:
 ## Build Requirements
 
 The build requires autotools-dev, libtool, libreadline-dev, intltool, and python.
+liblz4-dev is optional. It greatly reduces the memory that GameConqueror needs to undo scans.
 
 ## Build and Install
 

@@ -42,6 +42,8 @@ libscanmem_la_SOURCES = commands.c \
     interrupt.c \
     licence.h \
     maps.c \
+    matchpack.h \
+    matchpack.c \
     scanmem.c \
     scanroutines.c \
     session.h \
@@ -55,7 +57,7 @@ if !HAVE_GETLINE
       getline.c
 endif
 
-libscanmem_la_LIBADD = libutil.la
+libscanmem_la_LIBADD = libutil.la $(LZ4_LIBS)
 
 libscanmem_la_LDFLAGS = -version-info 2:0:1 \
                         -export-symbols-regex '^sm_'

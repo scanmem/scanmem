@@ -52,6 +52,11 @@ static volatile float float_seed = 54320.125f;
 static volatile int32_t int_values[NUM_VALUES] = { 1 };
 static volatile float float_values[NUM_VALUES] = { 1 };
 
+/* Enough for matches that are compressed when they are kept for undo. Only the
+ * child fills it, partly with noise. */
+#define NUM_LARGE (2 << 20)
+static volatile uint8_t large_values[NUM_LARGE] = { 1 };
+
 static pid_t child = -1;
 
 static void command(const char *cmd)
@@ -131,6 +136,11 @@ static void start_child(void)
         for (int i = 0; i < NUM_VALUES; i++) {
             int_values[i] = INT_VALUE;
             float_values[i] = FLOAT_VALUE;
+        }
+        uint32_t noise = 1;
+        for (int i = 0; i < NUM_LARGE; i++) {
+            noise = noise * 1664525 + 1013904223;
+            large_values[i] = i < NUM_LARGE / 2 ? noise >> 24 : i / 1000;
         }
         if (write(ready[1], &c, 1) != 1)
             _exit(1);
@@ -376,6 +386,68 @@ static void test_undo(void)
     CHECK(sm_get_undo_count() == 1);
 }
 
+/* Large matches, which are compressed in the background if LZ4 is available */
+static void test_undo_large(void)
+{
+    sm_session_t *session = sm_session_new();
+    unsigned long counts[5];
+    uint64_t hashes[5];
+
+    CHECK(session && sm_session_select(session));
+    prepare_session("number");
+
+    /* twice, the second time after everything was undone */
+    for (int round = 0; round < 2; round++) {
+        for (int i = 0; i < 5; i++) {
+            counts[i] = sm_get_num_matches();
+            hashes[i] = matches_hash();
+
+            if (i == 0) {
+                command("snapshot");
+                CHECK(sm_get_num_matches() > NUM_LARGE);
+            } else if (i == 1) {
+                /* keeps nearly all matches */
+                command("=");
+                CHECK(sm_get_num_matches() > NUM_LARGE);
+            } else if (i == 2) {
+                /* new values in the restored matches */
+                set_int(0, 100 + round);
+                command("update");
+                CHECK(matches_hash() != hashes[2]);
+            } else if (i == 3) {
+                /* keeps some */
+                command("> 100");
+                CHECK(sm_get_num_matches() < counts[3]);
+                CHECK(sm_get_num_matches() > NUM_LARGE / 10);
+            } else {
+                /* keeps none */
+                command("!=");
+            }
+            CHECK(sm_get_undo_count() == (size_t)i + 1);
+        }
+
+        for (int i = 4; i >= 0; i--) {
+            CHECK(sm_undo_scan());
+            CHECK(sm_get_num_matches() == counts[i]);
+            CHECK(matches_hash() == hashes[i]);
+        }
+        CHECK(!sm_undo_scan());
+    }
+
+    /* restored matches can be scanned and changed like others */
+    command("snapshot");
+    command("=");
+    CHECK(sm_undo_scan());
+    counts[0] = sm_get_num_matches();
+    command("delete 0..9");
+    CHECK(sm_get_num_matches() == counts[0] - 10);
+    command("=");
+    CHECK(sm_get_num_matches() > NUM_LARGE);
+
+    /* leave the compressed matches to sm_cleanup() */
+    CHECK(sm_get_undo_count() == 2);
+}
+
 int main(void)
 {
     start_child();
@@ -387,6 +459,7 @@ int main(void)
     test_sessions();
     test_undo_off();
     test_undo();
+    test_undo_large();
 
     sm_cleanup();
 

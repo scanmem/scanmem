@@ -388,9 +388,12 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                 <signal name="switch-page" handler="ScanTabs_Notebook_switch_page_cb" swapped="no"/>
                 <child type="action-end">
                   <object class="GtkButton" id="NewTab_Button">
+                    <property name="name">NewTab_Button</property>
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
                     <property name="receives-default">False</property>
+                    <property name="halign">center</property>
+                    <property name="valign">center</property>
                     <property name="tooltip-text" translatable="yes">New tab (CTRL+T)</property>
                     <property name="image">newtab_image</property>
                     <property name="relief">none</property>
