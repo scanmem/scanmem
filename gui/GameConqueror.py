@@ -462,8 +462,12 @@ class GameConqueror():
                                     properties = (('family', 'monospace'),)
                                    )
         self.result_columns = {}
-        for name, col, hex_col in (('offset', 4, 4), ('region_type', 5, None),
-                                   ('previous', 10, None)):
+        columns = {'offset': (4, 4), 'region_type': (5, None), 'previous': (10, None)}
+        # Add the columns in the order of the setting. The window is visible already, and GTK
+        # warns about the header size if a column is moved before the first layout.
+        shown = SETTINGS['result_columns']
+        for name in shown + [name for name in columns if name not in shown]:
+            col, hex_col = columns[name]
             self.result_columns[name] = misc.treeview_append_column(
                 self.scanresult_tv, self.result_column_names[name], col, hex_col=hex_col,
                 attributes=(('text', col),), properties=(('family', 'monospace'),))
