@@ -738,7 +738,18 @@ class GameConqueror():
             return True
         return False
 
+    # deselect all rows if the empty space of `treeview` is clicked
+    def deselect_on_empty_click(self, treeview, event):
+        # Ctrl and Shift extend the selection, so they keep it
+        modifiers = Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SHIFT_MASK
+        # the column headers have their own windows
+        if (event.button == 1 and not event.state & modifiers
+                and event.window == treeview.get_bin_window()
+                and treeview.get_path_at_pos(int(event.x), int(event.y)) is None):
+            treeview.get_selection().unselect_all()
+
     def ScanResult_TreeView_button_press_event_cb(self, widget, event, data=None):
+        self.deselect_on_empty_click(self.scanresult_tv, event)
         # add to cheat list
         (model, pathlist) = self.scanresult_tv.get_selection().get_selected_rows()
         if event.button == 1 and event.get_click_count()[1] > 1: # left double click
@@ -753,6 +764,7 @@ class GameConqueror():
         return False
 
     def CheatList_TreeView_button_press_event_cb(self, widget, event, data=None):
+        self.deselect_on_empty_click(self.cheatlist_tv, event)
         if event.button == 3: # right click
             pathlist = self.cheatlist_tv.get_selection().get_selected_rows()[1]
             path = self.cheatlist_tv.get_path_at_pos(int(event.x),int(event.y))
