@@ -84,6 +84,8 @@ def load_settings():
         # without unknown and repeated ones
         SETTINGS['result_columns'] = [name for i, name in enumerate(columns)
                                       if name in RESULT_COLUMNS and name not in columns[:i]]
+    if isinstance(saved.get('cheatlist_value_hex'), bool):
+        SETTINGS['cheatlist_value_hex'] = saved['cheatlist_value_hex']
 
 # This must be done before any text is translated
 def set_language(language):
@@ -320,6 +322,9 @@ class GameConqueror():
             self.language_combobox.append(language, name)
         self.language_combobox.set_active_id(SETTINGS['language'])
 
+        self.valuehex_checkbutton = self.builder.get_object('CheatListValueHex_CheckButton')
+        self.valuehex_checkbutton.set_active(SETTINGS['cheatlist_value_hex'])
+
         # init result columns, the shown ones first
         self.result_column_names = {'offset': _('Offset'), 'region_type': _('Region Type'),
                                     'previous': _('Previous')}
@@ -508,6 +513,16 @@ class GameConqueror():
                                                     ('editing-started', self.cheatlist_edit_start),
                                                     ('editing-canceled', self.cheatlist_edit_cancel),)
                                    )
+        # Value (hex), it is made from the type and the value
+        self.cheatlist_valuehex_column = misc.treeview_append_column(self.cheatlist_tv, _('Value (hex)'), 4
+                                        ,data_func = self.cheatlist_valuehex_data_func
+                                        ,properties = (('editable', True)
+                                                      ,('family', 'monospace'))
+                                        ,signals = (('edited', self.cheatlist_edit_valuehex_cb),
+                                                    ('editing-started', self.cheatlist_edit_start),
+                                                    ('editing-canceled', self.cheatlist_edit_cancel),)
+                                   )
+        self.cheatlist_valuehex_column.set_visible(SETTINGS['cheatlist_value_hex'])
         # Value 
         misc.treeview_append_column(self.cheatlist_tv, _('Value'), 4
                                         ,attributes = (('text',4),)
@@ -906,6 +921,11 @@ class GameConqueror():
         self.update_previous_values()
         self.save_settings()
 
+    def CheatListValueHex_CheckButton_toggled_cb(self, checkbutton, data=None):
+        SETTINGS['cheatlist_value_hex'] = checkbutton.get_active()
+        self.cheatlist_valuehex_column.set_visible(SETTINGS['cheatlist_value_hex'])
+        self.save_settings()
+
     # not modal, so it can stay open while typing in the value input
     def ValueHelp_Button_clicked_cb(self, button, data=None):
         self.valuehelp_window.present()
@@ -1250,14 +1270,40 @@ class GameConqueror():
             row = path[0]
             if not self.cheatlist_liststore[row][5]: #not valid
                 continue
-            self.cheatlist_liststore[row][4] = new_text
-            if self.cheatlist_liststore[row][0]: # locked
-                # data_worker will handle this
-                pass
-            else:
-                (addr, typestr, value) = self.cheatlist_liststore[row][2:5]
-                self.write_value(addr, typestr, value)
+            self.set_cheatlist_value(row, new_text)
         return True
+
+    def cheatlist_edit_valuehex_cb(self, cell, path, new_text, data=None):
+        self.cheatlist_editing = False
+        # ignore empty value
+        if new_text == '':
+            return True
+        pathlist = self.cheatlist_tv.get_selection().get_selected_rows()[1]
+        rows = [path[0] for path in pathlist if self.cheatlist_liststore[path][5]] # valid
+        # the types of the rows may differ, so change nothing unless the value fits all of them
+        try:
+            values = [self.hex2value(typestr, new_text, value)
+                      for (typestr, value) in (self.cheatlist_liststore[row][3:5] for row in rows)]
+        except ValueError as e:
+            self.show_error(str(e))
+            return True
+        for row, value in zip(rows, values):
+            self.set_cheatlist_value(row, value)
+        return True
+
+    def set_cheatlist_value(self, row, new_value):
+        self.cheatlist_liststore[row][4] = new_value
+        if self.cheatlist_liststore[row][0]: # locked
+            # data_worker will handle this
+            pass
+        else:
+            (addr, typestr, value) = self.cheatlist_liststore[row][2:5]
+            self.write_value(addr, typestr, value)
+
+    # show the value in hexadecimal notation (callback for TreeView)
+    def cheatlist_valuehex_data_func(self, column, cell, model, iter, data=None):
+        (typestr, value, valid) = model.get(iter, 3, 4, 5)
+        cell.set_property('text', self.value2hex(typestr, value) if valid else value)
 
     def cheatlist_edit_type_cb(self, cell, path, new_text, data=None):
         self.cheatlist_editing = False
@@ -1289,7 +1335,8 @@ class GameConqueror():
         try:
             os.makedirs(os.path.dirname(SETTINGS_FILE), exist_ok=True)
             with open(SETTINGS_FILE, 'w') as f:
-                json.dump({name: SETTINGS[name] for name in ('theme', 'language', 'result_columns')}, f)
+                json.dump({name: SETTINGS[name] for name in ('theme', 'language', 'result_columns',
+                                                          'cheatlist_value_hex')}, f)
         except OSError as e:
             self.show_error(_('Cannot save the settings: %s') % (e,))
 
@@ -1486,6 +1533,43 @@ class GameConqueror():
             return ' '.join(['%02x' %(i,) for i in databytes])
         else:
             return databytes
+
+    # return the hexadecimal notation of the text `value`, or '' if it is not valid for the type
+    # Numbers have all digits of their size and the most significant one first. Floats are
+    # shown as the bits in memory. Strings are shown as bytes, in the order of the memory.
+    def value2hex(self, typename, value):
+        try:
+            if typename == 'bytearray':
+                return value
+            elif typename == 'string':
+                return ' '.join('%02x' % (i,) for i in misc.encode(value))
+            elif typename.startswith('float'):
+                return struct.pack('>' + TYPENAMES_G2STRUCT[typename], float(value)).hex()
+            size = TYPESIZES[typename]
+            return '%0*x' % (2 * size, int(value) & ((1 << 8 * size) - 1))
+        except (KeyError, ValueError, OverflowError):
+            return ''
+
+    # the reverse of value2hex, `old_value` has the size for types without a fixed one
+    # raise ValueError if `text` is not hexadecimal or does not fit
+    def hex2value(self, typename, text, old_value):
+        size = int(self.get_type_size(typename, old_value))
+        if typename in TYPESIZES:
+            try:
+                data = misc.parse_hex(text).to_bytes(size, sys.byteorder)
+            except OverflowError:
+                raise ValueError(_('%s is too bulky for %s') % (text.strip(), typename))
+        else:
+            try:
+                data = bytes.fromhex(text)
+                # a string is written as text, which must be valid and cannot have null characters
+                if typename == 'string' and '\0' in misc.decode(data):
+                    raise ValueError
+            except ValueError:
+                raise ValueError(_('Bad value: %s') % (text,))
+            if len(data) != size:
+                raise ValueError(_('Number of bytes that must be entered: %d') % (size,))
+        return str(self.bytes2value(typename, data))
 
     def scan_for_addr(self, addr):
         bits = self.get_pointer_width()
@@ -2222,6 +2306,8 @@ class GameConqueror():
     def write_value(self, addr, typestr, value):
         if not isinstance(addr,str):
             addr = '%x'%(addr,)
+        # scanmem writes signed and unsigned integers with the same type
+        typestr = typestr.replace('uint', 'int')
 
         with self.command_lock:
             self.backend.send_command('write %s %s %s'%(typestr, addr, value))

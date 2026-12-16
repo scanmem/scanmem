@@ -13,4 +13,5 @@ SETTINGS = {'scan_data_type':'int32'
            ,'theme'         :'system' # or 'dark', 'light'
            ,'language'      :'system' # or a language of po/LINGUAS, or 'en'
            ,'result_columns':['offset', 'region_type'] # shown after the address and the value
+           ,'cheatlist_value_hex':False # show the column "Value (hex)"
            }

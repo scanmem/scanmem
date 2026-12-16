@@ -6,5 +6,4 @@ TODOs
 - limit size of bytes read for memory editor
 - different types of locking ('+' & '-')
 - plugin-like system to support different datatypes (or actually representations)
-- different representation (dec, hex ...) for cheatlist
 - reasonable parsing of simple math in several inputs

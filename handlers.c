@@ -1539,7 +1539,7 @@ bool handler__write(globals_t * vars, char **argv, unsigned argc)
     {
         data_width = 8;
         datatype = 0;
-        fmt = "%"PRId64;
+        fmt = "%"PRIu64; /* also reads negative numbers; PRId64 limits large unsigned ones */
     }
     else if (st == FLOAT32)
     {

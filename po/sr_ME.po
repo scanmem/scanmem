@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 18:59-0700\n"
+"POT-Creation-Date: 2026-12-15 19:12-0700\n"
 "PO-Revision-Date: 2017-07-26 12:45+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -83,7 +83,7 @@ msgstr "Naveditie dužinu podatka (niz/niz bajtova)"
 msgid "_Length:"
 msgstr "_Dužina:"
 
-#: ../gui/GameConqueror.ui.h:17 ../gui/GameConqueror.py:566
+#: ../gui/GameConqueror.ui.h:17 ../gui/GameConqueror.py:581
 msgid "Add to cheat list"
 msgstr "Dodaj na listu"
 
@@ -99,11 +99,11 @@ msgstr "Podešavanja"
 msgid "Select a process (CTRL+F)"
 msgstr "Odaberi proces (CTRL+F)"
 
-#: ../gui/GameConqueror.ui.h:21 ../gui/GameConqueror.py:1746
+#: ../gui/GameConqueror.ui.h:21 ../gui/GameConqueror.py:1830
 msgid "Select a process"
 msgstr "Odaberi proces"
 
-#: ../gui/GameConqueror.ui.h:22 ../gui/GameConqueror.py:1745
+#: ../gui/GameConqueror.ui.h:22 ../gui/GameConqueror.py:1829
 msgid "No process selected"
 msgstr "Nijedan proces nije označen"
 
@@ -297,17 +297,17 @@ msgstr "Ručno dodaj unos"
 msgid "_Add"
 msgstr "_Dodaj"
 
-#: ../gui/GameConqueror.ui.h:74 ../gui/GameConqueror.py:1395
+#: ../gui/GameConqueror.ui.h:74 ../gui/GameConqueror.py:1442
 msgid "_Close"
 msgstr "_Zatvori"
 
-#: ../gui/GameConqueror.ui.h:75 ../gui/GameConqueror.py:1368
-#: ../gui/GameConqueror.py:1981
+#: ../gui/GameConqueror.ui.h:75 ../gui/GameConqueror.py:1415
+#: ../gui/GameConqueror.py:2065
 msgid "_OK"
 msgstr "_U redu"
 
-#: ../gui/GameConqueror.ui.h:76 ../gui/GameConqueror.py:1367
-#: ../gui/GameConqueror.py:1394 ../gui/GameConqueror.py:1980
+#: ../gui/GameConqueror.ui.h:76 ../gui/GameConqueror.py:1414
+#: ../gui/GameConqueror.py:1441 ../gui/GameConqueror.py:2064
 msgid "_Cancel"
 msgstr "_Otkaži"
 
@@ -376,10 +376,19 @@ msgstr ""
 "posljednjem skeniranju."
 
 #: ../gui/GameConqueror.ui.h:92
+msgid "Cheat list columns"
+msgstr "Kolone liste"
+
+#. Value (hex), it is made from the type and the value
+#: ../gui/GameConqueror.ui.h:93 ../gui/GameConqueror.py:517
+msgid "Value (hex)"
+msgstr "Vrijednost (hex)"
+
+#: ../gui/GameConqueror.ui.h:94
 msgid "GameConqueror - Data Types"
 msgstr "GameConqueror - Tipovi podataka"
 
-#: ../gui/GameConqueror.ui.h:93
+#: ../gui/GameConqueror.ui.h:95
 msgid ""
 "Integer types match both signed and unsigned numbers.\n"
 "\n"
@@ -394,11 +403,11 @@ msgstr ""
 "\n"
 "Mnogi programi float32 zovu samo \"float\". Ovdje float traži i float64."
 
-#: ../gui/GameConqueror.ui.h:98
+#: ../gui/GameConqueror.ui.h:100
 msgid "GameConqueror - Search Syntax"
 msgstr "GameConqueror - Sintaksa pretrage"
 
-#: ../gui/GameConqueror.ui.h:99
+#: ../gui/GameConqueror.ui.h:101
 msgid ""
 "Syntax:\n"
 "\n"
@@ -462,313 +471,329 @@ msgstr ""
 "\n"
 "Za niz: unesite niz direktno"
 
-#: ../gui/GameConqueror.py:148
+#: ../gui/GameConqueror.py:150
 msgid "all"
 msgstr "svi"
 
-#: ../gui/GameConqueror.py:148
+#: ../gui/GameConqueror.py:150
 msgid "Any number. Searches for all types of int and float"
 msgstr "Bilo koji broj. Traži sve tipove int i float"
 
-#: ../gui/GameConqueror.py:149
+#: ../gui/GameConqueror.py:151
 msgid "integer"
 msgstr "cijeli broj"
 
-#: ../gui/GameConqueror.py:149
+#: ../gui/GameConqueror.py:151
 msgid "Whole number of any size. Searches for int8, int16, int32 and int64"
 msgstr "Cijeli broj bilo koje veličine. Traži int8, int16, int32 i int64"
 
-#: ../gui/GameConqueror.py:150
+#: ../gui/GameConqueror.py:152
 msgid "byte, char"
 msgstr "bajt, char"
 
-#: ../gui/GameConqueror.py:150
+#: ../gui/GameConqueror.py:152
 #, python-format
 msgid "Whole number in 1 byte, %s"
 msgstr "Cijeli broj u 1 bajtu, %s"
 
-#: ../gui/GameConqueror.py:151
+#: ../gui/GameConqueror.py:153
 msgid "2 bytes, short, word"
 msgstr "2 bajta, short, word"
 
-#: ../gui/GameConqueror.py:151
+#: ../gui/GameConqueror.py:153
 #, python-format
 msgid "Whole number in 2 bytes, %s"
 msgstr "Cijeli broj u 2 bajta, %s"
 
-#: ../gui/GameConqueror.py:152
+#: ../gui/GameConqueror.py:154
 msgid "4 bytes, int, dword"
 msgstr "4 bajta, int, dword"
 
-#: ../gui/GameConqueror.py:152
+#: ../gui/GameConqueror.py:154
 #, python-format
 msgid "Whole number in 4 bytes, %s. The most common one"
 msgstr "Cijeli broj u 4 bajta, %s. Najčešći"
 
-#: ../gui/GameConqueror.py:153
+#: ../gui/GameConqueror.py:155
 msgid "8 bytes, long long, qword"
 msgstr "8 bajtova, long long, qword"
 
-#: ../gui/GameConqueror.py:153
+#: ../gui/GameConqueror.py:155
 #, python-format
 msgid "Whole number in 8 bytes, %s"
 msgstr "Cijeli broj u 8 bajtova, %s"
 
-#: ../gui/GameConqueror.py:154
+#: ../gui/GameConqueror.py:156
 msgid "floating point, decimal"
 msgstr "pokretni zarez, decimalni"
 
-#: ../gui/GameConqueror.py:154
+#: ../gui/GameConqueror.py:156
 msgid "Decimal number of any size. Searches for float32 and float64"
 msgstr "Decimalni broj bilo koje veličine. Traži float32 i float64"
 
-#: ../gui/GameConqueror.py:155
+#: ../gui/GameConqueror.py:157
 msgid "float, single"
 msgstr "float, single"
 
-#: ../gui/GameConqueror.py:155
+#: ../gui/GameConqueror.py:157
 msgid "Decimal number in 4 bytes, with about 7 digits. The most common one"
 msgstr "Decimalni broj u 4 bajta, sa oko 7 cifara. Najčešći"
 
-#: ../gui/GameConqueror.py:156
+#: ../gui/GameConqueror.py:158
 msgid "double"
 msgstr "double"
 
-#: ../gui/GameConqueror.py:156
+#: ../gui/GameConqueror.py:158
 msgid "Decimal number in 8 bytes, with about 15 digits"
 msgstr "Decimalni broj u 8 bajtova, sa oko 15 cifara"
 
-#: ../gui/GameConqueror.py:157
+#: ../gui/GameConqueror.py:159
 msgid "array of bytes, AOB"
 msgstr "niz bajtova, AOB"
 
-#: ../gui/GameConqueror.py:157
+#: ../gui/GameConqueror.py:159
 msgid "Sequence of bytes in hexadecimal notation, e.g. FE DC ?? 98"
 msgstr "Niz bajtova u heksadecimalnoj notaciji, npr. FE DC ?? 98"
 
-#: ../gui/GameConqueror.py:158
+#: ../gui/GameConqueror.py:160
 msgid "text"
 msgstr "tekst"
 
-#: ../gui/GameConqueror.py:158
+#: ../gui/GameConqueror.py:160
 msgid "Text in UTF-8 or ASCII. Upper and lower case are different"
 msgstr "Tekst u UTF-8 ili ASCII. Velika i mala slova se razlikuju"
 
 #. names of the scan types, and the search syntax they stand for
 #. each %s is a value input that is needed
-#: ../gui/GameConqueror.py:162
+#: ../gui/GameConqueror.py:164
 msgid "Exact Value"
 msgstr "Tačna vrijednost"
 
 #. can also be any other search syntax
-#: ../gui/GameConqueror.py:163
+#: ../gui/GameConqueror.py:165
 msgid "Bigger than..."
 msgstr "Veće od..."
 
-#: ../gui/GameConqueror.py:164
+#: ../gui/GameConqueror.py:166
 msgid "Smaller than..."
 msgstr "Manje od..."
 
-#: ../gui/GameConqueror.py:165
+#: ../gui/GameConqueror.py:167
 msgid "Value between..."
 msgstr "Vrijednost između..."
 
-#: ../gui/GameConqueror.py:166
+#: ../gui/GameConqueror.py:168
 msgid "Unknown initial value"
 msgstr "Nepoznata početna vrijednost"
 
-#: ../gui/GameConqueror.py:167
+#: ../gui/GameConqueror.py:169
 msgid "Increased value"
 msgstr "Uvećana vrijednost"
 
-#: ../gui/GameConqueror.py:168
+#: ../gui/GameConqueror.py:170
 msgid "Increased value by ..."
 msgstr "Vrijednost uvećana za ..."
 
-#: ../gui/GameConqueror.py:169
+#: ../gui/GameConqueror.py:171
 msgid "Decreased value"
 msgstr "Umanjena vrijednost"
 
-#: ../gui/GameConqueror.py:170
+#: ../gui/GameConqueror.py:172
 msgid "Decreased value by ..."
 msgstr "Vrijednost umanjena za ..."
 
-#: ../gui/GameConqueror.py:171
+#: ../gui/GameConqueror.py:173
 msgid "Changed value"
 msgstr "Izmijenjena vrijednost"
 
-#: ../gui/GameConqueror.py:172
+#: ../gui/GameConqueror.py:174
 msgid "Unchanged value"
 msgstr "Nepromijenjena vrijednost"
 
-#: ../gui/GameConqueror.py:173
+#: ../gui/GameConqueror.py:175
 msgid "Ignore value"
 msgstr "Ignoriši vrijednost"
 
-#: ../gui/GameConqueror.py:190
+#: ../gui/GameConqueror.py:192
 msgid "Basic"
 msgstr "Osnovno"
 
-#: ../gui/GameConqueror.py:190
+#: ../gui/GameConqueror.py:192
 msgid "Normal"
 msgstr "Normalno"
 
-#: ../gui/GameConqueror.py:190
+#: ../gui/GameConqueror.py:192
 msgid "Writable"
 msgstr "Upisivo"
 
-#: ../gui/GameConqueror.py:190
+#: ../gui/GameConqueror.py:192
 msgid "Full"
 msgstr "Puno"
 
-#: ../gui/GameConqueror.py:194
+#: ../gui/GameConqueror.py:196
 msgid "Scans the writable memory of the heap, stack, and executable"
 msgstr "Skenira upisivu memoriju hipa, steka i izvršne datoteke"
 
-#: ../gui/GameConqueror.py:195
+#: ../gui/GameConqueror.py:197
 msgid "Scans the same memory as Basic plus writable memory without a file"
 msgstr "Skenira istu memoriju kao \"Osnovno\" i upisivu memoriju bez datoteke"
 
-#: ../gui/GameConqueror.py:196
+#: ../gui/GameConqueror.py:198
 msgid "Scans all writable memory including that of shared libraries"
 msgstr ""
 "Skenira svu upisivu memoriju, uključujući i memoriju dijeljenih biblioteka"
 
-#: ../gui/GameConqueror.py:197
+#: ../gui/GameConqueror.py:199
 msgid "Scans all readable memory including code and read-only data"
 msgstr ""
 "Skenira svu čitljivu memoriju, uključujući kod i podatke samo za čitanje"
 
-#: ../gui/GameConqueror.py:318
+#: ../gui/GameConqueror.py:320
 msgid "System language"
 msgstr "Jezik sistema"
 
 #. init result columns, the shown ones first
-#: ../gui/GameConqueror.py:324
+#: ../gui/GameConqueror.py:329
 msgid "Offset"
 msgstr "Ofset"
 
-#: ../gui/GameConqueror.py:324
+#: ../gui/GameConqueror.py:329
 msgid "Region Type"
 msgstr "Tip regiona"
 
-#: ../gui/GameConqueror.py:325
+#: ../gui/GameConqueror.py:330
 msgid "Previous"
 msgstr "Prethodna"
 
 #. init columns
 #. Address
 #. a translation may have wide characters, so it is not a part of the header text
-#: ../gui/GameConqueror.py:450 ../gui/GameConqueror.py:495
-#: ../gui/GameConqueror.py:1963 ../gui/codeview.py:70 ../gui/codeview.py:75
+#: ../gui/GameConqueror.py:455 ../gui/GameConqueror.py:500
+#: ../gui/GameConqueror.py:2047 ../gui/codeview.py:70 ../gui/codeview.py:75
 #: ../gui/codeview.py:79 ../gui/hexview.py:122
 msgid "Address"
 msgstr "Adresa"
 
 #. Value
-#: ../gui/GameConqueror.py:454 ../gui/GameConqueror.py:512
+#: ../gui/GameConqueror.py:459 ../gui/GameConqueror.py:527
 msgid "Value"
 msgstr "Vrijednost"
 
 #. Lock
-#: ../gui/GameConqueror.py:478
+#: ../gui/GameConqueror.py:483
 msgid "Lock"
 msgstr "Zaključaj"
 
 #. Description
-#: ../gui/GameConqueror.py:487 ../gui/GameConqueror.py:937
+#: ../gui/GameConqueror.py:492 ../gui/GameConqueror.py:957
 msgid "Description"
 msgstr "Opis"
 
 #. Type
-#: ../gui/GameConqueror.py:500 ../gui/GameConqueror.py:1966
+#: ../gui/GameConqueror.py:505 ../gui/GameConqueror.py:2050
 msgid "Type"
 msgstr "Tip"
 
-#: ../gui/GameConqueror.py:567 ../gui/GameConqueror.py:574
+#: ../gui/GameConqueror.py:582 ../gui/GameConqueror.py:589
 msgid "Browse this address"
 msgstr "Pretraži ovu adresu"
 
-#: ../gui/GameConqueror.py:568
+#: ../gui/GameConqueror.py:583
 msgid "Scan for this address"
 msgstr "Skeniraj ovu adresu"
 
-#: ../gui/GameConqueror.py:569
+#: ../gui/GameConqueror.py:584
 msgid "Remove this match"
 msgstr "Ukloni ovo poklapanje"
 
-#: ../gui/GameConqueror.py:575
+#: ../gui/GameConqueror.py:590
 msgid "Copy address"
 msgstr "Kopiraj adresu"
 
-#: ../gui/GameConqueror.py:576
+#: ../gui/GameConqueror.py:591
 msgid "Remove this entry"
 msgstr "Ukloni ovaj unos"
 
 #. the tab it was opened for
-#: ../gui/GameConqueror.py:582 ../gui/GameConqueror.py:1366
+#: ../gui/GameConqueror.py:597 ../gui/GameConqueror.py:1413
 msgid "Rename tab"
 msgstr "Preimenuj karticu"
 
-#: ../gui/GameConqueror.py:583 ../gui/GameConqueror.py:1328
+#: ../gui/GameConqueror.py:598 ../gui/GameConqueror.py:1375
 msgid "Close tab"
 msgstr "Zatvori karticu"
 
-#: ../gui/GameConqueror.py:636 ../gui/GameConqueror.py:756
-#: ../gui/GameConqueror.py:1001 ../gui/GameConqueror.py:2007
+#: ../gui/GameConqueror.py:651 ../gui/GameConqueror.py:771
+#: ../gui/GameConqueror.py:1021 ../gui/GameConqueror.py:2091
 msgid "Please select a process"
 msgstr "Molimo označite unos"
 
-#: ../gui/GameConqueror.py:648
+#: ../gui/GameConqueror.py:663
 msgid "Invalid address"
 msgstr "Pogrešna adresa"
 
-#: ../gui/GameConqueror.py:695
+#: ../gui/GameConqueror.py:710
 msgid "Open.."
 msgstr "Otvori.."
 
-#: ../gui/GameConqueror.py:715
+#: ../gui/GameConqueror.py:730
 msgid "Save.."
 msgstr "Sačuvaj.."
 
-#: ../gui/GameConqueror.py:937
+#: ../gui/GameConqueror.py:957
 msgid "Data type"
 msgstr "Tip podatka"
 
-#: ../gui/GameConqueror.py:937
+#: ../gui/GameConqueror.py:957
 msgid "Other names"
 msgstr "Drugi nazivi"
 
 #. from the lowest signed to the highest unsigned number
-#: ../gui/GameConqueror.py:943
+#: ../gui/GameConqueror.py:963
 #, python-format
 msgid "%s to %s"
 msgstr "od %s do %s"
 
-#: ../gui/GameConqueror.py:1294
+#: ../gui/GameConqueror.py:1341
 #, python-format
 msgid "Cannot save the settings: %s"
 msgstr "Nije moguće sačuvati podešavanja: %s"
 
-#: ../gui/GameConqueror.py:1310
+#: ../gui/GameConqueror.py:1357
 #, python-format
 msgid "Scan %d"
 msgstr "Skeniranje %d"
 
-#: ../gui/GameConqueror.py:1373
+#: ../gui/GameConqueror.py:1420
 msgid "Tab name:"
 msgstr "Ime kartice:"
 
-#: ../gui/GameConqueror.py:1393
+#: ../gui/GameConqueror.py:1440
 #, python-format
 msgid "Close \"%s\"? Its matches will be lost."
 msgstr "Zatvoriti \"%s\"? Njena poklapanja će biti izgubljena."
 
-#: ../gui/GameConqueror.py:1493
+#: ../gui/GameConqueror.py:1561 ../gui/misc.py:192
+#, python-format
+msgid "%s is too bulky for %s"
+msgstr "%s je preveliki za %s"
+
+#: ../gui/GameConqueror.py:1569 ../gui/misc.py:80 ../gui/misc.py:86
+#: ../gui/misc.py:153 ../gui/misc.py:160 ../gui/misc.py:168
+#, python-format
+msgid "Bad value: %s"
+msgstr "Loša vrijednost: %s"
+
+#: ../gui/GameConqueror.py:1571
+#, python-format
+msgid "Number of bytes that must be entered: %d"
+msgstr "Broj bajtova koje treba unijeti: %d"
+
+#: ../gui/GameConqueror.py:1577
 msgid "Unknown architecture, you may report to developers"
 msgstr "Nepoznata arhitektura, prijavite programerima"
 
-#: ../gui/GameConqueror.py:1516 ../gui/GameConqueror.py:1747
+#: ../gui/GameConqueror.py:1600 ../gui/GameConqueror.py:1831
 msgid ""
 "Cannot retrieve memory maps of that process, maybe it has exited (crashed), "
 "or you don't have enough privileges"
@@ -777,78 +802,78 @@ msgstr ""
 "se), ili nemate potrenu privilegiju"
 
 #. not readable
-#: ../gui/GameConqueror.py:1527
+#: ../gui/GameConqueror.py:1611
 #, python-format
 msgid "Address %x is not readable"
 msgstr "Adresa %x nije čitljiva"
 
-#: ../gui/GameConqueror.py:1530
+#: ../gui/GameConqueror.py:1614
 #, python-format
 msgid "Address %x is not valid"
 msgstr "Adresa %x nije validna"
 
-#: ../gui/GameConqueror.py:1539
+#: ../gui/GameConqueror.py:1623
 msgid "Cannot find a readable region"
 msgstr "Ne mogu pronaći čitljiv region"
 
-#: ../gui/GameConqueror.py:1544
+#: ../gui/GameConqueror.py:1628
 msgid "Cannot read memory"
 msgstr "Ne mogu očitati memoriju"
 
-#: ../gui/GameConqueror.py:1628
+#: ../gui/GameConqueror.py:1712
 msgid "Please enter a valid address."
 msgstr "Unesite važeću adresu"
 
-#: ../gui/GameConqueror.py:1631 ../gui/GameConqueror.py:1649
+#: ../gui/GameConqueror.py:1715 ../gui/GameConqueror.py:1733
 msgid "No Description"
 msgstr "Bez opisa"
 
-#: ../gui/GameConqueror.py:1661
+#: ../gui/GameConqueror.py:1745
 msgid "Process"
 msgstr "Proces"
 
-#: ../gui/GameConqueror.py:1676
+#: ../gui/GameConqueror.py:1760
 msgid "User"
 msgstr "Korisnik"
 
-#: ../gui/GameConqueror.py:1885
+#: ../gui/GameConqueror.py:1969
 msgid "The start address is above the stop address."
 msgstr "Početna adresa je veća od krajnje adrese."
 
-#: ../gui/GameConqueror.py:1908
+#: ../gui/GameConqueror.py:1992
 #, python-format
 msgid "Regions: %s (%s)"
 msgstr "Regioni: %s (%s)"
 
-#: ../gui/GameConqueror.py:1912
+#: ../gui/GameConqueror.py:1996
 msgid "Invalid range"
 msgstr "Pogrešan raspon"
 
-#: ../gui/GameConqueror.py:1944
+#: ../gui/GameConqueror.py:2028
 msgid "Not readable"
 msgstr "Nije čitljiv"
 
-#: ../gui/GameConqueror.py:1964
+#: ../gui/GameConqueror.py:2048
 msgid "Size"
 msgstr "Veličina"
 
-#: ../gui/GameConqueror.py:1967
+#: ../gui/GameConqueror.py:2051
 msgid "Access"
 msgstr "Pristup"
 
-#: ../gui/GameConqueror.py:1968
+#: ../gui/GameConqueror.py:2052
 msgid "Status"
 msgstr "Stanje"
 
-#: ../gui/GameConqueror.py:1969
+#: ../gui/GameConqueror.py:2053
 msgid "File"
 msgstr "Datoteka"
 
-#: ../gui/GameConqueror.py:1978
+#: ../gui/GameConqueror.py:2062
 msgid "Choose region"
 msgstr "Odaberi region"
 
-#: ../gui/GameConqueror.py:1987
+#: ../gui/GameConqueror.py:2071
 msgid ""
 "These are the regions of the current search scope. If you select several of "
 "them, the range goes from the first one to the last one."
@@ -856,7 +881,7 @@ msgstr ""
 "Ovo su regioni trenutnog opsega pretrage. Ako odaberete više njih, raspon "
 "ide od prvog do posljednjeg."
 
-#: ../gui/GameConqueror.py:2030
+#: ../gui/GameConqueror.py:2114
 msgid ""
 "There is no memory to scan. Check the search scope, the address range, and "
 "whether the process is still running."
@@ -864,12 +889,12 @@ msgstr ""
 "Nema memorije za skeniranje. Provjerite opseg pretrage, raspon adresa i da "
 "li proces još radi."
 
-#: ../gui/GameConqueror.py:2088
+#: ../gui/GameConqueror.py:2172
 #, python-format
 msgid "Found: %s"
 msgstr "Pronađeno: %s"
 
-#: ../gui/GameConqueror.py:2236
+#: ../gui/GameConqueror.py:2320
 msgid ""
 "Version of scanmem mismatched, you may encounter problems. Please make sure "
 "you are using the same version of GameConqueror as scanmem."
@@ -877,19 +902,19 @@ msgstr ""
 "Verzija za scanmem se ne podudara, može doći do problema. Molimo provjerite "
 "da li koristite istu verziju GameConqueror i scanmem-a."
 
-#: ../gui/GameConqueror.py:2242
+#: ../gui/GameConqueror.py:2326
 msgid "A GUI for scanmem, a game hacking tool"
 msgstr "Grafički prikaz za scanmem, alat za hakovanje igrica"
 
-#: ../gui/GameConqueror.py:2243
+#: ../gui/GameConqueror.py:2327
 msgid "Report bugs to "
 msgstr "Prijavi grešku na "
 
-#: ../gui/GameConqueror.py:2245
+#: ../gui/GameConqueror.py:2329
 msgid "prefill the search box"
 msgstr "Popunite polje za pretragu"
 
-#: ../gui/GameConqueror.py:2247
+#: ../gui/GameConqueror.py:2331
 msgid "PID of the process"
 msgstr "Redni broj procesa"
 
@@ -914,27 +939,17 @@ msgstr ""
 msgid "No value provided"
 msgstr "Nije obezbjeđena vrijednost"
 
-#: ../gui/misc.py:80 ../gui/misc.py:86 ../gui/misc.py:153 ../gui/misc.py:160
-#, python-format
-msgid "Bad value: %s"
-msgstr "Loša vrijednost: %s"
-
 #: ../gui/misc.py:94
 #, python-format
 msgid "Command \"%s\" is not valid for the first scan"
 msgstr "Komanda \"%s\" nije validna za ovo skeniranje"
 
-#: ../gui/misc.py:178
+#: ../gui/misc.py:186
 #, python-format
 msgid "%s is not an integer"
 msgstr "%s nije broj"
 
-#: ../gui/misc.py:184
-#, python-format
-msgid "%s is too bulky for %s"
-msgstr "%s je preveliki za %s"
-
-#: ../gui/misc.py:204
+#: ../gui/misc.py:212
 #, python-format
 msgid "Cannot locate item: %s"
 msgstr "Ne mogu da pronađem: %s"

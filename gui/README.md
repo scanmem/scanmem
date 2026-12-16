@@ -56,9 +56,10 @@ The interface is similar to the Windows-only Cheat Engine.
   * Memory that is not writable cannot be changed. The access is shown above the table, e.g. `rw-p`
   * Select bytes with the mouse or Shift and copy them with Ctrl+C
   * Click an address to fill it in below, then choose its type and add it to the cheat list
-- Click the settings icon at the top left to choose the theme, the language, and the columns of the scan results
+- Click the settings icon at the top left to choose the theme, the language, and the columns of both lists
   * Check the columns to show. Drag them or use the arrow buttons to change their order. "Address" and "Value" are always shown first
   * "Previous" is the value during the last scan
+  * "Value (hex)" adds a column to the cheat list. It can be edited like "Value" but only takes hexadecimal values that fit the data type. Floats are shown as the bits in memory
 
 ## Screenshot
 

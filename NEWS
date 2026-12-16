@@ -27,6 +27,7 @@ Command line
 * New options region_scan_start and region_scan_stop limit the scan to a range
   of addresses
 * The warning about a region that could not be read shows its address, size and file
+* `write int64` also takes unsigned values above the maximum of a signed integer
 
 Library
 -------
@@ -58,6 +59,8 @@ GUI
 * The columns of the scan results can be hidden and reordered in the settings. The
   new column "Previous" shows the value during the last scan. It is hidden by
   default.
+* New column "Value (hex)" in the cheat list. It can be edited and is hidden by
+  default. The settings have a checkbox to show it.
 * Process selection with icons, short names, and a tab with only applications
   and games. The icons of Windows games in Wine or Proton are shown as well.
   The list is updated while it is open
@@ -69,5 +72,6 @@ GUI
   through the whole memory region and is updated while it is open. The address that
   it was opened for is highlighted, and edited values are shown in red until they
   have been written
+* Values of unsigned types in the cheat list can be changed and locked
 * Georgian translation (#426)
 * Ukrainian translation and completing the Japanese translation

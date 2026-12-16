@@ -152,13 +152,21 @@ def eval_operand(s):
 
     raise ValueError(_('Bad value: %s') % (s,))
 
+# return the number of a hexadecimal `text` with or without 0x
+# raise if it is invalid
+def parse_hex(text):
+    text = text.strip()
+    if not re.fullmatch('(0x)?[0-9a-f]+', text, re.IGNORECASE):
+        raise ValueError(_('Bad value: %s') % (text,))
+    return int(text, 16)
+
 # return the number of a hexadecimal address with or without 0x
 # raise if it is invalid or above `max_address`
 def parse_address(text, max_address):
-    text = text.strip()
-    if not re.fullmatch('(0x)?[0-9a-f]+', text, re.IGNORECASE) or int(text, 16) > max_address:
-        raise ValueError(_('Bad value: %s') % (text,))
-    return int(text, 16)
+    addr = parse_hex(text)
+    if addr > max_address:
+        raise ValueError(_('Bad value: %s') % (text.strip(),))
+    return addr
 
 # return the last of `regions` that shares memory with `region`, or None
 # All regions are tuples that start with the address and the size. The list has to
