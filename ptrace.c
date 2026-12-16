@@ -723,10 +723,16 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
                     memlength = nread;
                     if ((nread == 0) && (reg_pos == r->start)) {
                         /* Failed on first read, which means region not exist. */
-                        show_warn("reading region %02u failed.\n", regnum);
+                        bool whole_kib = (r->size % 1024 == 0);
+                        r->read_state = REGION_READ_FAILED;
+                        show_warn("reading region %02lu (%#lx, %lu %s, %s) failed.\n", regnum,
+                                  (unsigned long)r->start,
+                                  whole_kib ? r->size / 1024 : r->size, whole_kib ? "KiB" : "bytes",
+                                  r->filename[0] ? r->filename : "unassociated");
                         break;
                     }
                 }
+                r->read_state = REGION_READ_OK;
                 /* If less than `MAX_ALLOC_SIZE` bytes remain, we have all of them
                  * in the buffer, so go all the way.
                  * Otherwise we need to stop at `MAX_BUFFER_SIZE`, so that

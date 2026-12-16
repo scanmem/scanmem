@@ -19,6 +19,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+import bisect
 import glob
 import locale
 import os
@@ -158,6 +159,16 @@ def parse_address(text, max_address):
     if not re.fullmatch('(0x)?[0-9a-f]+', text, re.IGNORECASE) or int(text, 16) > max_address:
         raise ValueError(_('Bad value: %s') % (text,))
     return int(text, 16)
+
+# return the last of `regions` that shares memory with `region`, or None
+# All regions are tuples that start with the address and the size. The list has to
+# be in ascending order and without overlaps.
+def find_overlapping_region(regions, region):
+    start, size = region[:2]
+    i = bisect.bisect_left(regions, (start + size,))
+    if i > 0 and regions[i - 1][0] + regions[i - 1][1] > start:
+        return regions[i - 1]
+    return None
 
 # check if a number is a valid integer
 # raise an exception if not

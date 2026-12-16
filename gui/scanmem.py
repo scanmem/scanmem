@@ -49,7 +49,8 @@ class Scanmem():
         'sm_is_scanned' : (ctypes.c_bool, ),
         'sm_read_scanned_values' : (None, ctypes.c_size_t,
                                     ctypes.POINTER(ctypes.c_uint64), ctypes.POINTER(ctypes.c_size_t),
-                                    ctypes.c_char_p, ctypes.POINTER(ctypes.c_bool))
+                                    ctypes.c_char_p, ctypes.POINTER(ctypes.c_bool)),
+        'sm_get_region_read_states' : (ctypes.c_size_t, ctypes.c_size_t, ctypes.POINTER(ctypes.c_uint8))
     }
 
     def __init__(self, libpath='libscanmem.so'):
@@ -179,6 +180,19 @@ class Scanmem():
                 filename = ''
             regions.append((int(start, 16), int(size), region_type, permissions, filename))
         return regions
+
+    def scanned_regions(self):
+        """
+        Returns two lists in the format of regions(): the regions that the first scan of the
+        selected session could read, and those that it could not read.
+        The function executes commands internally; it is NOT thread safe
+        """
+        regions = self.regions()
+        states = (ctypes.c_uint8 * len(regions))()
+        self._lib.sm_get_region_read_states(len(regions), states)
+        # the values of region_read_state_t in maps.h
+        return ([region for region, state in zip(regions, states) if state == 1],
+                [region for region, state in zip(regions, states) if state == 2])
 
     def exit_cleanup(self):
         """

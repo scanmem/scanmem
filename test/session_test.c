@@ -25,6 +25,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -56,6 +57,10 @@ static volatile float float_values[NUM_VALUES] = { 1 };
  * child fills it, partly with noise. */
 #define NUM_LARGE (2 << 20)
 static volatile uint8_t large_values[NUM_LARGE] = { 1 };
+
+/* Listed as readable memory, but its file is empty, so reading it fails */
+static void *unreadable;
+#define UNREADABLE_SIZE 65536ul
 
 static pid_t child = -1;
 
@@ -299,6 +304,44 @@ static void test_address_range(void)
     set_range(0, -1ul);
     prepare_session("int32");
     CHECK(regions_size(0, -1ul) == full_size);
+
+    CHECK(sm_session_select(NULL));
+    CHECK(sm_session_free(session));
+}
+
+static void test_region_read_states(void)
+{
+    sm_session_t *session = sm_session_new();
+    unsigned long start = (unsigned long)unreadable;
+    uint8_t states[2] = { 99, 99 };
+
+    CHECK(session && sm_session_select(session));
+    command("option region_scan_level 3");
+    set_range(start, start + UNREADABLE_SIZE - 1);
+    command("reset");
+    CHECK(sm_get_region_read_states(0, NULL) == 1);
+    CHECK(sm_get_region_read_states(2, states) == 1);
+    CHECK(states[0] == REGION_NOT_READ);
+    CHECK(states[1] == 99);
+    scan_int(INT_VALUE);
+    sm_get_region_read_states(1, states);
+    CHECK(states[0] == REGION_READ_FAILED);
+
+    /* the result is kept until the regions are listed again */
+    CHECK(sm_session_select(NULL));
+    CHECK(sm_session_select(session));
+    sm_get_region_read_states(1, states);
+    CHECK(states[0] == REGION_READ_FAILED);
+    command("reset");
+    sm_get_region_read_states(1, states);
+    CHECK(states[0] == REGION_NOT_READ);
+
+    start = (unsigned long)int_values;
+    set_range(start, start + sizeof(int_values) - 1);
+    command("reset");
+    scan_int(INT_VALUE);
+    CHECK(sm_get_region_read_states(1, states) == 1);
+    CHECK(states[0] == REGION_READ_OK);
 
     CHECK(sm_session_select(NULL));
     CHECK(sm_session_free(session));
@@ -595,6 +638,11 @@ static void test_scanned_values(void)
 
 int main(void)
 {
+    FILE *file = tmpfile();
+
+    CHECK(file);
+    unreadable = mmap(NULL, UNREADABLE_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED, fileno(file), 0);
+    CHECK(unreadable != MAP_FAILED);
     start_child();
 
     sm_set_backend();
@@ -603,6 +651,7 @@ int main(void)
 
     test_sessions();
     test_address_range();
+    test_region_read_states();
     test_undo_off();
     test_undo();
     test_scanned_values();

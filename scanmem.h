@@ -101,6 +101,11 @@ bool sm_is_scanned(void);                /* false before the first scan, even if
 void sm_read_scanned_values(size_t count, const uint64_t *addresses, const size_t *lengths,
                             uint8_t *values, bool *found);
 
+/* Tell for each region of the active session, in the order of `lregions`, if its
+ * first scan could read it. The values are from region_read_state_t in maps.h. At
+ * most `count` of them are stored in `states`. Returns the number of regions. */
+size_t sm_get_region_read_states(size_t count, uint8_t *states);
+
 /* ptrace.c */
 bool sm_detach(pid_t target);
 bool sm_setaddr(pid_t target, void *addr, const value_t *to);

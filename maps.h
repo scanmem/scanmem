@@ -46,6 +46,13 @@ typedef enum {
     REGION_TYPE_STACK
 } region_type_t;
 
+/* what happened when the first scan came to a region */
+typedef enum {
+    REGION_NOT_READ,                       /* not scanned yet, or the scan was stopped before it */
+    REGION_READ_OK,
+    REGION_READ_FAILED                     /* nothing could be read from its start */
+} region_read_state_t;
+
 #define REGION_TYPE_NAMES { "misc", "code", "exe", "heap", "stack" }
 extern const char *region_type_names[];
 
@@ -62,6 +69,7 @@ typedef struct {
         unsigned shared:1;
         unsigned private:1;
     } flags;
+    region_read_state_t read_state;
     unsigned id;                /* unique identifier */
     char filename[1];           /* associated file, must be last */
 } region_t;

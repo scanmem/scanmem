@@ -130,6 +130,10 @@ TAB_NAME_MAX_CHARS = 20 # longer tab names are ellipsized
 CHANGED_COLOR_ON_LIGHT = '#c01c28'
 CHANGED_COLOR_ON_DARK = '#ff8078' # plain red is hard to read on a dark background
 
+# text color of memory regions that could not be read
+WARNING_COLOR_ON_LIGHT = '#9c4a00'
+WARNING_COLOR_ON_DARK = '#ffb454'
+
 # in the order of the selector, each with its indentation level there
 SCAN_VALUE_TYPES = {'number': 0,
                     'int': 1, 'int8': 2, 'int16': 2, 'int32': 2, 'int64': 2,
@@ -563,6 +567,7 @@ class GameConqueror():
         # init others (backend, flag...)
         self.pid = 0 # target pid
         self.maps = []
+        self.unreadable_regions = [] # of the target process, as found by the scans of all tabs
         self.is_scanning = False
         self.exit_flag = False # currently for data_worker only, other 'threads' may also use this flag
 
@@ -1641,6 +1646,8 @@ class GameConqueror():
             self.set_scan_range(*DEFAULT_SCAN_RANGE)
             for tab in self.scan_tabs.values():
                 tab.scan_range = [entry.get_text() for entry in self.scan_range_inputs]
+        if self.pid != pid:
+            self.unreadable_regions = []
         self.pid = pid
         try:
             self.read_maps()
@@ -1817,6 +1824,23 @@ class GameConqueror():
         self.region_summary_label.set_text(summary)
         return False # one-shot
 
+    # remember which regions the first scan of the current tab could not read
+    # The backend forgets this when it lists the regions again.
+    def update_unreadable_regions(self):
+        with self.command_lock:
+            readable, unreadable = self.backend.scanned_regions()
+        scanned = sorted(readable + unreadable)
+        # this scan is newer, but it may not have reached all regions
+        self.unreadable_regions = sorted(
+            [region for region in self.unreadable_regions
+             if misc.find_overlapping_region(scanned, region) is None] + unreadable)
+
+    # The address range can cut off a part of a scanned region, so do not compare the
+    # addresses exactly. With another access or file it is new memory at the same place.
+    def is_region_unreadable(self, region):
+        found = misc.find_overlapping_region(self.unreadable_regions, region)
+        return found is not None and found[3:] == region[3:]
+
     # let the user set the address range to regions of the current search scope
     def choose_region(self):
         with self.command_lock:
@@ -1825,20 +1849,37 @@ class GameConqueror():
         # this also goes back to the range that was entered
         self.queue_region_summary_update()
 
-        #                         start,               size,                type, permissions, file
-        liststore = Gtk.ListStore(GObject.TYPE_UINT64, GObject.TYPE_UINT64, str,  str,         str)
+        #                         start,               size,                type, permissions, file, status
+        liststore = Gtk.ListStore(GObject.TYPE_UINT64, GObject.TYPE_UINT64, str,  str,         str,  str)
         for region in regions:
-            liststore.append(region)
+            liststore.append(region + (_('Not readable') if self.is_region_unreadable(region) else '',))
 
         treeview = Gtk.TreeView(model=liststore)
+        is_dark = misc.has_dark_theme(self.scanresult_tv)
+        warning_color = WARNING_COLOR_ON_DARK if is_dark else WARNING_COLOR_ON_LIGHT
+
+        # show the text of a column, and the whole row in another color if it has a status
+        def get_data_func(col, format_value=str):
+            def data_func(column, cell, model, iter, data=None):
+                cell.set_property('text', format_value(model.get_value(iter, col)))
+                # selected rows keep the text color that fits their background
+                if model.get_value(iter, 5) and not treeview.get_selection().iter_is_selected(iter):
+                    cell.set_property('foreground', warning_color)
+                else:
+                    cell.set_property('foreground-set', False)
+            return data_func
+
         monospace = (('family', 'monospace'),)
-        misc.treeview_append_column(treeview, _('Address'), 0, hex_col=0, properties=monospace)
-        misc.treeview_append_column(treeview, _('Size'), 1, properties=(('xalign', 1),),
-            data_func=lambda col, cell, model, iter, data: cell.set_property(
-                'text', GLib.format_size_full(model.get_value(iter, 1), GLib.FormatSizeFlags.IEC_UNITS)))
-        misc.treeview_append_column(treeview, _('Type'), 2, attributes=(('text', 2),), properties=monospace)
-        misc.treeview_append_column(treeview, _('Access'), 3, attributes=(('text', 3),), properties=monospace)
-        misc.treeview_append_column(treeview, _('File'), 4, attributes=(('text', 4),))
+        for title, col, format_value, properties in (
+                (_('Address'), 0, lambda address: '%x' % (address,), monospace),
+                (_('Size'), 1, lambda size: GLib.format_size_full(size, GLib.FormatSizeFlags.IEC_UNITS),
+                 (('xalign', 1),)),
+                (_('Type'), 2, str, monospace),
+                (_('Access'), 3, str, monospace),
+                (_('Status'), 5, str, None),
+                (_('File'), 4, str, None)):
+            misc.treeview_append_column(treeview, title, col, properties=properties,
+                                        data_func=get_data_func(col, format_value))
         treeview.get_selection().set_mode(Gtk.SelectionMode.MULTIPLE)
         # typing searches for a part of the file name; the function returns False for a match
         treeview.set_search_column(4)
@@ -1914,21 +1955,22 @@ class GameConqueror():
         self.stop_button.set_visible(True)
 
         self.is_scanning = True
+        was_first_scan = self.is_first_scan
         self.is_first_scan = False
         self.progress_watcher_id = GLib.timeout_add(PROGRESS_INTERVAL,
             self.progress_watcher, priority=GLib.PRIORITY_DEFAULT_IDLE)
-        threading.Thread(target=self.scan_thread_func, args=(cmd,)).start()
+        threading.Thread(target=self.scan_thread_func, args=(cmd, was_first_scan)).start()
 
     # the worker thread only does the blocking backend call, then hands the
     # widget updates back to the main loop with idle_add. touching GTK widgets
     # off the main thread is not safe.
-    def scan_thread_func(self, cmd):
+    def scan_thread_func(self, cmd, was_first_scan):
         with self.command_lock:
             self.backend.send_command(cmd)
-        GLib.idle_add(self._on_scan_finished)
+        GLib.idle_add(self._on_scan_finished, was_first_scan)
 
     # runs on the main loop
-    def _on_scan_finished(self):
+    def _on_scan_finished(self, was_first_scan):
         GLib.source_remove(self.progress_watcher_id)
 
         # enable set of widgets interfering with the scan
@@ -1940,6 +1982,8 @@ class GameConqueror():
         self.scan_button.set_visible(True)
 
         self.is_scanning = False
+        if was_first_scan: # later scans only read the matches
+            self.update_unreadable_regions()
         self.update_scan_result()
         self.update_scan_state()
         self.focus_value_input()

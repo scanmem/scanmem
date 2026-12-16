@@ -422,6 +422,15 @@ void sm_read_scanned_values(size_t count, const uint64_t *addresses, const size_
     }
 }
 
+size_t sm_get_region_read_states(size_t count, uint8_t *states)
+{
+    size_t i = 0;
+
+    for (element_t *np = sm_globals.regions->head; np && i < count; np = np->next, i++)
+        states[i] = ((const region_t *)np->data)->read_state;
+    return sm_globals.regions->size;
+}
+
 /* signal handler - use async-signal safe functions ONLY! */
 static void sighandler(int n)
 {

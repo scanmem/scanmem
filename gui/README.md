@@ -29,6 +29,7 @@ The interface is similar to the Windows-only Cheat Engine.
   * With "Exact Value" the full search syntax can be used in the Value entry, e.g. `> 5`
   * Choose the data type and the search scope before the first scan. The memory regions that will be scanned are shown below the scope
   * "Start" and "Stop" limit the scan to a range of addresses. Both addresses are included. Click "Choose region..." to set the range to memory regions of the process
+  * Regions that a previous scan could not read are shown in a warning color in that list, with the status "Not readable"
   * The range goes back to all addresses when another process is selected because memory addresses usually change when a game is restarted
   * Click the help icon next to the data type for an explanation of each type and its other names
   * Number of matches will be shown in 'Found: XX' at topleft
