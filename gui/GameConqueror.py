@@ -63,6 +63,8 @@ LANGUAGES = {'sr_ME': 'Crnogorski',
              'uk': 'Українська',
              'ka': 'ქართული',
              'ja': '日本語'}
+# columns of the scan results that can be hidden, unlike the address and the value
+RESULT_COLUMNS = ['offset', 'region_type', 'previous']
 
 def load_settings():
     try:
@@ -75,6 +77,11 @@ def load_settings():
     for name, choices in (('theme', THEMES), ('language', ['system'] + list(LANGUAGES))):
         if saved.get(name) in choices:
             SETTINGS[name] = saved[name]
+    columns = saved.get('result_columns')
+    if isinstance(columns, list):
+        # without unknown and repeated ones
+        SETTINGS['result_columns'] = [name for i, name in enumerate(columns)
+                                      if name in RESULT_COLUMNS and name not in columns[:i]]
 
 # This must be done before any text is translated
 def set_language(language):
@@ -253,7 +260,10 @@ class ScanTab():
         # liststore contents:           addr,                value, type, valid, offset,              region type, match_id,
         self.liststore = Gtk.ListStore(GObject.TYPE_UINT64, str,   str,  bool,  GObject.TYPE_UINT64, str,         int,
         #                              value as listed by the last scan, unchanged live value (None if not seen yet), changed
-                                       str,                              str,                                         bool)
+                                       str,                              str,                                         bool,
+        #                              value during the last scan, formatted like the live value, empty if not shown
+                                       str)
+        self.has_previous_values = False # was that column filled?
 
         self.page = Gtk.Box() # always empty, the notebook is only used for its tabs
         self.page.show()
@@ -304,6 +314,26 @@ class GameConqueror():
         for language, name in LANGUAGES.items():
             self.language_combobox.append(language, name)
         self.language_combobox.set_active_id(SETTINGS['language'])
+
+        # init result columns, the shown ones first
+        self.result_column_names = {'offset': _('Offset'), 'region_type': _('Region Type'),
+                                    'previous': _('Previous')}
+        # contents:                                  shown, title, name in RESULT_COLUMNS
+        self.resultcolumns_liststore = Gtk.ListStore(bool,  str,   str)
+        shown = SETTINGS['result_columns']
+        for name in shown + [name for name in RESULT_COLUMNS if name not in shown]:
+            self.resultcolumns_liststore.append([name in shown, self.result_column_names[name], name])
+        self.resultcolumns_tv = self.builder.get_object('ResultColumns_TreeView')
+        self.resultcolumns_tv.set_model(self.resultcolumns_liststore)
+        misc.treeview_append_column(self.resultcolumns_tv, '', renderer_class=Gtk.CellRendererToggle,
+                                    attributes=(('active', 0),),
+                                    signals=(('toggled', self.resultcolumns_toggled_cb),))
+        misc.treeview_append_column(self.resultcolumns_tv, '', attributes=(('text', 1),))
+        # a dragged row is first inserted at its new place and then deleted at the old one
+        self.resultcolumns_liststore.connect('row-deleted', self.resultcolumns_changed_cb)
+        self.resultcolumns_liststore.connect('rows-reordered', self.resultcolumns_changed_cb)
+        self.resultcolumns_tv.get_selection().connect('changed', self.update_resultcolumns_buttons)
+        self.resultcolumns_tv.set_cursor(0)
 
         # init memory editor
         self.memoryeditor_window = self.builder.get_object('MemoryEditor_Window')
@@ -398,14 +428,13 @@ class GameConqueror():
                                     attributes=(('text',1),),
                                     properties = (('family', 'monospace'),)
                                    )
-        misc.treeview_append_column(self.scanresult_tv, _('Offset'), 4, hex_col=4,
-                                    attributes=(('text',4),),
-                                    properties = (('family', 'monospace'),)
-                                   )
-        misc.treeview_append_column(self.scanresult_tv, _('Region Type'), 5,
-                                    attributes=(('text',5),),
-                                    properties = (('family', 'monospace'),)
-                                   )
+        self.result_columns = {}
+        for name, col, hex_col in (('offset', 4, 4), ('region_type', 5, None),
+                                   ('previous', 10, None)):
+            self.result_columns[name] = misc.treeview_append_column(
+                self.scanresult_tv, self.result_column_names[name], col, hex_col=hex_col,
+                attributes=(('text', col),), properties=(('family', 'monospace'),))
+        self.arrange_result_columns()
 
         # the color of changed values follows the theme
         self.scanresult_tv.connect('style-updated', self.scanresult_style_updated_cb)
@@ -833,6 +862,37 @@ class GameConqueror():
         self.language_restart_label.set_visible(SETTINGS['language'] != self.startup_language)
         self.save_settings()
 
+    def resultcolumns_toggled_cb(self, cell, path):
+        self.resultcolumns_liststore[path][0] = not self.resultcolumns_liststore[path][0]
+        self.resultcolumns_changed_cb()
+
+    def ResultColumnUp_Button_clicked_cb(self, button, data=None):
+        self.move_resultcolumn(-1)
+
+    def ResultColumnDown_Button_clicked_cb(self, button, data=None):
+        self.move_resultcolumn(1)
+
+    def move_resultcolumn(self, offset):
+        model, iter = self.resultcolumns_tv.get_selection().get_selected()
+        if iter is None:
+            return
+        pos = model.get_path(iter)[0] + offset
+        if 0 <= pos < len(model):
+            model.swap(iter, model.get_iter(pos))
+
+    def update_resultcolumns_buttons(self, *args):
+        model, iter = self.resultcolumns_tv.get_selection().get_selected()
+        pos = None if iter is None else model.get_path(iter)[0]
+        self.builder.get_object('ResultColumnUp_Button').set_sensitive(pos is not None and pos > 0)
+        self.builder.get_object('ResultColumnDown_Button').set_sensitive(pos is not None and pos < len(model) - 1)
+
+    def resultcolumns_changed_cb(self, *args):
+        self.update_resultcolumns_buttons()
+        SETTINGS['result_columns'] = [name for shown, title, name in self.resultcolumns_liststore if shown]
+        self.arrange_result_columns()
+        self.update_previous_values()
+        self.save_settings()
+
     # not modal, so it can stay open while typing in the value input
     def ValueHelp_Button_clicked_cb(self, button, data=None):
         self.valuehelp_window.present()
@@ -1226,7 +1286,7 @@ class GameConqueror():
         try:
             os.makedirs(os.path.dirname(SETTINGS_FILE), exist_ok=True)
             with open(SETTINGS_FILE, 'w') as f:
-                json.dump({name: SETTINGS[name] for name in ('theme', 'language')}, f)
+                json.dump({name: SETTINGS[name] for name in ('theme', 'language', 'result_columns')}, f)
         except OSError as e:
             self.show_error(_('Cannot save the settings: %s') % (e,))
 
@@ -1370,6 +1430,7 @@ class GameConqueror():
         for entry, text in zip(self.scan_range_inputs, tab.scan_range):
             entry.set_text(text)
         self.update_found_count()
+        self.update_previous_values()
         self.update_scan_state()
         self.update_scan_types(tab.scan_type)
         self.focus_value_input()
@@ -1695,7 +1756,8 @@ class GameConqueror():
 
         # Tell the scanresult sort function if a numeric cast is needed
         isnumeric = ('int' in datatype or 'float' in datatype or 'number' in datatype)
-        self.scanresult_liststore.set_sort_func(1, misc.value_compare, (1, isnumeric))
+        for col in (1, 10):
+            self.scanresult_liststore.set_sort_func(col, misc.value_compare, (col, isnumeric))
 
         with self.command_lock:
             self.backend.send_command('option scan_data_type %s' % (datatype,))
@@ -1894,22 +1956,48 @@ class GameConqueror():
             self.format_count(match_count),))
         return match_count
 
+    # show the result columns of the setting in its order, after the address and the value
+    def arrange_result_columns(self):
+        previous = self.scanresult_tv.get_column(1)
+        for name in SETTINGS['result_columns']:
+            self.scanresult_tv.move_column_after(self.result_columns[name], previous)
+            previous = self.result_columns[name]
+        for name, column in self.result_columns.items():
+            column.set_visible(name in SETTINGS['result_columns'])
+
+    # fill the column 'previous' if it was not shown yet when the matches were listed
+    def update_previous_values(self):
+        # the end of a scan lists the matches anyway
+        if ('previous' in SETTINGS['result_columns'] and not self.current_tab.has_previous_values
+                and len(self.scanresult_liststore) and not self.is_scanning
+                and not self.backend.process_is_dead(self.pid)):
+            self.update_scan_result()
+
+    # return the texts of the column 'previous' for all `matches`
+    def get_previous_values(self, matches):
+        types = [TYPENAMES_S2G[t.split(' ', 1)[0]] for (mid, addr, off, rt, val, t) in matches]
+        locations = [(int(match[1], 16), int(self.get_type_size(typestr, match[4])))
+                     for match, typestr in zip(matches, types)]
+        return ['' if data is None else str(self.bytes2value(typestr, data))
+                for data, typestr in zip(self.backend.read_scanned_values(locations), types)]
+
     def update_scan_result(self):
         match_count = self.update_found_count()
         if (match_count > SCAN_RESULT_LIST_LIMIT) or (self.backend.process_is_dead(self.pid)):
             self.scanresult_liststore.clear()
         else:
             with self.command_lock:
-                matches = self.backend.matches()
+                matches = [match for match in self.backend.matches() if match[5] != 'unknown']
+                has_previous_values = 'previous' in SETTINGS['result_columns']
+                previous_values = self.get_previous_values(matches) if has_previous_values else [''] * len(matches)
+            self.current_tab.has_previous_values = has_previous_values
 
             self.scanresult_tv.set_model(None)
             # temporarily disable model for scanresult_liststore for the sake of performance
             self.scanresult_liststore.clear()
             addr = GObject.Value(GObject.TYPE_UINT64)
             off = GObject.Value(GObject.TYPE_UINT64)
-            for (mid_str, addr_str, off_str, rt, val, t) in matches:
-                if t == 'unknown':
-                    continue
+            for (mid_str, addr_str, off_str, rt, val, t), previous in zip(matches, previous_values):
                 mid = int(mid_str)
                 # `insert_with_valuesv` has the same function of `append`, but it's 7x faster
                 # python3 has problems with int's, so we need a forced guint64 conversion
@@ -1917,8 +2005,9 @@ class GameConqueror():
                 # Still 5x faster even with the extra baggage
                 addr.set_uint64(int(addr_str, 16))
                 off.set_uint64(int(off_str, 16))
-                self.scanresult_liststore.insert_with_valuesv(-1, [0, 1, 2, 3, 4, 5, 6, 7], [addr, val, t, True, off, rt, mid, val])
-                # self.scanresult_liststore.append([addr, val, t, True, off, rt, mid, val, None, False])
+                self.scanresult_liststore.insert_with_valuesv(-1, [0, 1, 2, 3, 4, 5, 6, 7, 10],
+                                                             [addr, val, t, True, off, rt, mid, val, previous])
+                # self.scanresult_liststore.append([addr, val, t, True, off, rt, mid, val, None, False, previous])
             self.scanresult_tv.set_model(self.scanresult_liststore)
 
     # return range(r1, r2) where all rows between r1 and r2 (EXCLUSIVE) are visible

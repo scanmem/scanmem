@@ -391,6 +391,37 @@ bool sm_is_scanned(void)
     return sm_globals.matches != NULL;
 }
 
+void sm_read_scanned_values(size_t count, const uint64_t *addresses, const size_t *lengths,
+                            uint8_t *values, bool *found)
+{
+    matches_and_old_values_swath *swath = sm_globals.matches ? sm_globals.matches->swaths : NULL;
+
+    for (size_t i = 0; i < count; values += lengths[i], i++) {
+        uintptr_t start;
+        size_t index;
+
+        found[i] = false;
+
+        /* Go on to the swath with this address. The last one has no bytes. */
+        while (swath && swath->number_of_bytes &&
+               addresses[i] >= (uintptr_t)swath->first_byte_in_child + swath->number_of_bytes)
+            swath = local_address_beyond_last_element(swath);
+        if (swath == NULL || swath->number_of_bytes == 0)
+            continue;
+
+        start = (uintptr_t)swath->first_byte_in_child;
+        if (addresses[i] < start)
+            continue;
+        index = addresses[i] - start;
+        if (lengths[i] > swath->number_of_bytes - index)
+            continue;
+
+        for (size_t j = 0; j < lengths[i]; j++)
+            values[j] = swath->data[index + j].old_value;
+        found[i] = true;
+    }
+}
+
 /* signal handler - use async-signal safe functions ONLY! */
 static void sighandler(int n)
 {

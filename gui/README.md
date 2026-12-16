@@ -45,7 +45,9 @@ The interface is similar to the Windows-only Cheat Engine.
   * Selecting another process clears the matches in all tabs
 - Add a candidate address to the list below by double-click on it or use the context-menu
 - There you can edit description, value, and lock it.
-- Click the settings icon at the top left to choose the theme and language
+- Click the settings icon at the top left to choose the theme, the language, and the columns of the scan results
+  * Check the columns to show. Drag them or use the arrow buttons to change their order. "Address" and "Value" are always shown first
+  * "Previous" is the value during the last scan
 
 ## Screenshot
 

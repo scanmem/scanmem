@@ -299,6 +299,13 @@ def _is_icon_theme_installed(name):
     return any(os.path.isfile(os.path.join(d, name, 'index.theme'))
                for d in Gtk.IconTheme.get_default().get_search_path())
 
+# values that could not be read have no number, they come first
+def _sort_number(string):
+    try:
+        return float(string)
+    except ValueError:
+        return float('-inf')
+
 # sort column according to datatype (callback for TreeView)
 def value_compare(treemodel, iter1, iter2, user_data):
     sort_col, isnumeric = user_data
@@ -307,8 +314,8 @@ def value_compare(treemodel, iter1, iter2, user_data):
     string2 = treemodel.get_value(iter2, sort_col)
 
     if (isnumeric):
-        val1 = float(string1)
-        val2 = float(string2)
+        val1 = _sort_number(string1)
+        val2 = _sort_number(string2)
     else:
         val1 = string1
         val2 = string2
@@ -329,6 +336,7 @@ def format16(col, cell, model, iter, hex_col):
 #   properties -- if not None, will be applied to renderer
 #   signals -- if not None, will be connected to renderer
 # the latter two should be a list of tuples, i.e.  ((name1, value1), (name2, value2))
+# return the new column
 def treeview_append_column(treeview, title, sort_id=None, resizable=True, hex_col=None, data_func=None, **kwargs):
     renderer_class = kwargs.get('renderer_class', Gtk.CellRendererText)
     attributes = kwargs.get('attributes')
@@ -355,6 +363,7 @@ def treeview_append_column(treeview, title, sort_id=None, resizable=True, hex_co
     if signals:
         for k,v in signals:
             renderer.connect(k,v)
+    return column
 
 # data is optional data to callback
 def menu_append_item(menu, name, callback, data=None):

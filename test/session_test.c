@@ -533,6 +533,66 @@ static void test_undo_large(void)
     CHECK(sm_get_undo_count() == 2);
 }
 
+/* read int_values[idx] as it was during the last scan, -1 if not available */
+static int32_t scanned_int(int idx)
+{
+    const uint64_t address = (uintptr_t)&int_values[idx];
+    const size_t length = sizeof(int32_t);
+    int32_t value;
+    bool found;
+
+    sm_read_scanned_values(1, &address, &length, (uint8_t *)&value, &found);
+    return found ? value : -1;
+}
+
+static void test_scanned_values(void)
+{
+    sm_session_t *session = sm_session_new();
+    const uint64_t addresses[] = { 1, (uintptr_t)&int_values[2], (uintptr_t)&int_values[2] + 1,
+                                   (uintptr_t)&int_values[5], UINT64_MAX };
+    const size_t lengths[] = { 4, 4, 2, 4, 4 };
+    uint8_t values[18];
+    bool found[5];
+    int32_t value = 3002;
+
+    CHECK(session && sm_session_select(session));
+    prepare_session("int32");
+    for (int i = 0; i < 10; i++)
+        set_int(i, 3000 + i);
+    CHECK(scanned_int(5) == -1);
+
+    command("snapshot");
+    for (int i = 0; i < 10; i++)
+        set_int(i, 4000 + i);
+    CHECK(scanned_int(5) == 3005);
+
+    /* several at once, some of them not there or overlapping */
+    sm_read_scanned_values(5, addresses, lengths, values, found);
+    CHECK(!found[0] && found[1] && found[2] && found[3] && !found[4]);
+    CHECK(memcmp(values + 4, &value, 4) == 0);
+    CHECK(memcmp(values + 8, (uint8_t *)&value + 1, 2) == 0);
+    value = 3005;
+    CHECK(memcmp(values + 10, &value, 4) == 0);
+
+    command("!=");
+    CHECK(scanned_int(5) == 4005);
+    scan_int(4005);
+    CHECK(sm_get_num_matches() == 1);
+    CHECK(scanned_int(5) == 4005);
+    CHECK(scanned_int(60) == -1);
+
+    /* undo all scans */
+    CHECK(sm_undo_scan() && sm_undo_scan());
+    CHECK(scanned_int(5) == 3005);
+    CHECK(sm_undo_scan());
+    CHECK(scanned_int(5) == -1);
+
+    for (int i = 0; i < 10; i++)
+        set_int(i, INT_VALUE);
+    CHECK(sm_session_select(NULL));
+    CHECK(sm_session_free(session));
+}
+
 int main(void)
 {
     start_child();
@@ -545,6 +605,7 @@ int main(void)
     test_address_range();
     test_undo_off();
     test_undo();
+    test_scanned_values();
     test_undo_large();
 
     sm_cleanup();

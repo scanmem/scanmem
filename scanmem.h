@@ -94,6 +94,13 @@ size_t sm_get_undo_count(void);          /* undo steps available */
 bool sm_undo_scan(void);                 /* false if there is nothing to undo or no memory */
 bool sm_is_scanned(void);                /* false before the first scan, even if undone back to it */
 
+/* Read the values that the matches of the active session had during the last
+ * scan. There are `count` of them, and their addresses have to be in ascending
+ * order. The bytes are stored in `values` one after the other, so it needs room
+ * for the sum of all `lengths`. `found` tells for each value if it was available. */
+void sm_read_scanned_values(size_t count, const uint64_t *addresses, const size_t *lengths,
+                            uint8_t *values, bool *found);
+
 /* ptrace.c */
 bool sm_detach(pid_t target);
 bool sm_setaddr(pid_t target, void *addr, const value_t *to);

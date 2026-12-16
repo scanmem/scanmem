@@ -34,6 +34,7 @@ Library
 * Scan undo: sm_set_undo_enabled(), sm_undo_scan(), sm_get_undo_count() and
   sm_is_scanned(). It is off by default, and not used by the command line
 * A next scan that fails to attach to the target no longer loses the matches
+* sm_read_scanned_values() reads the values that matches had during the last scan
 * The matches kept for scan undo are compressed if liblz4 is available
   (optional, see --without-lz4)
 * Matches take up a fourth less memory. This changes old_value_and_match_info
@@ -51,6 +52,9 @@ GUI
 * "Start" and "Stop" inputs limit the scan to a range of addresses. The range can
   also be chosen from a list of the memory regions.
 * Settings dialog to choose the theme and language
+* The columns of the scan results can be hidden and reordered in the settings. The
+  new column "Previous" shows the value during the last scan. It is hidden by
+  default.
 * Process selection with icons, short names, and a tab with only applications
   and games. The icons of Windows games in Wine or Proton are shown as well.
   The list is updated while it is open

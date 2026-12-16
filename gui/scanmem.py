@@ -46,7 +46,10 @@ class Scanmem():
         'sm_set_undo_enabled' : (None, ctypes.c_bool),
         'sm_get_undo_count' : (ctypes.c_size_t, ),
         'sm_undo_scan' : (ctypes.c_bool, ),
-        'sm_is_scanned' : (ctypes.c_bool, )
+        'sm_is_scanned' : (ctypes.c_bool, ),
+        'sm_read_scanned_values' : (None, ctypes.c_size_t,
+                                    ctypes.POINTER(ctypes.c_uint64), ctypes.POINTER(ctypes.c_size_t),
+                                    ctypes.c_char_p, ctypes.POINTER(ctypes.c_bool))
     }
 
     def __init__(self, libpath='libscanmem.so'):
@@ -137,6 +140,28 @@ class Scanmem():
         Returns False before the first scan of the selected session, also if it was undone
         """
         return self._lib.sm_is_scanned()
+
+    def read_scanned_values(self, locations):
+        """
+        Returns a list of the bytes that matches had during the last scan of the selected session.
+        They are None if not available.
+
+        locations: list of (address, length), in ascending order of the addresses
+        """
+        count = len(locations)
+        lengths = [length for addr, length in locations]
+        values = ctypes.create_string_buffer(sum(lengths) + 1)
+        found = (ctypes.c_bool * count)()
+        self._lib.sm_read_scanned_values(count,
+                                         (ctypes.c_uint64 * count)(*(addr for addr, length in locations)),
+                                         (ctypes.c_size_t * count)(*lengths), values, found)
+        data = values.raw
+        result = []
+        pos = 0
+        for length, is_found in zip(lengths, found):
+            result.append(data[pos:pos + length] if is_found else None)
+            pos += length
+        return result
 
     def regions(self):
         """
