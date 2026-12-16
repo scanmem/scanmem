@@ -575,7 +575,9 @@ bool handler__reset(globals_t * vars, char **argv, unsigned argc)
     }
 
     /* read in maps if a pid is known */
-    if (vars->target && sm_readmaps(vars->target, vars->regions, vars->options.region_scan_level) != true) {
+    if (vars->target && sm_readmaps(vars->target, vars->regions, vars->options.region_scan_level,
+                                    vars->options.region_scan_start,
+                                    vars->options.region_scan_stop) != true) {
         show_error("sorry, there was a problem getting a list of regions to search.\n");
         show_warn("the pid may be invalid, or you don't have permission.\n");
         vars->target = 0;
@@ -1682,6 +1684,24 @@ retl:
     return ret;
 }
 
+/* parse a hexadecimal address with or without 0x */
+static bool parse_address(const char *str, unsigned long *address)
+{
+    char *end;
+
+    /* strtoul() would accept spaces and signs */
+    if (!isxdigit((unsigned char)str[0]))
+        return false;
+
+    errno = 0;
+    unsigned long value = strtoul(str, &end, 16);
+    if (errno != 0 || *end != '\0')
+        return false;
+
+    *address = value;
+    return true;
+}
+
 bool handler__option(globals_t * vars, char **argv, unsigned argc)
 {
     /* this might need to change */
@@ -1712,6 +1732,22 @@ bool handler__option(globals_t * vars, char **argv, unsigned argc)
         else
         {
             show_error("bad value for region_scan_level, see `help option`.\n");
+            return false;
+        }
+    }
+    else if (strcasecmp(argv[1], "region_scan_start") == 0)
+    {
+        if (!parse_address(argv[2], &vars->options.region_scan_start))
+        {
+            show_error("bad value for region_scan_start, see `help option`.\n");
+            return false;
+        }
+    }
+    else if (strcasecmp(argv[1], "region_scan_stop") == 0)
+    {
+        if (!parse_address(argv[2], &vars->options.region_scan_stop))
+        {
+            show_error("bad value for region_scan_stop, see `help option`.\n");
             return false;
         }
     }

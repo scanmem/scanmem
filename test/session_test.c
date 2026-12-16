@@ -219,6 +219,91 @@ static void test_sessions(void)
     set_int(3, INT_VALUE);
 }
 
+/* the number of bytes in the regions, which must be inside of the range */
+static unsigned long regions_size(unsigned long start, unsigned long stop)
+{
+    unsigned long size = 0;
+
+    for (element_t *np = sm_globals.regions->head; np; np = np->next) {
+        const region_t *region = np->data;
+        CHECK((unsigned long)region->start >= start);
+        CHECK((unsigned long)region->start + region->size - 1 <= stop);
+        size += region->size;
+    }
+    return size;
+}
+
+static void set_range(unsigned long start, unsigned long stop)
+{
+    char cmd[100];
+    snprintf(cmd, sizeof(cmd), "option region_scan_start %lx", start);
+    command(cmd);
+    snprintf(cmd, sizeof(cmd), "option region_scan_stop 0x%lx", stop);
+    command(cmd);
+}
+
+static void test_address_range(void)
+{
+    sm_session_t *session = sm_session_new();
+    /* the last byte of a value, and not the one after it, is the last address */
+    unsigned long start = (unsigned long)&int_values[10];
+    unsigned long stop = (unsigned long)&int_values[20] - 1;
+    unsigned long full_size;
+
+    CHECK(session && sm_session_select(session));
+    prepare_session("int32");
+    full_size = regions_size(0, -1ul);
+
+    /* both ends are inside of a region */
+    set_range(start, stop);
+    prepare_session("int32");
+    CHECK(regions_size(start, stop) == stop - start + 1);
+    scan_int(INT_VALUE);
+    CHECK(sm_get_num_matches() == 10);
+    scan_int(INT_VALUE);
+    CHECK(sm_get_num_matches() == 10);
+
+    /* values that are only partly in the range are not found */
+    set_range(start + 1, stop - 1);
+    prepare_session("int32");
+    scan_int(INT_VALUE);
+    CHECK(sm_get_num_matches() == 8);
+
+    /* a single byte, a range without memory, and a reversed one */
+    set_range(start, start);
+    command("reset");
+    CHECK(regions_size(start, start) == 1);
+    set_range(0, 1);
+    command("reset");
+    CHECK(sm_globals.regions->size == 0);
+    set_range(stop, start);
+    command("reset");
+    CHECK(sm_globals.regions->size == 0);
+
+    /* bad values change nothing */
+    set_range(start, stop);
+    command("option region_scan_start -1");
+    command("option region_scan_start xyz");
+    command("option region_scan_stop 12z");
+    command("option region_scan_stop 11111111111111111");
+    CHECK(sm_globals.options.region_scan_start == start);
+    CHECK(sm_globals.options.region_scan_stop == stop);
+
+    /* the range belongs to the session */
+    CHECK(sm_session_select(NULL));
+    CHECK(sm_globals.options.region_scan_start == 0);
+    CHECK(sm_globals.options.region_scan_stop == -1ul);
+    CHECK(sm_session_select(session));
+    CHECK(sm_globals.options.region_scan_start == start);
+
+    set_range(0, -1ul);
+    prepare_session("int32");
+    CHECK(regions_size(0, -1ul) == full_size);
+
+    CHECK(sm_session_select(NULL));
+    CHECK(sm_session_free(session));
+}
+
 static void test_undo_off(void)
 {
     sm_session_t *session = sm_session_new();
@@ -457,6 +542,7 @@ int main(void)
     select_child();
 
     test_sessions();
+    test_address_range();
     test_undo_off();
     test_undo();
     test_undo_large();

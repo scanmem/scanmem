@@ -184,6 +184,12 @@ SEARCH_SCOPE_DESCRIPTIONS = [
     _('Scans all writable memory including that of shared libraries'),
     _('Scans all readable memory including code and read-only data')]
 
+# the range of addresses that is scanned by default
+# 64-bit programs on x86-64 only use the lower half of the 48-bit address space
+MAX_ADDRESS = 2 ** (8 * struct.calcsize('P')) - 1
+DEFAULT_SCAN_RANGE = (0, 0x7fffffffffff if platform.machine() == 'x86_64' and MAX_ADDRESS > 2 ** 32
+                         else MAX_ADDRESS)
+
 # convert type names used by scanmem into ours
 TYPENAMES_S2G = {'I64':'int64'
                 ,'I64s':'int64'
@@ -234,7 +240,7 @@ class ScanTab():
     The state of one scan tab. The scan widgets are shared by all tabs, so the
     inputs of the current tab are only up to date here after switching away.
     """
-    def __init__(self, name, session, data_type, search_scope):
+    def __init__(self, name, session, data_type, search_scope, scan_range):
         self.name = name
         self.session = session # of the backend
         self.is_first_scan = True
@@ -243,6 +249,7 @@ class ScanTab():
         self.scan_type = 'exact'
         self.data_type = data_type
         self.search_scope = search_scope
+        self.scan_range = scan_range # the texts of both inputs
         # liststore contents:           addr,                value, type, valid, offset,              region type, match_id,
         self.liststore = Gtk.ListStore(GObject.TYPE_UINT64, str,   str,  bool,  GObject.TYPE_UINT64, str,         int,
         #                              value as listed by the last scan, unchanged live value (None if not seen yet), changed
@@ -364,10 +371,18 @@ class GameConqueror():
         self.search_scope_description_label = self.builder.get_object('SearchScope_Description_Label')
         # apply setting
         self.search_scope_scale.set_value(SETTINGS['search_scope'])
+
+        ###
+        # set address range
+        self.region_summary_id = None # of the pending update
+        self.region_summary_label = self.builder.get_object('RegionSummary_Label')
+        self.scan_range_inputs = (self.builder.get_object('ScanRangeStart_Input'),
+                                  self.builder.get_object('ScanRangeStop_Input'))
+        for entry in self.scan_range_inputs:
+            entry.override_font(Pango.FontDescription('Monospace'))
+        self.set_scan_range(*DEFAULT_SCAN_RANGE)
         # signals are not connected yet, so show the initial value explicitly
         self.SearchScope_Scale_value_changed_cb(self.search_scope_scale)
-
-
 
         # init scanresult treeview
         # we may need a cell data func here
@@ -678,6 +693,30 @@ class GameConqueror():
         search_scope = int(scale.get_value())
         self.search_scope_label.set_text(SEARCH_SCOPE_NAMES[search_scope])
         self.search_scope_description_label.set_text(SEARCH_SCOPE_DESCRIPTIONS[search_scope])
+        self.queue_region_summary_update()
+
+    def ScanRange_Input_changed_cb(self, entry, data=None):
+        self.queue_region_summary_update()
+
+    def ScanRange_Input_focus_out_event_cb(self, entry, event, data=None):
+        is_stop = entry is self.scan_range_inputs[1]
+        if entry.get_text().strip() == '':
+            entry.set_text(self.format_address(DEFAULT_SCAN_RANGE[is_stop]))
+        else:
+            try:
+                entry.set_text(self.format_address(misc.parse_address(entry.get_text(), MAX_ADDRESS)))
+            except ValueError:
+                pass # keep it so that it can be corrected
+        return False
+
+    def ChooseRegion_Button_clicked_cb(self, button, data=None):
+        if self.pid == 0:
+            self.show_error(_('Please select a process'))
+            return
+        self.choose_region()
+
+    def FullRange_Button_clicked_cb(self, button, data=None):
+        self.set_scan_range(*DEFAULT_SCAN_RANGE)
 
     def ScanType_ComboBoxText_changed_cb(self, combobox, data=None):
         # there is no active scan type while the list is being replaced
@@ -1196,7 +1235,8 @@ class GameConqueror():
         tab = ScanTab(_('Scan %d') % (self.scan_tab_counter,),
                       self.backend.new_session(),
                       self.scan_data_type_combobox.get_active_text(),
-                      self.search_scope_scale.get_value())
+                      self.search_scope_scale.get_value(),
+                      [entry.get_text() for entry in self.scan_range_inputs])
         self.scan_tabs[tab.page] = tab
 
         # the first page is switched to right when it is added
@@ -1304,6 +1344,7 @@ class GameConqueror():
             old_tab.scan_type = self.scan_type_combobox.get_active_id()
             old_tab.data_type = self.scan_data_type_combobox.get_active_text()
             old_tab.search_scope = self.search_scope_scale.get_value()
+            old_tab.scan_range = [entry.get_text() for entry in self.scan_range_inputs]
 
         with self.command_lock:
             self.backend.select_session(tab.session)
@@ -1314,6 +1355,8 @@ class GameConqueror():
         self.value2_input.set_text(tab.search_text2)
         misc.combobox_set_active_item(self.scan_data_type_combobox, tab.data_type)
         self.search_scope_scale.set_value(tab.search_scope)
+        for entry, text in zip(self.scan_range_inputs, tab.scan_range):
+            entry.set_text(text)
         self.update_found_count()
         self.update_scan_state()
         self.update_scan_types(tab.scan_type)
@@ -1520,6 +1563,11 @@ class GameConqueror():
         # update 'current process'
         # reset flags
         # for debug/log
+        if self.pid not in (0, pid):
+            # an address range of the previous process makes no sense in this one
+            self.set_scan_range(*DEFAULT_SCAN_RANGE)
+            for tab in self.scan_tabs.values():
+                tab.scan_range = [entry.get_text() for entry in self.scan_range_inputs]
         self.pid = pid
         try:
             self.read_maps()
@@ -1594,6 +1642,7 @@ class GameConqueror():
         self.update_scan_types(self.scan_type_combobox.get_active_id())
         self.scanprogress_progressbar.set_fraction(self.backend.get_scan_progress())
         self.update_undo_button()
+        self.queue_region_summary_update()
 
     # list the scan types that are possible now, and select `scan_type` if it is one of them
     def update_scan_types(self, scan_type):
@@ -1638,12 +1687,115 @@ class GameConqueror():
 
         with self.command_lock:
             self.backend.send_command('option scan_data_type %s' % (datatype,))
-            # search scope
-            self.backend.send_command('option region_scan_level %d' %(1 + int(self.search_scope_scale.get_value()),))
-            # TODO: ugly, reset to make region_scan_level taking effect
+        self.apply_region_settings(*self.get_scan_range())
+
+    # make the backend list the regions of the search scope between two addresses
+    # this also clears the matches; only use it before the first scan
+    def apply_region_settings(self, start, stop):
+        with self.command_lock:
+            self.backend.send_command('option region_scan_level %d' % (1 + int(self.search_scope_scale.get_value()),))
+            self.backend.send_command('option region_scan_start %x' % (start,))
+            self.backend.send_command('option region_scan_stop %x' % (stop,))
+            # TODO: ugly; these options only take effect after a reset
             self.backend.send_command('reset')
 
-    
+    def format_address(self, address):
+        return '%0*x' % (2 * struct.calcsize('P'), address)
+
+    def set_scan_range(self, start, stop):
+        for entry, address in zip(self.scan_range_inputs, (start, stop)):
+            entry.set_text(self.format_address(address))
+
+    # return the first and the last address; an empty input stands for its default
+    # raise if something is invalid
+    def get_scan_range(self):
+        start, stop = [misc.parse_address(entry.get_text(), MAX_ADDRESS) if entry.get_text().strip() else default
+                       for entry, default in zip(self.scan_range_inputs, DEFAULT_SCAN_RANGE)]
+        if start > stop:
+            raise ValueError(_('The start address is above the stop address.'))
+        return start, stop
+
+    # Several inputs may change at once, and the backend may not be ready yet.
+    # So wait until the main loop is idle.
+    def queue_region_summary_update(self):
+        if self.region_summary_id is None:
+            self.region_summary_id = GLib.idle_add(self.update_region_summary)
+
+    # show how much memory the current tab scans
+    def update_region_summary(self):
+        self.region_summary_id = None
+        if self.is_scanning:
+            return False # it is updated after the scan
+
+        summary = ''
+        if self.pid != 0 and not self.backend.process_is_dead(self.pid):
+            try:
+                with self.command_lock:
+                    # later scans use the regions of the first one
+                    if self.is_first_scan:
+                        self.apply_region_settings(*self.get_scan_range())
+                    sizes = [region[1] for region in self.backend.regions()]
+                summary = _('Regions: %s (%s)') % (
+                    self.format_count(len(sizes)),
+                    GLib.format_size_full(sum(sizes), GLib.FormatSizeFlags.IEC_UNITS))
+            except ValueError:
+                summary = _('Invalid range')
+        self.region_summary_label.set_text(summary)
+        return False # one-shot
+
+    # let the user set the address range to regions of the current search scope
+    def choose_region(self):
+        with self.command_lock:
+            self.apply_region_settings(*DEFAULT_SCAN_RANGE)
+            regions = self.backend.regions()
+        # this also goes back to the range that was entered
+        self.queue_region_summary_update()
+
+        #                         start,               size,                type, permissions, file
+        liststore = Gtk.ListStore(GObject.TYPE_UINT64, GObject.TYPE_UINT64, str,  str,         str)
+        for region in regions:
+            liststore.append(region)
+
+        treeview = Gtk.TreeView(model=liststore)
+        monospace = (('family', 'monospace'),)
+        misc.treeview_append_column(treeview, _('Address'), 0, hex_col=0, properties=monospace)
+        misc.treeview_append_column(treeview, _('Size'), 1, properties=(('xalign', 1),),
+            data_func=lambda col, cell, model, iter, data: cell.set_property(
+                'text', GLib.format_size_full(model.get_value(iter, 1), GLib.FormatSizeFlags.IEC_UNITS)))
+        misc.treeview_append_column(treeview, _('Type'), 2, attributes=(('text', 2),), properties=monospace)
+        misc.treeview_append_column(treeview, _('Access'), 3, attributes=(('text', 3),), properties=monospace)
+        misc.treeview_append_column(treeview, _('File'), 4, attributes=(('text', 4),))
+        treeview.get_selection().set_mode(Gtk.SelectionMode.MULTIPLE)
+        # typing searches for a part of the file name; the function returns False for a match
+        treeview.set_search_column(4)
+        treeview.set_search_equal_func(
+            lambda model, column, key, iter: key.lower() not in model.get_value(iter, column).lower())
+
+        dialog = Gtk.Dialog(title=_('Choose region'), transient_for=self.main_window, modal=True)
+        dialog.set_default_size(650, 450)
+        dialog.add_button(_('_Cancel'), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_('_OK'), Gtk.ResponseType.OK)
+        dialog.set_default_response(Gtk.ResponseType.OK)
+        treeview.connect('row-activated', lambda *args: dialog.response(Gtk.ResponseType.OK))
+
+        scrolledwindow = Gtk.ScrolledWindow(shadow_type=Gtk.ShadowType.IN)
+        scrolledwindow.add(treeview)
+        hint = Gtk.Label(label=_('These are the regions of the current search scope. If you select several of them, '
+                                 'the range goes from the first one to the last one.'),
+                         wrap=True, xalign=0, max_width_chars=60)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5, border_width=5)
+        box.pack_start(hint, False, False, 0)
+        box.pack_start(scrolledwindow, True, True, 0)
+        box.show_all()
+        dialog.get_content_area().pack_start(box, True, True, 0)
+        treeview.grab_focus()
+
+        response = dialog.run()
+        rows = [liststore[path] for path in treeview.get_selection().get_selected_rows()[1]]
+        dialog.destroy()
+        if response == Gtk.ResponseType.OK and rows:
+            self.set_scan_range(min(row[0] for row in rows), max(row[0] + row[1] - 1 for row in rows))
+
     # perform scanning through backend
     # set GUI if needed
     def do_scan(self):
@@ -1663,6 +1815,18 @@ class GameConqueror():
             self.show_error(e.args[0])
             return
 
+        # set scan options only when first scan, since this will reset backend
+        if self.is_first_scan:
+            try:
+                self.apply_scan_settings()
+            except ValueError as e:
+                self.show_error(e.args[0])
+                return
+            if not self.backend.regions():
+                self.show_error(_('There is no memory to scan. Check the search scope, the address range, '
+                                  'and whether the process is still running.'))
+                return
+
         # disable the window before perform scanning, such that if result come so fast, we won't mess it up
         self.scanoption_frame.set_sensitive(False)
 
@@ -1676,10 +1840,7 @@ class GameConqueror():
         self.stop_button.set_visible(True)
 
         self.is_scanning = True
-        # set scan options only when first scan, since this will reset backend
-        if self.is_first_scan:
-            self.apply_scan_settings()
-            self.is_first_scan = False
+        self.is_first_scan = False
         self.progress_watcher_id = GLib.timeout_add(PROGRESS_INTERVAL,
             self.progress_watcher, priority=GLib.PRIORITY_DEFAULT_IDLE)
         threading.Thread(target=self.scan_thread_func, args=(cmd,)).start()

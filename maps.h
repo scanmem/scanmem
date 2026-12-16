@@ -66,6 +66,9 @@ typedef struct {
     char filename[1];           /* associated file, must be last */
 } region_t;
 
-bool sm_readmaps(pid_t target, list_t *regions, region_scan_level_t region_scan_level);
+/* Only the memory from `range_start` to `range_stop` (inclusive) is listed.
+ * Regions that are partly outside of this range are trimmed. */
+bool sm_readmaps(pid_t target, list_t *regions, region_scan_level_t region_scan_level,
+                 unsigned long range_start, unsigned long range_stop);
 
 #endif /* MAPS_H */

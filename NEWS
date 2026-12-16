@@ -24,6 +24,8 @@ Compiler / portability
 Command line
 ------------
 * With -e, a failing command now makes scanmem exit with a failure status, not 0
+* New options region_scan_start and region_scan_stop limit the scan to a range
+  of addresses
 
 Library
 -------
@@ -46,6 +48,8 @@ GUI
 * Data types are grouped in their selector, and explained in a new help window
 * The search scope "ReadOnly" is now called "Writable" because it never included
   read-only memory. The GUI now explains which memory regions each scope scans.
+* "Start" and "Stop" inputs limit the scan to a range of addresses. The range can
+  also be chosen from a list of the memory regions.
 * Settings dialog to choose the theme and language
 * Process selection with icons, short names, and a tab with only applications
   and games. The icons of Windows games in Wine or Proton are shown as well.

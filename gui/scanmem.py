@@ -138,6 +138,23 @@ class Scanmem():
         """
         return self._lib.sm_is_scanned()
 
+    def regions(self):
+        """
+        Returns a list of (start, size, region_type, permissions, filename) of the memory regions
+        that the selected session scans. They are only updated by the command `reset`.
+        The function executes commands internally; it is NOT thread safe
+        """
+        list_bytes = self.send_command('lregions', get_output=True)
+        line_regex = re.compile(r'^\[ *\d+\] +([\da-f]+), +(\d+) bytes, +(\w+), +[\da-f]+, ([rwx-]{3}), (.*)$')
+        regions = []
+        # file names can have any encoding
+        for line in filter(None, misc.decode(list_bytes, errors='replace').split('\n')):
+            start, size, region_type, permissions, filename = line_regex.match(line).groups()
+            if filename == 'unassociated':
+                filename = ''
+            regions.append((int(start, 16), int(size), region_type, permissions, filename))
+        return regions
+
     def exit_cleanup(self):
         """
         Frees resources allocated by libscanmem, should be called before disposing of this instance

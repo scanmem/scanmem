@@ -29,6 +29,7 @@
 #include "config.h"
 
 #include <unistd.h>
+#include <limits.h>
 #include <stdio.h>
 #include <sys/types.h>
 #include <stdlib.h>
@@ -51,6 +52,8 @@ void sm_printversion(FILE *outfd)
 /* option defaults that every session starts with */
 #define DEFAULT_SCAN_DATA_TYPE ANYINTEGER
 #define DEFAULT_REGION_SCAN_LEVEL REGION_HEAP_STACK_EXECUTABLE_BSS
+#define DEFAULT_REGION_SCAN_START 0
+#define DEFAULT_REGION_SCAN_STOP ULONG_MAX
 
 /* global settings */
 globals_t sm_globals = {
@@ -74,6 +77,8 @@ globals_t sm_globals = {
         1,                      /* dump_with_ascii */
         0,                      /* reverse_endianness */
         0,                      /* no_ptrace */
+        DEFAULT_REGION_SCAN_START, /* region_scan_start */
+        DEFAULT_REGION_SCAN_STOP,  /* region_scan_stop */
     }
 };
 
@@ -98,6 +103,8 @@ struct sm_session {
     list_t *regions;
     scan_data_type_t scan_data_type;
     region_scan_level_t region_scan_level;
+    unsigned long region_scan_start;
+    unsigned long region_scan_stop;
 
     undo_entry_t *undo;         /* newest first, always up to date */
     struct sm_session *next;
@@ -116,6 +123,8 @@ static void session_save(sm_session_t *session)
     session->regions = sm_globals.regions;
     session->scan_data_type = sm_globals.options.scan_data_type;
     session->region_scan_level = sm_globals.options.region_scan_level;
+    session->region_scan_start = sm_globals.options.region_scan_start;
+    session->region_scan_stop = sm_globals.options.region_scan_stop;
 }
 
 static void session_load(const sm_session_t *session)
@@ -126,6 +135,8 @@ static void session_load(const sm_session_t *session)
     sm_globals.regions = session->regions;
     sm_globals.options.scan_data_type = session->scan_data_type;
     sm_globals.options.region_scan_level = session->region_scan_level;
+    sm_globals.options.region_scan_start = session->region_scan_start;
+    sm_globals.options.region_scan_stop = session->region_scan_stop;
 }
 
 static void free_undo_entries(undo_entry_t *entry)
@@ -172,6 +183,8 @@ sm_session_t *sm_session_new(void)
     }
     session->scan_data_type = DEFAULT_SCAN_DATA_TYPE;
     session->region_scan_level = DEFAULT_REGION_SCAN_LEVEL;
+    session->region_scan_start = DEFAULT_REGION_SCAN_START;
+    session->region_scan_stop = DEFAULT_REGION_SCAN_STOP;
 
     session->next = sessions;
     sessions = session;

@@ -28,6 +28,8 @@ The interface is similar to the Windows-only Cheat Engine.
   * "Value between..." shows a second Value entry. Both limits are included
   * With "Exact Value" the full search syntax can be used in the Value entry, e.g. `> 5`
   * Choose the data type and the search scope before the first scan. The memory regions that will be scanned are shown below the scope
+  * "Start" and "Stop" limit the scan to a range of addresses. Both addresses are included. Click "Choose region..." to set the range to memory regions of the process
+  * The range goes back to all addresses when another process is selected because memory addresses usually change when a game is restarted
   * Click the help icon next to the data type for an explanation of each type and its other names
   * Number of matches will be shown in 'Found: XX' at topleft
   * Matches will be displayed in the left list if there are not too many
@@ -36,7 +38,7 @@ The interface is similar to the Windows-only Cheat Engine.
   * This can be repeated, with a separate history for each tab. There is no redo
   * After very large scans the oldest steps are dropped to save memory. The last scan can always be undone
 - Use tabs to search for several values at once
-  * Each tab has its own matches, scan type, data type, and search scope. The process and the list below are shared
+  * Each tab has its own matches, scan type, data type, search scope, and address range. The process and the list below are shared
   * Open a tab with the '+' button or Ctrl+T, and close it with its 'x' or Ctrl+W
   * Rename a tab with a double-click, its context-menu, or F2
   * Drag a tab to move it. Switch tabs with a click or Ctrl+PageUp/PageDown

@@ -61,6 +61,8 @@ typedef struct {
         unsigned short dump_with_ascii;
         unsigned short reverse_endianness;
         unsigned short no_ptrace;
+        unsigned long region_scan_start;  /* first address to scan */
+        unsigned long region_scan_stop;   /* last address to scan */
     } options;
 } globals_t;
 
@@ -78,7 +80,7 @@ double sm_get_scan_progress(void);
 void sm_set_stop_flag(bool stop_flag);
 
 /* Scan sessions: each one has its own matches, regions, scan data type, region
- * scan level and undo history. Commands always work on the active session. */
+ * scan level, address range and undo history. Commands always work on the active session. */
 typedef struct sm_session sm_session_t;
 
 sm_session_t *sm_session_new(void);             /* NULL on allocation failure */

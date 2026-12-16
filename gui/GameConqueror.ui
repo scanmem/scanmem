@@ -749,7 +749,7 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                             <property name="margin-right">10</property>
                             <property name="margin-bottom">5</property>
                             <child>
-                              <!-- n-columns=3 n-rows=2 -->
+                              <!-- n-columns=3 n-rows=3 -->
                               <object class="GtkGrid" id="frameInternalGrid">
                                 <property name="visible">True</property>
                                 <property name="can-focus">False</property>
@@ -816,6 +816,135 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                                   <packing>
                                     <property name="left-attach">0</property>
                                     <property name="top-attach">1</property>
+                                    <property name="width">3</property>
+                                  </packing>
+                                </child>
+                                <child>
+                                  <!-- n-columns=4 n-rows=2 -->
+                                  <object class="GtkGrid" id="scanRangeGrid">
+                                    <property name="visible">True</property>
+                                    <property name="can-focus">False</property>
+                                    <property name="margin-top">5</property>
+                                    <property name="row-spacing">5</property>
+                                    <property name="column-spacing">5</property>
+                                    <child>
+                                      <object class="GtkLabel" id="scanRangeStartLabel">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">False</property>
+                                        <property name="label" translatable="yes">Star_t:</property>
+                                        <property name="use-underline">True</property>
+                                        <property name="mnemonic-widget">ScanRangeStart_Input</property>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">0</property>
+                                        <property name="top-attach">0</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkEntry" id="ScanRangeStart_Input">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">True</property>
+                                        <property name="tooltip-text" translatable="yes">First address to scan (hexadecimal)</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="width-chars">16</property>
+                                        <signal name="activate" handler="Value_Input_activate_cb" swapped="no"/>
+                                        <signal name="changed" handler="ScanRange_Input_changed_cb" swapped="no"/>
+                                        <signal name="focus-out-event" handler="ScanRange_Input_focus_out_event_cb" swapped="no"/>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">1</property>
+                                        <property name="top-attach">0</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel" id="scanRangeStopLabel">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">False</property>
+                                        <property name="label" translatable="yes">Sto_p:</property>
+                                        <property name="use-underline">True</property>
+                                        <property name="mnemonic-widget">ScanRangeStop_Input</property>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">2</property>
+                                        <property name="top-attach">0</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkEntry" id="ScanRangeStop_Input">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">True</property>
+                                        <property name="tooltip-text" translatable="yes">Last address to scan (hexadecimal)</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="width-chars">16</property>
+                                        <signal name="activate" handler="Value_Input_activate_cb" swapped="no"/>
+                                        <signal name="changed" handler="ScanRange_Input_changed_cb" swapped="no"/>
+                                        <signal name="focus-out-event" handler="ScanRange_Input_focus_out_event_cb" swapped="no"/>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">3</property>
+                                        <property name="top-attach">0</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox" id="scanRangeBox">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">False</property>
+                                        <property name="spacing">5</property>
+                                        <child>
+                                          <object class="GtkButton" id="ChooseRegion_Button">
+                                            <property name="label" translatable="yes">Choose region...</property>
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">True</property>
+                                            <property name="receives-default">False</property>
+                                            <property name="tooltip-text" translatable="yes">Set the range to one or more memory regions of the process</property>
+                                            <signal name="clicked" handler="ChooseRegion_Button_clicked_cb" swapped="no"/>
+                                          </object>
+                                          <packing>
+                                            <property name="expand">False</property>
+                                            <property name="fill">True</property>
+                                            <property name="position">0</property>
+                                          </packing>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="FullRange_Button">
+                                            <property name="label" translatable="yes">Full range</property>
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">True</property>
+                                            <property name="receives-default">False</property>
+                                            <property name="tooltip-text" translatable="yes">Scan all addresses again</property>
+                                            <signal name="clicked" handler="FullRange_Button_clicked_cb" swapped="no"/>
+                                          </object>
+                                          <packing>
+                                            <property name="expand">False</property>
+                                            <property name="fill">True</property>
+                                            <property name="position">1</property>
+                                          </packing>
+                                        </child>
+                                        <child>
+                                          <object class="GtkLabel" id="RegionSummary_Label">
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">False</property>
+                                            <property name="tooltip-text" translatable="yes">Memory regions that match the search scope and the range</property>
+                                            <property name="ellipsize">end</property>
+                                            <property name="xalign">1</property>
+                                          </object>
+                                          <packing>
+                                            <property name="expand">True</property>
+                                            <property name="fill">True</property>
+                                            <property name="position">2</property>
+                                          </packing>
+                                        </child>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">0</property>
+                                        <property name="top-attach">1</property>
+                                        <property name="width">4</property>
+                                      </packing>
+                                    </child>
+                                  </object>
+                                  <packing>
+                                    <property name="left-attach">0</property>
+                                    <property name="top-attach">2</property>
                                     <property name="width">3</property>
                                   </packing>
                                 </child>

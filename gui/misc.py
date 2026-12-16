@@ -151,6 +151,14 @@ def eval_operand(s):
 
     raise ValueError(_('Bad value: %s') % (s,))
 
+# return the number of a hexadecimal address with or without 0x
+# raise if it is invalid or above `max_address`
+def parse_address(text, max_address):
+    text = text.strip()
+    if not re.fullmatch('(0x)?[0-9a-f]+', text, re.IGNORECASE) or int(text, 16) > max_address:
+        raise ValueError(_('Bad value: %s') % (text,))
+    return int(text, 16)
+
 # check if a number is a valid integer
 # raise an exception if not
 def check_int (data_type, num):
