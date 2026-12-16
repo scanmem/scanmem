@@ -57,6 +57,7 @@
 
 #include "common.h"
 #include "value.h"
+#include "scanfilter.h"
 #include "scanroutines.h"
 #include "scanmem.h"
 #include "session.h"
@@ -72,6 +73,9 @@
 #endif
 #define SAMPLES_PER_DOT (NUM_SAMPLES / NUM_DOTS)
 #define PROGRESS_PER_SAMPLE (MAX_PROGRESS / NUM_SAMPLES)
+
+/* The most addresses to scan without the filter before it is tried again */
+#define MAX_FILTER_INTERVAL (256)
 
 /* ptrace peek buffer, used by peekdata() as a mirror of the process memory.
  * Max size is the maximum allowed rounded VLT scan length, aka UINT16_MAX,
@@ -469,6 +473,12 @@ bool sm_checkmatches(globals_t *vars,
         undo_read_start();
     }
 
+    scan_filter_t filter;
+    const bool use_filter = scan_filter_init(&filter, vars->options.scan_data_type, match_type,
+                                             uservalue, vars->options.reverse_endianness);
+    size_t next_filter_iterator = 0;
+    size_t filter_interval = SCAN_FILTER_BLOCK;
+
     size_t reading_iterator = 0;
     matches_and_old_values_swath *writing_swath_index = vars->matches->swaths;
     writing_swath_index->first_byte_in_child = NULL;
@@ -486,6 +496,32 @@ bool sm_checkmatches(globals_t *vars,
         const mem64_t *memory_ptr;
         size_t memlength;
         match_flags checkflags;
+
+        /* Skip what can not match. If there was nothing to skip, wait longer before
+         * the next try, such that the filter costs little if many addresses match. */
+        if (use_filter && reading_iterator >= next_filter_iterator && !required_extra_bytes_to_record) {
+            const size_t min_length = SCAN_FILTER_BLOCK + SCAN_FILTER_LOOKAHEAD;
+            size_t skipped = 0;
+            /* one byte has to be left for the code below */
+            size_t max_skip = reading_swath.number_of_bytes - reading_iterator - 1;
+
+            /* do not miss the next progress sample */
+            if (bytes_at_next_sample > bytes_scanned)
+                max_skip = MIN(max_skip, bytes_at_next_sample - bytes_scanned);
+
+            if (max_skip >= min_length &&
+                sm_peekdata(reading_swath.first_byte_in_child + reading_iterator,
+                            min_length, &memory_ptr, &memlength) &&
+                memlength >= min_length)
+            {
+                skipped = scan_filter_skip(&filter, memory_ptr->bytes,
+                                           MIN(max_skip, memlength - SCAN_FILTER_LOOKAHEAD));
+                reading_iterator += skipped;
+                bytes_scanned += skipped;
+            }
+            filter_interval = skipped ? SCAN_FILTER_BLOCK : MIN(2 * filter_interval, MAX_FILTER_INTERVAL);
+            next_filter_iterator = reading_iterator + filter_interval;
+        }
 
         match_flags old_flags = reading_swath_index->data[reading_iterator].match_info;
         unsigned int old_length = flags_to_memlength(vars->options.scan_data_type, old_flags);
@@ -561,6 +597,7 @@ bool sm_checkmatches(globals_t *vars,
                 (&reading_swath_index->data[reading_swath.number_of_bytes]);
             reading_swath = *reading_swath_index;
             reading_iterator = 0;
+            next_filter_iterator = 0;
             required_extra_bytes_to_record = 0; /* just in case */
         }
     }
@@ -599,6 +636,7 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
     region_t *r;
     unsigned long total_scan_bytes = 0;
     unsigned char *data = NULL;
+    scan_filter_t filter;
 
     if (sm_choose_scanroutine(vars->options.scan_data_type, match_type, uservalue, vars->options.reverse_endianness) == false)
     {
@@ -607,6 +645,9 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
     }
 
     assert(sm_scan_routine);
+
+    const bool use_filter = scan_filter_init(&filter, vars->options.scan_data_type, match_type,
+                                             uservalue, vars->options.reverse_endianness);
 
     /* stop and attach to the target */
     if (sm_attach(vars->target) == false)
@@ -696,6 +737,8 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
         size_t buffer_size = 0;
         void *reg_pos = r->start;
         const uint8_t *buf_pos = NULL;
+        const uint8_t *next_filter_pos = NULL;
+        size_t filter_interval = SCAN_FILTER_BLOCK;
         for ( ; ; memlength--, buffer_size--, reg_pos++, buf_pos++) {
 
             /* check if the buffer is finished (or we just started) */
@@ -739,6 +782,24 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
                  * the last byte we look at has a full VLT after it */
                 buffer_size = memlength <= MAX_ALLOC_SIZE ? memlength : MAX_BUFFER_SIZE;
                 buf_pos = data;
+                next_filter_pos = data;
+            }
+
+            /* Skip what can not match. If there was nothing to skip, wait longer before
+             * the next try, such that the filter costs little if many addresses match. */
+            if (use_filter && buf_pos >= next_filter_pos && !required_extra_bytes_to_record) {
+                size_t skipped = 0;
+                if (memlength > SCAN_FILTER_LOOKAHEAD) {
+                    /* one byte has to be left for the code below */
+                    skipped = scan_filter_skip(&filter, buf_pos,
+                                               MIN(buffer_size - 1, memlength - SCAN_FILTER_LOOKAHEAD));
+                    memlength -= skipped;
+                    buffer_size -= skipped;
+                    reg_pos += skipped;
+                    buf_pos += skipped;
+                }
+                filter_interval = skipped ? SCAN_FILTER_BLOCK : MIN(2 * filter_interval, MAX_FILTER_INTERVAL);
+                next_filter_pos = buf_pos + filter_interval;
             }
 
             const mem64_t* memory_ptr = (mem64_t*)buf_pos;

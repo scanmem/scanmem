@@ -1,6 +1,7 @@
 # test programs
 matchpack_test
 memfake
+scanfilter_test
 session_test
 
 # Test results

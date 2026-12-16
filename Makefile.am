@@ -45,6 +45,8 @@ libscanmem_la_SOURCES = commands.c \
     matchpack.h \
     matchpack.c \
     scanmem.c \
+    scanfilter.h \
+    scanfilter.c \
     scanroutines.c \
     session.h \
     sets.h \
