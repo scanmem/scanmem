@@ -727,6 +727,11 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
     const bool use_filter = scan_filter_init(&filter, vars->options.scan_data_type, match_type,
                                              uservalue, vars->options.reverse_endianness);
 
+    /* A snapshot matches everywhere. The flags only depend on how many bytes are left,
+     * and are the same for all addresses which have at least this many. */
+    const bool is_vlt = vars->options.scan_data_type == BYTEARRAY || vars->options.scan_data_type == STRING;
+    const size_t full_length = is_vlt ? UINT16_MAX : sizeof(uint64_t);
+
     /* stop and attach to the target */
     if (sm_attach(vars->target) == false)
         return false;
@@ -861,6 +866,27 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
                 buffer_size = memlength <= MAX_ALLOC_SIZE ? memlength : MAX_BUFFER_SIZE;
                 buf_pos = data;
                 next_filter_pos = data;
+
+                if (match_type == MATCHANY && buffer_size > 1 && memlength > full_length) {
+                    /* Add these without looking at each. The last one is left for the code
+                     * below, because it also has to record the bytes after it. */
+                    size_t count = MIN(buffer_size - 1, memlength - full_length);
+                    match_flags flags = flags_empty;
+
+                    (*sm_scan_routine)((const mem64_t *)buf_pos, memlength, NULL, uservalue, &flags);
+                    writing_swath_index = add_equal_matches(&(vars->matches), writing_swath_index,
+                                                            reg_pos, buf_pos, flags, count);
+                    if (writing_swath_index == NULL) {
+                        show_error("sorry, there was a memory allocation error.\n");
+                        free(data);
+                        return abort_scan(vars);
+                    }
+                    vars->num_matches += count;
+                    memlength -= count;
+                    buffer_size -= count;
+                    reg_pos += count;
+                    buf_pos += count;
+                }
             }
 
             /* Skip what can not match. If there was nothing to skip, wait longer before

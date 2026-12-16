@@ -283,6 +283,38 @@ add_elements (matches_and_old_values_array **array,
     return swath;
 }
 
+/* Add `count` matches at once, which are for consecutive addresses and all have
+   the same flags. There has to be at least one. Returns NULL if memory ran out. */
+static inline matches_and_old_values_swath *
+add_equal_matches (matches_and_old_values_array **array,
+                   matches_and_old_values_swath *swath,
+                   void *remote_address,
+                   const uint8_t *bytes,
+                   match_flags flags,
+                   size_t count)
+{
+    old_value_and_match_info *dataptr;
+
+    /* this one takes care of the gap before it */
+    swath = add_element(array, swath, remote_address, *bytes, flags);
+    ++bytes;
+    --count;
+
+    dataptr = local_address_beyond_last_element(swath);
+    *array = allocate_enough_to_reach(*array, dataptr + count, &swath);
+    if (*array == NULL)
+        return NULL;
+    dataptr = local_address_beyond_last_element(swath);
+
+    for (size_t i = 0; i < count; ++i) {
+        dataptr[i].old_value = bytes[i];
+        dataptr[i].match_info = flags;
+    }
+    swath->number_of_bytes += count;
+
+    return swath;
+}
+
 /* only at most sizeof(int64_t) bytes will be read,
    if more bytes are needed (e.g. bytearray),
    read them separately (for performance) */

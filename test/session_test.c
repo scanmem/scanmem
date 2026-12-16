@@ -636,6 +636,58 @@ static void test_scanned_values(void)
     CHECK(sm_session_free(session));
 }
 
+/* Most of a snapshot is stored in large pieces, so look at every byte of one */
+static void test_snapshot(void)
+{
+    const char *data_types[] = { "number", "int64", "bytearray" };
+    const unsigned long start = (unsigned long)large_values + 3;
+    const size_t size = NUM_LARGE - 8;
+    sm_session_t *session = sm_session_new();
+
+    CHECK(session && sm_session_select(session));
+    for (int type = 0; type < 3; type++) {
+        const matches_and_old_values_swath *swath;
+        size_t num_matches = 0;
+        uint32_t noise = 1;
+
+        set_range(start, start + size - 1);
+        prepare_session(data_types[type]);
+        command("snapshot");
+        CHECK(sm_globals.matches);
+        swath = sm_globals.matches->swaths;
+        CHECK((unsigned long)swath->first_byte_in_child == start);
+        CHECK(swath->number_of_bytes == size);
+
+        for (size_t i = 0; i < size + 3; i++) {
+            /* the same as in start_child() */
+            noise = noise * 1664525 + 1013904223;
+            if (i < 3)
+                continue;
+
+            uint8_t value = i < NUM_LARGE / 2 ? noise >> 24 : i / 1000;
+            size_t left = size + 3 - i;
+            match_flags flags;
+
+            if (type == 2)
+                flags = left < UINT16_MAX ? left : UINT16_MAX;
+            else if (left >= 8)
+                flags = type == 0 ? flags_all : flags_i64b;
+            else if (type == 1)
+                flags = flags_empty;
+            else
+                flags = flags_i8b | (left >= 2 ? flags_i16b : 0) |
+                        (left >= 4 ? flags_i32b | flag_f32b : 0);
+
+            CHECK(swath->data[i - 3].old_value == value);
+            CHECK(swath->data[i - 3].match_info == flags);
+            num_matches += flags != flags_empty;
+        }
+        CHECK(sm_get_num_matches() == num_matches);
+    }
+    CHECK(sm_session_select(NULL));
+    CHECK(sm_session_free(session));
+}
+
 int main(void)
 {
     FILE *file = tmpfile();
@@ -656,6 +708,7 @@ int main(void)
     test_undo();
     test_scanned_values();
     test_undo_large();
+    test_snapshot();
 
     sm_cleanup();
 
