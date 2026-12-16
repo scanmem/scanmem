@@ -236,7 +236,7 @@ msgstr ""
 "Copyright (C) 2015-2016 Sebastian Parschauer  <s.parschauer@gmx.de>\n"
 "Copyright (C) 2016 Andrea Stacchiotti <andreastacchiotti(a)gmail.com>\n"
 "\n"
-"Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe"
+"Особлива подяка: Igor Gnatenko, Mattias Muenster, Zhang Zhe"
 
 #: ../gui/GameConqueror.ui.h:60
 msgid "A graphical frontend of scanmem"

@@ -93,11 +93,11 @@ msgstr "Detener escaneo"
 
 #: ../gui/GameConqueror.ui.h:20
 msgid "Reset"
-msgstr "Reset"
+msgstr "Restablecer"
 
 #: ../gui/GameConqueror.ui.h:21
 msgid "Reset (CTRL+R)"
-msgstr "Reset (CTRL+R)"
+msgstr "Restablecer (CTRL+R)"
 
 #: ../gui/GameConqueror.ui.h:22
 msgid "Undo scan"
@@ -121,22 +121,20 @@ msgstr "Inserte valor a buscar aquí (CTRL+K/L)"
 
 #. between the two inputs of the scan type "Value between..."
 #: ../gui/GameConqueror.ui.h:28
-#, fuzzy
 msgid "and"
-msgstr "Escaneo %d"
+msgstr "y"
 
 #: ../gui/GameConqueror.ui.h:29
 msgid "Show the search syntax"
-msgstr ""
+msgstr "Mostrar la sintaxis de búsqueda"
 
 #: ../gui/GameConqueror.ui.h:30
 msgid "Specify how the memory is compared"
-msgstr ""
+msgstr "Especifique cómo se compara la memoria"
 
 #: ../gui/GameConqueror.ui.h:31
-#, fuzzy
 msgid "Sca_n Type:"
-msgstr "_Tipo:"
+msgstr "Tipo de _escaneo:"
 
 #: ../gui/GameConqueror.ui.h:32
 msgid "Specify type of target data"
@@ -148,7 +146,7 @@ msgstr "_Tipo de dato:"
 
 #: ../gui/GameConqueror.ui.h:34
 msgid "Explain the data types"
-msgstr ""
+msgstr "Explicar los tipos de dato"
 
 #: ../gui/GameConqueror.ui.h:35
 msgid ""
@@ -169,43 +167,43 @@ msgstr "_Area de búsqueda:"
 
 #: ../gui/GameConqueror.ui.h:40
 msgid "Star_t:"
-msgstr ""
+msgstr "_Inicio:"
 
 #: ../gui/GameConqueror.ui.h:41
 msgid "First address to scan (hexadecimal)"
-msgstr ""
+msgstr "Primera dirección a escanear (hexadecimal)"
 
 #: ../gui/GameConqueror.ui.h:42
 msgid "Sto_p:"
-msgstr ""
+msgstr "_Fin:"
 
 #: ../gui/GameConqueror.ui.h:43
 msgid "Last address to scan (hexadecimal)"
-msgstr ""
+msgstr "Última dirección a escanear (hexadecimal)"
 
 #: ../gui/GameConqueror.ui.h:44
 msgid "Choose region..."
-msgstr ""
+msgstr "Elegir región..."
 
 #: ../gui/GameConqueror.ui.h:45
 msgid "Set the range to one or more memory regions of the process"
-msgstr ""
+msgstr "Ajustar el rango a una o más regiones de memoria del proceso"
 
 #: ../gui/GameConqueror.ui.h:46
 msgid "Full range"
-msgstr ""
+msgstr "Rango completo"
 
 #: ../gui/GameConqueror.ui.h:47
 msgid "Scan all addresses again"
-msgstr ""
+msgstr "Escanear de nuevo todas las direcciones"
 
 #: ../gui/GameConqueror.ui.h:48
 msgid "Memory regions that match the search scope and the range"
-msgstr ""
+msgstr "Regiones de memoria que coinciden con el área de búsqueda y el rango"
 
 #: ../gui/GameConqueror.ui.h:49
 msgid "Memory Scan Options"
-msgstr ""
+msgstr "Opciones de escaneo de memoria"
 
 #: ../gui/GameConqueror.ui.h:50
 msgid "Save address list to file (CTRL+S)"
@@ -245,7 +243,7 @@ msgstr "Una interfaz gráfica para scanmem"
 
 #: ../gui/GameConqueror.ui.h:61
 msgid "Homepage"
-msgstr "Hogar"
+msgstr "Página web"
 
 #: ../gui/GameConqueror.ui.h:62
 msgid "Manually add an entry"
@@ -289,16 +287,15 @@ msgstr "_Tamaño:"
 
 #: ../gui/GameConqueror.ui.h:72
 msgid "Memory editor configuration"
-msgstr ""
+msgstr "Configuración del editor de memoria"
 
 #: ../gui/GameConqueror.ui.h:73
-#, fuzzy
 msgid "_Save"
-msgstr "Guardar.."
+msgstr "_Guardar"
 
 #: ../gui/GameConqueror.ui.h:74
 msgid "Display:"
-msgstr ""
+msgstr "Mostrar como:"
 
 #: ../gui/GameConqueror.ui.h:75 ../gui/GameConqueror.py:1293
 #: ../gui/GameConqueror.py:1777
@@ -355,9 +352,8 @@ msgid "Restart GameConqueror to change the language"
 msgstr "Reinicie GameConqueror para cambiar el idioma"
 
 #: ../gui/GameConqueror.ui.h:88
-#, fuzzy
 msgid "GameConqueror - Data Types"
-msgstr "GameConqueror - Editor de memoria"
+msgstr "GameConqueror - Tipos de dato"
 
 #: ../gui/GameConqueror.ui.h:89
 msgid ""
@@ -368,11 +364,16 @@ msgid ""
 "Many programs call float32 just \"float\". Here, float searches for float64 "
 "as well."
 msgstr ""
+"Los tipos enteros coinciden con números con y sin signo.\n"
+"\n"
+"Si no conoce el tipo, pruebe primero int32 o float32 y después number.\n"
+"\n"
+"Muchos programas llaman a float32 simplemente \"float\". Aquí, float busca "
+"también float64."
 
 #: ../gui/GameConqueror.ui.h:94
-#, fuzzy
 msgid "GameConqueror - Search Syntax"
-msgstr "GameConqueror - Editor de memoria"
+msgstr "GameConqueror - Sintaxis de búsqueda"
 
 #: ../gui/GameConqueror.ui.h:95
 msgid ""
@@ -413,8 +414,8 @@ msgstr ""
 " <b>N</b>         Exactamente este número\n"
 " <b>N..M</b>      Rango entre 2 números\n"
 " <b>?</b>         Valor inicial desconocido\n"
-" <b>&gt; or +</b>    Valores incrementados\n"
-" <b>&lt; or -</b>    Valores decrecidos\n"
+" <b>&gt; o +</b>     Valores incrementados\n"
+" <b>&lt; o -</b>     Valores decrecidos\n"
 " <b>=</b>         Valores sin cambiar\n"
 " <b>!=</b>        Valores cambiados\n"
 " <b>&gt; N</b>       Mayor que N\n"
@@ -432,155 +433,153 @@ msgstr ""
 "\n"
 " Para arrays de byte: use notación hexadecimal de 2 caracteres por cada "
 "byte, separado por espacios\n"
-" e.g. <span font_family=\"monospace\">FE DC BA 98 76 54 32 10</span>\n"
+" p. ej. <span font_family=\"monospace\">FE DC BA 98 76 54 32 10</span>\n"
 " <span font_family=\"monospace\">??</span> puede ser usado como un comodín\n"
 "\n"
 " Para strings: inserte el string directamente"
 
 #: ../gui/GameConqueror.py:136
 msgid "all"
-msgstr ""
+msgstr "todos"
 
 #: ../gui/GameConqueror.py:136
 msgid "Any number. Searches for all types of int and float"
-msgstr ""
+msgstr "Cualquier número. Busca todos los tipos de int y float"
 
 #: ../gui/GameConqueror.py:137
 msgid "integer"
-msgstr ""
+msgstr "entero"
 
 #: ../gui/GameConqueror.py:137
 msgid "Whole number of any size. Searches for int8, int16, int32 and int64"
-msgstr ""
+msgstr "Número entero de cualquier tamaño. Busca int8, int16, int32 e int64"
 
 #: ../gui/GameConqueror.py:138
 msgid "byte, char"
-msgstr ""
+msgstr "byte, char"
 
 #: ../gui/GameConqueror.py:138
 #, python-format
 msgid "Whole number in 1 byte, %s"
-msgstr ""
+msgstr "Número entero en 1 byte, %s"
 
 #: ../gui/GameConqueror.py:139
 msgid "2 bytes, short, word"
-msgstr ""
+msgstr "2 bytes, short, word"
 
 #: ../gui/GameConqueror.py:139
 #, python-format
 msgid "Whole number in 2 bytes, %s"
-msgstr ""
+msgstr "Número entero en 2 bytes, %s"
 
 #: ../gui/GameConqueror.py:140
 msgid "4 bytes, int, dword"
-msgstr ""
+msgstr "4 bytes, int, dword"
 
 #: ../gui/GameConqueror.py:140
 #, python-format
 msgid "Whole number in 4 bytes, %s. The most common one"
-msgstr ""
+msgstr "Número entero en 4 bytes, %s. El más común"
 
 #: ../gui/GameConqueror.py:141
 msgid "8 bytes, long long, qword"
-msgstr ""
+msgstr "8 bytes, long long, qword"
 
 #: ../gui/GameConqueror.py:141
 #, python-format
 msgid "Whole number in 8 bytes, %s"
-msgstr ""
+msgstr "Número entero en 8 bytes, %s"
 
 #: ../gui/GameConqueror.py:142
 msgid "floating point, decimal"
-msgstr ""
+msgstr "coma flotante, decimal"
 
 #: ../gui/GameConqueror.py:142
 msgid "Decimal number of any size. Searches for float32 and float64"
-msgstr ""
+msgstr "Número decimal de cualquier tamaño. Busca float32 y float64"
 
 #: ../gui/GameConqueror.py:143
 msgid "float, single"
-msgstr ""
+msgstr "float, single"
 
 #: ../gui/GameConqueror.py:143
 msgid "Decimal number in 4 bytes, with about 7 digits. The most common one"
-msgstr ""
+msgstr "Número decimal en 4 bytes, con unos 7 dígitos. El más común"
 
 #: ../gui/GameConqueror.py:144
 msgid "double"
-msgstr ""
+msgstr "double"
 
 #: ../gui/GameConqueror.py:144
 msgid "Decimal number in 8 bytes, with about 15 digits"
-msgstr ""
+msgstr "Número decimal en 8 bytes, con unos 15 dígitos"
 
 #: ../gui/GameConqueror.py:145
 msgid "array of bytes, AOB"
-msgstr ""
+msgstr "array de bytes, AOB"
 
 #: ../gui/GameConqueror.py:145
 msgid "Sequence of bytes in hexadecimal notation, e.g. FE DC ?? 98"
-msgstr ""
+msgstr "Secuencia de bytes en notación hexadecimal, p. ej. FE DC ?? 98"
 
 #: ../gui/GameConqueror.py:146
 msgid "text"
-msgstr ""
+msgstr "texto"
 
 #: ../gui/GameConqueror.py:146
 msgid "Text in UTF-8 or ASCII. Upper and lower case are different"
-msgstr ""
+msgstr "Texto en UTF-8 o ASCII. Se distinguen mayúsculas y minúsculas"
 
 #. names of the scan types, and the search syntax they stand for
 #. each %s is a value input that is needed
 #: ../gui/GameConqueror.py:150
-#, fuzzy
 msgid "Exact Value"
-msgstr "Valor"
+msgstr "Valor exacto"
 
 #. can also be any other search syntax
 #: ../gui/GameConqueror.py:151
 msgid "Bigger than..."
-msgstr ""
+msgstr "Mayor que..."
 
 #: ../gui/GameConqueror.py:152
 msgid "Smaller than..."
-msgstr ""
+msgstr "Menor que..."
 
 #: ../gui/GameConqueror.py:153
 msgid "Value between..."
-msgstr ""
+msgstr "Valor entre..."
 
 #: ../gui/GameConqueror.py:154
 msgid "Unknown initial value"
-msgstr ""
+msgstr "Valor inicial desconocido"
 
 #: ../gui/GameConqueror.py:155
 msgid "Increased value"
-msgstr ""
+msgstr "Valor incrementado"
 
 #: ../gui/GameConqueror.py:156
 msgid "Increased value by ..."
-msgstr ""
+msgstr "Valor incrementado en ..."
 
 #: ../gui/GameConqueror.py:157
 msgid "Decreased value"
-msgstr ""
+msgstr "Valor disminuido"
 
 #: ../gui/GameConqueror.py:158
 msgid "Decreased value by ..."
-msgstr ""
+msgstr "Valor disminuido en ..."
 
 #: ../gui/GameConqueror.py:159
-#, fuzzy
 msgid "Changed value"
-msgstr "Mal valor: %s"
+msgstr "Valor cambiado"
 
 #: ../gui/GameConqueror.py:160
 msgid "Unchanged value"
-msgstr ""
+msgstr "Valor sin cambios"
 
 #: ../gui/GameConqueror.py:161
 msgid "Ignore value"
-msgstr ""
+msgstr "Ignorar valor"
 
 #: ../gui/GameConqueror.py:178
 msgid "Basic"
@@ -600,19 +599,24 @@ msgstr "Completo"
 
 #: ../gui/GameConqueror.py:182
 msgid "Scans the writable memory of the heap, stack, and executable"
-msgstr ""
+msgstr "Escanea la memoria escribible del heap, la pila y el ejecutable"
 
 #: ../gui/GameConqueror.py:183
 msgid "Scans the same memory as Basic plus writable memory without a file"
 msgstr ""
+"Escanea la misma memoria que \"Básico\" más la memoria escribible sin archivo"
 
 #: ../gui/GameConqueror.py:184
 msgid "Scans all writable memory including that of shared libraries"
 msgstr ""
+"Escanea toda la memoria escribible, incluida la de las bibliotecas "
+"compartidas"
 
 #: ../gui/GameConqueror.py:185
 msgid "Scans all readable memory including code and read-only data"
 msgstr ""
+"Escanea toda la memoria legible, incluidos el código y los datos de solo "
+"lectura"
 
 #: ../gui/GameConqueror.py:303
 msgid "System language"
@@ -632,7 +636,7 @@ msgstr "Valor"
 
 #: ../gui/GameConqueror.py:401
 msgid "Offset"
-msgstr "Offset"
+msgstr "Desplazamiento"
 
 #: ../gui/GameConqueror.py:405
 msgid "Region Type"
@@ -717,19 +721,18 @@ msgid "Save.."
 msgstr "Guardar.."
 
 #: ../gui/GameConqueror.py:852
-#, fuzzy
 msgid "Data type"
-msgstr "_Tipo de dato:"
+msgstr "Tipo de dato"
 
 #: ../gui/GameConqueror.py:852
 msgid "Other names"
-msgstr ""
+msgstr "Otros nombres"
 
 #. from the lowest signed to the highest unsigned number
 #: ../gui/GameConqueror.py:858
 #, python-format
 msgid "%s to %s"
-msgstr ""
+msgstr "de %s a %s"
 
 #: ../gui/GameConqueror.py:1219
 #, python-format
@@ -787,46 +790,48 @@ msgstr "Usuario"
 
 #: ../gui/GameConqueror.py:1715
 msgid "The start address is above the stop address."
-msgstr ""
+msgstr "La dirección de inicio es mayor que la dirección de fin."
 
 #: ../gui/GameConqueror.py:1738
 #, python-format
 msgid "Regions: %s (%s)"
-msgstr ""
+msgstr "Regiones: %s (%s)"
 
 #: ../gui/GameConqueror.py:1742
-#, fuzzy
 msgid "Invalid range"
-msgstr "Dirección inválida"
+msgstr "Rango inválido"
 
 #: ../gui/GameConqueror.py:1762
 msgid "Size"
-msgstr ""
+msgstr "Tamaño"
 
 #: ../gui/GameConqueror.py:1766
-#, fuzzy
 msgid "Access"
-msgstr "Proceso"
+msgstr "Acceso"
 
 #: ../gui/GameConqueror.py:1767
 msgid "File"
-msgstr ""
+msgstr "Archivo"
 
 #: ../gui/GameConqueror.py:1774
 msgid "Choose region"
-msgstr ""
+msgstr "Elegir región"
 
 #: ../gui/GameConqueror.py:1783
 msgid ""
 "These are the regions of the current search scope. If you select several of "
 "them, the range goes from the first one to the last one."
 msgstr ""
+"Estas son las regiones del área de búsqueda actual. Si selecciona varias, el "
+"rango va desde la primera hasta la última."
 
 #: ../gui/GameConqueror.py:1826
 msgid ""
 "There is no memory to scan. Check the search scope, the address range, and "
 "whether the process is still running."
 msgstr ""
+"No hay memoria para escanear. Compruebe el área de búsqueda, el rango de "
+"direcciones y si el proceso sigue en ejecución."
 
 #: ../gui/GameConqueror.py:1881
 #, python-format
