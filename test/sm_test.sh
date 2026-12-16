@@ -17,6 +17,12 @@ test_sm "option scan_data_type int8;snapshot;exit"
 test_sm "option scan_data_type int8;snapshot;1;exit"
 test_sm "option scan_data_type int8;1;delete 0;1;exit"
 
+for type in number int32 float64; do
+    test_sm "option scan_data_type ${type};snapshot;=;!=;exit"
+    test_sm "option scan_data_type ${type};snapshot;+;exit"
+    test_sm "option scan_data_type ${type};snapshot;-;exit"
+done
+
 test_sm "option scan_data_type int;1;exit"
 test_sm "option scan_data_type float;1;exit"
 test_sm "option scan_data_type number;1;exit"

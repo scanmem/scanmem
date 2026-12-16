@@ -15,26 +15,28 @@
     along with this library.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-/* let realloc() fail on demand */
-static int reallocs_left = -1;
+/* let malloc() fail on demand, in several threads */
+static int mallocs_left = -1;
 
-static void *test_realloc(void *ptr, size_t size)
+static void *test_malloc(size_t size)
 {
-    if (reallocs_left == 0)
-        return NULL;
-    if (reallocs_left > 0)
-        reallocs_left--;
-    return realloc(ptr, size);
+    int left = __atomic_load_n(&mallocs_left, __ATOMIC_RELAXED);
+
+    while (left > 0 && !__atomic_compare_exchange_n(&mallocs_left, &left, left - 1, false,
+                                                    __ATOMIC_RELAXED, __ATOMIC_RELAXED))
+        ;
+    return left == 0 ? NULL : malloc(size);
 }
 
-/* included first, since targetmem.h uses realloc() as well */
+/* included first, since only the calls in matchpack.c should fail */
 #include "targetmem.h"
-#define realloc test_realloc
+#define malloc test_malloc
 #include "../matchpack.c"
-#undef realloc
+#undef malloc
 
 #define CHECK(cond) \
     do { \
@@ -67,7 +69,7 @@ static matches_and_old_values_array *new_array(size_t bytes, enum content conten
     return array;
 }
 
-static void test_pack(size_t bytes, enum content content, int num_reallocs)
+static void test_pack(size_t bytes, enum content content, int num_mallocs)
 {
     matches_and_old_values_array *array = new_array(bytes, content);
     matches_and_old_values_array *expected = new_array(bytes, content);
@@ -75,7 +77,7 @@ static void test_pack(size_t bytes, enum content content, int num_reallocs)
     match_pack_t *pack;
     size_t last_size = 0;
 
-    reallocs_left = num_reallocs;
+    mallocs_left = num_mallocs;
     pack = match_pack_start(array);
     CHECK(pack);
 
@@ -87,13 +89,13 @@ static void test_pack(size_t bytes, enum content content, int num_reallocs)
         last_size = match_pack_size(pack);
     }
     match_pack_finish(pack);
-    reallocs_left = -1;
+    mallocs_left = -1;
 
     CHECK(match_pack_size(pack) >= last_size);
     CHECK(match_pack_size(pack) <= bytes);
-    if (content == ZEROS && num_reallocs < 0)
+    if (content == ZEROS && num_mallocs < 0)
         CHECK(match_pack_size(pack) < bytes / 100);
-    if (content == NOISE || num_reallocs == 0)
+    if (content == NOISE || num_mallocs == 0)
         CHECK(match_pack_size(pack) == bytes);
 
     array = match_pack_restore(pack, &replaced);
@@ -113,8 +115,8 @@ int main(void)
     for (size_t i = 0; i < sizeof(sizes) / sizeof(*sizes); i++) {
         for (enum content content = ZEROS; content <= MIXED; content++) {
             /* with enough memory, and without it from the start or later on */
-            for (int num_reallocs = -1; num_reallocs <= 2; num_reallocs++)
-                test_pack(sizes[i], content, num_reallocs);
+            for (int num_mallocs = -1; num_mallocs <= 6; num_mallocs++)
+                test_pack(sizes[i], content, num_mallocs);
         }
     }
 

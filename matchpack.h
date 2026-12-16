@@ -28,7 +28,7 @@
 /* A matches array which is compressed while a scan still reads it */
 typedef struct match_pack match_pack_t;
 
-/* Start to compress `array` in another thread, and take ownership of it.
+/* Start to compress `array` in other threads, and take ownership of it.
    Returns NULL, with the array untouched, if it is too small to be worth it,
    or if compression is not possible. */
 match_pack_t *match_pack_start(matches_and_old_values_array *array);

@@ -86,6 +86,8 @@
 # define PEEKDATA_CHUNK sizeof(long)
 #endif
 #define MAX_PEEKBUF_SIZE ((1<<16) + PEEKDATA_CHUNK)
+/* The most to read at once, if it is known that the memory after it is needed too */
+#define MAX_READ_AHEAD (1<<15)
 static struct {
     uint8_t cache[MAX_PEEKBUF_SIZE];  /* read from ptrace()  */
     unsigned size;              /* amount of valid memory stored (in bytes) */
@@ -352,6 +354,26 @@ extern inline bool sm_peekdata(const void *addr, uint16_t length, const mem64_t 
     return true;
 }
 
+/* Like sm_peekdata(), for a scan which will go through `total` bytes from `addr` on.
+ * If less than `length` of them are in the cache, it gets as many as possible with a
+ * single system call. `length` has to be at most `total`. */
+static inline bool peek_ahead(const char *addr, uint16_t length, size_t total,
+                              const mem64_t **result_ptr, size_t *memlength)
+{
+    if (addr < peekbuf.base || addr + length > peekbuf.base + peekbuf.size) {
+        /* round up to the nearest PEEKDATA_CHUNK multiple */
+        size_t size = PEEKDATA_CHUNK * (1 + (MIN(total, MAX_READ_AHEAD) - 1) / PEEKDATA_CHUNK);
+
+        peekbuf.base = addr;
+        peekbuf.size = readmemory(peekbuf.cache, addr, size);
+        if (peekbuf.size < length)
+            return false;
+    }
+    *result_ptr = (const mem64_t *)&peekbuf.cache[addr - peekbuf.base];
+    *memlength = peekbuf.base + peekbuf.size - addr;
+    return true;
+}
+
 static inline void print_a_dot(void)
 {
     fprintf(stderr, ".");
@@ -476,6 +498,9 @@ bool sm_checkmatches(globals_t *vars,
     scan_filter_t filter;
     const bool use_filter = scan_filter_init(&filter, vars->options.scan_data_type, match_type,
                                              uservalue, vars->options.reverse_endianness);
+    change_filter_t change_filter;
+    const bool use_change_filter = change_filter_init(&change_filter, vars->options.scan_data_type,
+                                                      match_type);
     size_t next_filter_iterator = 0;
     size_t filter_interval = SCAN_FILTER_BLOCK;
 
@@ -520,6 +545,59 @@ bool sm_checkmatches(globals_t *vars,
                 bytes_scanned += skipped;
             }
             filter_interval = skipped ? SCAN_FILTER_BLOCK : MIN(2 * filter_interval, MAX_FILTER_INTERVAL);
+            next_filter_iterator = reading_iterator + filter_interval;
+        }
+
+        /* The same for a comparison with the old values. Where nothing changed, either
+         * nothing matches or everything does, and then the old matches are copied. */
+        if (use_change_filter && reading_iterator >= next_filter_iterator &&
+            (change_filter.result == UNCHANGED_IS_MATCH || !required_extra_bytes_to_record))
+        {
+            const size_t min_length = 2 * SCAN_FILTER_BLOCK;
+            const size_t remaining = reading_swath.number_of_bytes - reading_iterator;
+            /* a number is only known to be unchanged if this many bytes after its first one are */
+            const size_t extra = change_filter.width - 1;
+            size_t run = 0;
+            size_t known = 0;
+
+            if (remaining >= min_length &&
+                peek_ahead(reading_swath.first_byte_in_child + reading_iterator,
+                           min_length, remaining, &memory_ptr, &memlength))
+            {
+                /* one byte has to be left for the code below */
+                size_t max_known = remaining - 1;
+
+                /* do not miss the next progress sample */
+                if (bytes_at_next_sample > bytes_scanned)
+                    max_known = MIN(max_known, bytes_at_next_sample - bytes_scanned);
+
+                run = change_filter_run(&change_filter, memory_ptr->bytes,
+                                        &reading_swath_index->data[reading_iterator],
+                                        MIN(remaining, memlength - CHANGE_FILTER_LOOKAHEAD));
+                if (run > extra)
+                    known = MIN(run - extra, max_known);
+            }
+
+            if (known > 0) {
+                if (change_filter.result == UNCHANGED_IS_MATCH) {
+                    const old_value_and_match_info *matches = &reading_swath_index->data[reading_iterator];
+                    const match_flags last_flags = matches[known - 1].match_info;
+
+                    writing_swath_index = add_elements(&(vars->matches), writing_swath_index,
+                                                       reading_swath.first_byte_in_child + reading_iterator,
+                                                       matches, known);
+                    vars->num_matches += known;
+                    required_extra_bytes_to_record =
+                        flags_to_memlength(vars->options.scan_data_type, last_flags) - 1;
+                }
+                reading_iterator += known;
+                bytes_scanned += known;
+                /* go on right after the byte that ended the run */
+                filter_interval = change_filter.width;
+            }
+            else {
+                filter_interval = MIN(MAX(2 * filter_interval, run + 1), MAX_FILTER_INTERVAL);
+            }
             next_filter_iterator = reading_iterator + filter_interval;
         }
 

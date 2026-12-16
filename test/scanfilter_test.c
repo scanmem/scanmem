@@ -1,5 +1,5 @@
 /*
-    Test that the scan filter never skips a match
+    Test that the scan filters agree with the scan routines
 
     This library is free software: you can redistribute it and/or modify
     it under the terms of the GNU Lesser General Public License as published
@@ -174,6 +174,107 @@ static void test_unsupported(void)
     CHECK(!scan_filter_init(&filter, BYTEARRAY, MATCHEQUALTO, &anything, false));
 }
 
+/* The matches of a snapshot, plus what the scan routines may look at after them */
+static old_value_and_match_info old_matches[MEMORY_BYTES + PADDING];
+
+/* Returns the number of bytes that were in a run */
+static size_t check_changes(scan_data_type_t dt, scan_match_type_t mt)
+{
+    scan_routine_t routine = sm_get_scanroutine(dt, mt, flags_empty, false);
+    change_filter_t filter;
+    size_t total = 0;
+
+    CHECK(routine);
+    CHECK(change_filter_init(&filter, dt, mt));
+
+    for (size_t pos = 0; pos < MEMORY_BYTES; ) {
+        size_t max = MEMORY_BYTES - pos;
+        size_t run = change_filter_run(&filter, memory + pos, old_matches + pos, max);
+
+        CHECK(run <= max);
+        for (size_t i = pos; i + filter.width <= pos + run; i++) {
+            match_flags flags = flags_empty;
+            value_t old = { .flags = old_matches[i].match_info };
+
+            for (size_t j = 0; j < sizeof(old.bytes); j++)
+                old.bytes[j] = old_matches[i + j].old_value;
+
+            unsigned int length = routine((const mem64_t *)(memory + i), sizeof(old.bytes),
+                                          &old, NULL, &flags);
+            if (mt == MATCHNOTCHANGED)
+                CHECK(length > 0 && flags == old_matches[i].match_info);
+            else
+                CHECK(length == 0);
+        }
+        total += run;
+        /* an odd step, such that changes are at every position of a block */
+        pos += run + 7;
+    }
+    return total;
+}
+
+static void test_changes(void)
+{
+    const uint32_t nans[] = { 0x7fc00000, 0xffffffff, 0x7f800001, 0xff800001 };
+    const uint64_t long_nans[] = { 0x7ff8000000000000, 0x7ff0000000000001, 0xfff0000000000001 };
+    const scan_match_type_t match_types[] = { MATCHNOTCHANGED, MATCHCHANGED,
+                                              MATCHINCREASED, MATCHDECREASED };
+    const match_flags possible[] = {
+        [ANYNUMBER] = flags_all,   [ANYINTEGER] = flags_integer, [ANYFLOAT] = flags_float,
+        [INTEGER8] = flags_i8b,    [INTEGER16] = flags_i16b,     [INTEGER32] = flags_i32b,
+        [INTEGER64] = flags_i64b,  [FLOAT32] = flag_f32b,        [FLOAT64] = flag_f64b,
+    };
+    enum { NOTHING, NAN32, NAN64, OLD_VALUES, NO_FLAGS, OTHER_FLAGS, NUM_CASES };
+
+    for (int dt = ANYNUMBER; dt <= FLOAT64; dt++) {
+        for (int test_case = NOTHING; test_case < NUM_CASES; test_case++) {
+            for (int zeros = 0; zeros <= 1; zeros++) {
+                if (test_case == NAN32)
+                    fill_memory(&nans[noise() % 4], sizeof(nans[0]), zeros, false);
+                else if (test_case == NAN64)
+                    fill_memory(&long_nans[noise() % 3], sizeof(long_nans[0]), zeros, false);
+                else
+                    fill_memory(NULL, 0, zeros, false);
+
+                for (size_t i = 0; i < MEMORY_BYTES + PADDING; i++) {
+                    old_matches[i].old_value = memory[i];
+                    old_matches[i].match_info = possible[dt];
+                }
+                for (size_t i = noise(); i < MEMORY_BYTES; i += 1 + noise()) {
+                    if (test_case == OLD_VALUES)
+                        old_matches[i].old_value += noise() | 1;
+                    else if (test_case == NO_FLAGS)
+                        old_matches[i].match_info = flags_empty;
+                    else if (test_case == OTHER_FLAGS)
+                        old_matches[i].match_info ^= 1 << (noise() % 10);
+                }
+
+                for (size_t i = 0; i < sizeof(match_types) / sizeof(match_types[0]); i++) {
+                    size_t total = check_changes(dt, match_types[i]);
+
+                    /* it would be useless if it found nothing */
+                    CHECK(total > 0);
+                    if (test_case == NOTHING && zeros)
+                        CHECK(total == MEMORY_BYTES);
+                }
+            }
+        }
+    }
+
+    /* less than a block is not tested */
+    change_filter_t filter;
+    CHECK(change_filter_init(&filter, INTEGER8, MATCHCHANGED));
+    CHECK(change_filter_run(&filter, memory, old_matches, 0) == 0);
+    CHECK(change_filter_run(&filter, memory, old_matches, SCAN_FILTER_BLOCK - 1) == 0);
+
+    for (int mt = MATCHANY; mt <= MATCHDECREASEDBY; mt++) {
+        bool supported = mt >= MATCHNOTCHANGED && mt <= MATCHDECREASED;
+        CHECK(change_filter_init(&filter, ANYNUMBER, mt) == supported);
+        CHECK(!change_filter_init(&filter, BYTEARRAY, mt));
+        CHECK(!change_filter_init(&filter, STRING, mt));
+    }
+}
+
 int main(void)
 {
     const char *numbers[] = {
@@ -203,5 +304,6 @@ int main(void)
 
     test_skips();
     test_unsupported();
+    test_changes();
     return 0;
 }

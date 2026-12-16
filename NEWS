@@ -42,6 +42,10 @@ Library
   (optional, see --without-lz4)
 * Scans for an exact value are several times faster if few addresses match. They
   skip blocks of memory that cannot contain the value
+* Scans for changed, unchanged, increased or decreased values are up to 20 times
+  faster if most of the memory did not change
+* The matches for scan undo are compressed by up to four threads, such that scans
+  do not have to wait for it
 * Matches take up a fourth less memory. This changes old_value_and_match_info
   in targetmem.h, so programs that read the matches have to be recompiled
 

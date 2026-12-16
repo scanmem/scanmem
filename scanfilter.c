@@ -24,6 +24,23 @@
 #include "common.h"
 #include "scanfilter.h"
 
+/* The flags that the matches of a scan can have */
+static match_flags number_flags(scan_data_type_t dt)
+{
+    switch (dt) {
+    case ANYNUMBER:  return flags_all;
+    case ANYINTEGER: return flags_integer;
+    case ANYFLOAT:   return flags_float;
+    case INTEGER8:   return flags_i8b;
+    case INTEGER16:  return flags_i16b;
+    case INTEGER32:  return flags_i32b;
+    case INTEGER64:  return flags_i64b;
+    case FLOAT32:    return flag_f32b;
+    case FLOAT64:    return flag_f64b;
+    default:         return flags_empty;    /* not a number */
+    }
+}
+
 /* The compiler turns this into whatever vector instructions the CPU has */
 typedef uint8_t block_t __attribute__((vector_size(SCAN_FILTER_BLOCK)));
 
@@ -105,18 +122,10 @@ bool scan_filter_init(scan_filter_t *filter, scan_data_type_t dt, scan_match_typ
         return add_pattern(filter, uval->bytearray_value, uval->wildcard_value, uval->flags);
     case STRING:
         return add_pattern(filter, (const uint8_t *)uval->string_value, NULL, uval->flags);
-    case ANYNUMBER:  flags = flags_all;     break;
-    case ANYINTEGER: flags = flags_integer; break;
-    case ANYFLOAT:   flags = flags_float;   break;
-    case INTEGER8:   flags = flags_i8b;     break;
-    case INTEGER16:  flags = flags_i16b;    break;
-    case INTEGER32:  flags = flags_i32b;    break;
-    case INTEGER64:  flags = flags_i64b;    break;
-    case FLOAT32:    flags = flag_f32b;     break;
-    case FLOAT64:    flags = flag_f64b;     break;
-    default:         return false;
+    default:
+        break;
     }
-    flags &= uval->flags;
+    flags = number_flags(dt) & uval->flags;
 
 #define ADD_NUMBER(flag, field) \
     if (flags & (flag)) \
@@ -187,4 +196,129 @@ size_t scan_filter_skip(const scan_filter_t *filter, const uint8_t *memory, size
             break;
     }
     return pos;
+}
+
+bool change_filter_init(change_filter_t *filter, scan_data_type_t dt, scan_match_type_t mt)
+{
+    filter->flags = number_flags(dt);
+    if (filter->flags == flags_empty)
+        return false;
+
+    filter->width = (filter->flags & flags_64b) ? 8 :
+                    (filter->flags & flags_32b) ? 4 :
+                    (filter->flags & flags_16b) ? 2 : 1;
+
+    switch (mt) {
+    case MATCHNOTCHANGED:
+        filter->result = UNCHANGED_IS_MATCH;
+        break;
+    case MATCHCHANGED:
+    case MATCHINCREASED:
+    case MATCHDECREASED:
+        filter->result = UNCHANGED_IS_NO_MATCH;
+        break;
+    default:
+        return false;
+    }
+
+    /* NaN is not equal to itself, so it always counts as changed */
+    filter->check_nan = (filter->flags & flags_float) &&
+                        (mt == MATCHCHANGED || mt == MATCHNOTCHANGED);
+    return true;
+}
+
+#if defined(__clang__)
+# define SHUFFLE(a, b, ...) __builtin_shufflevector(a, b, __VA_ARGS__)
+#else
+# define SHUFFLE(a, b, ...) __builtin_shuffle(a, b, (block_t){ __VA_ARGS__ })
+#endif
+
+/* Interleave 8 bytes of `a` with 8 bytes of `b` */
+#define LOW_HIGH(a, b) SHUFFLE(a, b, 0, 24, 1, 25, 2, 26, 3, 27, 4, 28, 5, 29, 6, 30, 7, 31)
+#define HIGH_LOW(a, b) SHUFFLE(a, b, 8, 16, 9, 17, 10, 18, 11, 19, 12, 20, 13, 21, 14, 22, 15, 23)
+
+/* Returns the index of the first byte which is not zero, or the size if all are */
+static inline size_t first_nonzero(const block_t *block)
+{
+    uint64_t halves[sizeof(block_t) / sizeof(uint64_t)];
+
+    memcpy(halves, block, sizeof(halves));
+    for (size_t i = 0; i < 2; i++) {
+        if (halves[i] == 0)
+            continue;
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+        return 8 * i + __builtin_clzll(halves[i]) / 8;
+#else
+        return 8 * i + __builtin_ctzll(halves[i]) / 8;
+#endif
+    }
+    return sizeof(block_t);
+}
+
+/* The parameters are constant where this is inlined, so that each variant does
+   only what it needs. */
+static inline __attribute__((always_inline)) size_t
+unchanged_run(const uint8_t *memory, const old_value_and_match_info *old, size_t max,
+              bool check_flags, bool check_nan, match_flags flags)
+{
+    const match_flags other_flags = ~flags;
+    block_t other_flags_1, other_flags_2;
+    size_t pos;
+
+    memset(&other_flags_1, ((const uint8_t *)&other_flags)[0], sizeof(block_t));
+    memset(&other_flags_2, ((const uint8_t *)&other_flags)[1], sizeof(block_t));
+
+    for (pos = 0; pos + SCAN_FILTER_BLOCK <= max; pos += SCAN_FILTER_BLOCK) {
+        const uint8_t *elements = (const uint8_t *)(old + pos);
+        block_t a, b, c, stop, now;
+
+        /* Each element has 3 bytes: the old value and two bytes of flags. This
+           sorts them by interleaving the first half with the second half 4 times,
+           because even the oldest x86-64 CPUs have a fast instruction for that. */
+        memcpy(&a, elements, sizeof(block_t));
+        memcpy(&b, elements + sizeof(block_t), sizeof(block_t));
+        memcpy(&c, elements + 2 * sizeof(block_t), sizeof(block_t));
+        for (int i = 0; i < 4; i++) {
+            block_t first = LOW_HIGH(a, b), second = HIGH_LOW(a, c), third = LOW_HIGH(b, c);
+            a = first;
+            b = second;
+            c = third;
+        }
+
+        memcpy(&now, memory + pos, sizeof(block_t));
+        stop = now ^ a;
+
+        if (check_flags)
+            stop |= (block_t)((b | c) == 0) | (b & other_flags_1) | (c & other_flags_2);
+
+        if (check_nan) {
+            /* The last two bytes of every NaN look like this, but also those of
+               some other numbers. That is fine, as it only ends the run earlier. */
+            block_t next;
+            memcpy(&next, memory + pos + 1, sizeof(block_t));
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+            stop |= (block_t)((now | 0x80) == 0xff) & (block_t)(next >= 0x80);
+#else
+            stop |= (block_t)(now >= 0x80) & (block_t)((next | 0x80) == 0xff);
+#endif
+        }
+
+        size_t first = first_nonzero(&stop);
+        if (first < sizeof(block_t))
+            return pos + first;
+    }
+    return pos;
+}
+
+size_t change_filter_run(const change_filter_t *filter, const uint8_t *memory,
+                         const old_value_and_match_info *old, size_t max)
+{
+    const match_flags flags = filter->flags;
+
+    if (filter->result == UNCHANGED_IS_MATCH) {
+        return filter->check_nan ? unchanged_run(memory, old, max, true, true, flags)
+                                 : unchanged_run(memory, old, max, true, false, flags);
+    }
+    return filter->check_nan ? unchanged_run(memory, old, max, false, true, flags)
+                             : unchanged_run(memory, old, max, false, false, flags);
 }
