@@ -263,6 +263,18 @@ def has_dark_theme(widget):
     text = widget.get_style_context().get_color(Gtk.StateFlags.NORMAL)
     return 0.299 * text.red + 0.587 * text.green + 0.114 * text.blue > 0.5
 
+# return by how many rows the scroll event `event` moves a view, and the rest of a row
+# that it did not move yet. Pass this as `rest` for the next event, at first it is 0
+def get_scroll_rows(event, rest, rows_per_step=3):
+    if event.state & Gtk.accelerator_get_default_mod_mask():
+        return 0, rest
+    is_smooth, delta_x, delta_y = event.get_scroll_deltas()
+    if not is_smooth:
+        delta_y = {Gdk.ScrollDirection.UP: -1, Gdk.ScrollDirection.DOWN: 1}.get(event.direction, 0)
+    rest += delta_y * rows_per_step
+    rows = int(rest)
+    return rows, rest - rows
+
 # set the theme of the application, `theme` is 'system', 'dark' or 'light'
 def set_theme(theme):
     settings = Gtk.Settings.get_default()

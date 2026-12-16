@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: scanmem 0.16~pre\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 17:59-0700\n"
+"POT-Creation-Date: 2026-12-15 18:59-0700\n"
 "PO-Revision-Date: 2017-07-17 22:22+0200\n"
 "Last-Translator: Andrea Stacchiotti <andreastacchiotti@gmail.com>\n"
 "Language-Team: Italiano <>\n"
@@ -31,127 +31,163 @@ msgid "Target address here (CTRL+L)"
 msgstr "Indirizzo (CTRL+L)"
 
 #: ../gui/GameConqueror.ui.h:4
-msgid "Enter address to view"
-msgstr "Digita l'indirizzo da mostrare"
+msgid "Go to address"
+msgstr "Vai all'indirizzo"
 
 #: ../gui/GameConqueror.ui.h:5
 msgid "Jump to address (CTRL+ENTER)"
 msgstr "Vai all'indirizzo (CTRL+INVIO)"
 
 #: ../gui/GameConqueror.ui.h:6
-msgid "_Refresh (CTRL+R)"
-msgstr "Reset (CTRL+R)"
+msgid "Display:"
+msgstr "Mostra come:"
 
 #: ../gui/GameConqueror.ui.h:7
-msgid "Memory Editor (CTRL+SHIFT+M)"
-msgstr "Editor di memoria (CTRL+SHIFT+M)"
+msgid "Memory address of the value"
+msgstr "Indirizzo del valore"
 
 #: ../gui/GameConqueror.ui.h:8
+msgid "Addres_s:"
+msgstr "_Indirizzo:"
+
+#: ../gui/GameConqueror.ui.h:9
+msgid "Give a brief description of the value"
+msgstr "Breve descrizione del valore"
+
+#: ../gui/GameConqueror.ui.h:10
+msgid "_Description:"
+msgstr "_Descrizione:"
+
+#: ../gui/GameConqueror.ui.h:11
+msgid "Specify type of target data"
+msgstr "Specifica il tipo di dato da cercare"
+
+#: ../gui/GameConqueror.ui.h:12
+msgid "_Type:"
+msgstr "_Tipo:"
+
+#: ../gui/GameConqueror.ui.h:13
+msgid "S_igned"
+msgstr "Con _segno"
+
+#: ../gui/GameConqueror.ui.h:14
+msgid "The number can be negative"
+msgstr "Il numero può essere negativo"
+
+#: ../gui/GameConqueror.ui.h:15
+msgid "Specify data length (string/bytearray only)"
+msgstr "Specifica la lunghezza (solo per string/bytearray)"
+
+#: ../gui/GameConqueror.ui.h:16
+msgid "_Length:"
+msgstr "_Lunghezza:"
+
+#: ../gui/GameConqueror.ui.h:17 ../gui/GameConqueror.py:566
+msgid "Add to cheat list"
+msgstr "Aggiungi alla lista dei trucchi"
+
+#: ../gui/GameConqueror.ui.h:18
 msgid "GameConqueror"
 msgstr "GameConqueror"
 
-#: ../gui/GameConqueror.ui.h:9
+#: ../gui/GameConqueror.ui.h:19
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: ../gui/GameConqueror.ui.h:10
+#: ../gui/GameConqueror.ui.h:20
 msgid "Select a process (CTRL+F)"
 msgstr "Seleziona un processo (CTRL+F)"
 
-#: ../gui/GameConqueror.ui.h:11 ../gui/GameConqueror.py:1657
+#: ../gui/GameConqueror.ui.h:21 ../gui/GameConqueror.py:1746
 msgid "Select a process"
 msgstr "Seleziona un processo"
 
-#: ../gui/GameConqueror.ui.h:12 ../gui/GameConqueror.py:1656
+#: ../gui/GameConqueror.ui.h:22 ../gui/GameConqueror.py:1745
 msgid "No process selected"
 msgstr "Nessun processo selezionato"
 
-#: ../gui/GameConqueror.ui.h:13
+#: ../gui/GameConqueror.ui.h:23
 msgid "About"
 msgstr "Informazioni"
 
-#: ../gui/GameConqueror.ui.h:14
+#: ../gui/GameConqueror.ui.h:24
 msgid "New tab (CTRL+T)"
 msgstr "Nuova scheda (CTRL+T)"
 
-#: ../gui/GameConqueror.ui.h:15
+#: ../gui/GameConqueror.ui.h:25
 msgid "Found: 0"
 msgstr "Trovati: 0"
 
-#: ../gui/GameConqueror.ui.h:16
+#: ../gui/GameConqueror.ui.h:26
 msgid "Scan"
 msgstr "Cerca"
 
-#: ../gui/GameConqueror.ui.h:17
+#: ../gui/GameConqueror.ui.h:27
 msgid "Scan (CTRL+ENTER)"
 msgstr "Cerca (CTRL+INVIO)"
 
-#: ../gui/GameConqueror.ui.h:18
+#: ../gui/GameConqueror.ui.h:28
 msgid "Stop"
 msgstr "Interrompi"
 
-#: ../gui/GameConqueror.ui.h:19
+#: ../gui/GameConqueror.ui.h:29
 msgid "Stop scan"
 msgstr "Interrompi ricerca"
 
-#: ../gui/GameConqueror.ui.h:20
+#: ../gui/GameConqueror.ui.h:30
 msgid "Reset"
 msgstr "Reimposta"
 
-#: ../gui/GameConqueror.ui.h:21
+#: ../gui/GameConqueror.ui.h:31
 msgid "Reset (CTRL+R)"
 msgstr "Reimposta (CTRL+R)"
 
-#: ../gui/GameConqueror.ui.h:22
+#: ../gui/GameConqueror.ui.h:32
 msgid "Undo scan"
 msgstr "Annulla ultima ricerca"
 
-#: ../gui/GameConqueror.ui.h:23
+#: ../gui/GameConqueror.ui.h:33
 msgid "Go back to the matches from before the last scan"
 msgstr "Torna ai risultati precedenti all'ultima ricerca"
 
-#: ../gui/GameConqueror.ui.h:24
+#: ../gui/GameConqueror.ui.h:34
 msgid "_Value:"
 msgstr "_Valore:"
 
-#: ../gui/GameConqueror.ui.h:25
+#: ../gui/GameConqueror.ui.h:35
 msgid "Enter search value here (CTRL+K/L)"
 msgstr "Digita il valore da cercare (CTRL+K/L)"
 
-#: ../gui/GameConqueror.ui.h:26
+#: ../gui/GameConqueror.ui.h:36
 msgid "Insert value to search for (CTRL+K/L)"
 msgstr "Digita il valore da cercare (CTRL+K/L)"
 
 #. between the two inputs of the scan type "Value between..."
-#: ../gui/GameConqueror.ui.h:28
+#: ../gui/GameConqueror.ui.h:38
 msgid "and"
 msgstr "e"
 
-#: ../gui/GameConqueror.ui.h:29
+#: ../gui/GameConqueror.ui.h:39
 msgid "Show the search syntax"
 msgstr "Mostra la sintassi di ricerca"
 
-#: ../gui/GameConqueror.ui.h:30
+#: ../gui/GameConqueror.ui.h:40
 msgid "Specify how the memory is compared"
 msgstr "Specifica come viene confrontata la memoria"
 
-#: ../gui/GameConqueror.ui.h:31
+#: ../gui/GameConqueror.ui.h:41
 msgid "Sca_n Type:"
 msgstr "Tipo di _ricerca:"
 
-#: ../gui/GameConqueror.ui.h:32
-msgid "Specify type of target data"
-msgstr "Specifica il tipo di dato da cercare"
-
-#: ../gui/GameConqueror.ui.h:33
+#: ../gui/GameConqueror.ui.h:42
 msgid "Data _Type:"
 msgstr "_Tipo di dato:"
 
-#: ../gui/GameConqueror.ui.h:34
+#: ../gui/GameConqueror.ui.h:43
 msgid "Explain the data types"
 msgstr "Spiega i tipi di dato"
 
-#: ../gui/GameConqueror.ui.h:35
+#: ../gui/GameConqueror.ui.h:44
 msgid ""
 "<b>Basic:</b>      Fastest but may miss some values\n"
 "<b>Normal:</b>  Works for most cases\n"
@@ -164,68 +200,72 @@ msgstr ""
 "sola lettura\n"
 "<b>Completo:</b>  Trova sempre i valori, ma è il più lento"
 
-#: ../gui/GameConqueror.ui.h:39
+#: ../gui/GameConqueror.ui.h:48
 msgid "_Search Scope:"
 msgstr "_Area di ricerca:"
 
-#: ../gui/GameConqueror.ui.h:40
+#: ../gui/GameConqueror.ui.h:49
 msgid "Star_t:"
 msgstr "_Inizio:"
 
-#: ../gui/GameConqueror.ui.h:41
+#: ../gui/GameConqueror.ui.h:50
 msgid "First address to scan (hexadecimal)"
 msgstr "Primo indirizzo da analizzare (esadecimale)"
 
-#: ../gui/GameConqueror.ui.h:42
+#: ../gui/GameConqueror.ui.h:51
 msgid "Sto_p:"
 msgstr "_Fine:"
 
-#: ../gui/GameConqueror.ui.h:43
+#: ../gui/GameConqueror.ui.h:52
 msgid "Last address to scan (hexadecimal)"
 msgstr "Ultimo indirizzo da analizzare (esadecimale)"
 
-#: ../gui/GameConqueror.ui.h:44
+#: ../gui/GameConqueror.ui.h:53
 msgid "Choose region..."
 msgstr "Scegli regione..."
 
-#: ../gui/GameConqueror.ui.h:45
+#: ../gui/GameConqueror.ui.h:54
 msgid "Set the range to one or more memory regions of the process"
 msgstr "Imposta l'intervallo su una o più regioni di memoria del processo"
 
-#: ../gui/GameConqueror.ui.h:46
+#: ../gui/GameConqueror.ui.h:55
 msgid "Full range"
 msgstr "Intervallo completo"
 
-#: ../gui/GameConqueror.ui.h:47
+#: ../gui/GameConqueror.ui.h:56
 msgid "Scan all addresses again"
 msgstr "Torna a cercare in tutti gli indirizzi"
 
-#: ../gui/GameConqueror.ui.h:48
+#: ../gui/GameConqueror.ui.h:57
 msgid "Memory regions that match the search scope and the range"
 msgstr ""
 "Regioni di memoria che corrispondono all'area di ricerca e all'intervallo"
 
-#: ../gui/GameConqueror.ui.h:49
+#: ../gui/GameConqueror.ui.h:58
 msgid "Memory Scan Options"
 msgstr "Opzioni di ricerca in memoria"
 
-#: ../gui/GameConqueror.ui.h:50
+#: ../gui/GameConqueror.ui.h:59
+msgid "Memory Editor (CTRL+SHIFT+M)"
+msgstr "Editor di memoria (CTRL+SHIFT+M)"
+
+#: ../gui/GameConqueror.ui.h:60
 msgid "Save address list to file (CTRL+S)"
 msgstr "Salva la lista di indirizzi in un file (CTRL+S)"
 
-#: ../gui/GameConqueror.ui.h:51
+#: ../gui/GameConqueror.ui.h:61
 msgid "Load address list from file (CTRL+O)"
 msgstr "Carica la lista di indirizzi da un file (CTRL+O)"
 
-#: ../gui/GameConqueror.ui.h:52
+#: ../gui/GameConqueror.ui.h:62
 msgid "Remove all entries (CTRL+D)"
 msgstr "Rimuovi tutti gli indirizzi (CTRL+D)"
 
-#: ../gui/GameConqueror.ui.h:53
+#: ../gui/GameConqueror.ui.h:63
 msgid "Manually add an entry (CTRL+M)"
 msgstr "Aggiungi un indirizzo manualmente (CTRL+M)"
 
-#: ../gui/GameConqueror.ui.h:54
+#: ../gui/GameConqueror.ui.h:64
 msgid ""
 "Copyright (C) 2009-2014 WANG Lu  <coolwanglu@gmail.com>\n"
 "Copyright (C) 2010 Bryan Cain\n"
@@ -241,73 +281,33 @@ msgstr ""
 "\n"
 "Si ringraziano: Igor Gnatenko, Mattias Muenster, Zhang Zhe"
 
-#: ../gui/GameConqueror.ui.h:60
+#: ../gui/GameConqueror.ui.h:70
 msgid "A graphical frontend of scanmem"
 msgstr "Un'interfaccia grafica per scanmem"
 
-#: ../gui/GameConqueror.ui.h:61
+#: ../gui/GameConqueror.ui.h:71
 msgid "Homepage"
 msgstr "Homepage"
 
-#: ../gui/GameConqueror.ui.h:62
+#: ../gui/GameConqueror.ui.h:72
 msgid "Manually add an entry"
 msgstr "Aggiungi un indirizzo manualmente"
 
-#: ../gui/GameConqueror.ui.h:63
+#: ../gui/GameConqueror.ui.h:73
 msgid "_Add"
 msgstr "_Aggiungi"
 
-#: ../gui/GameConqueror.ui.h:64 ../gui/GameConqueror.py:1397
+#: ../gui/GameConqueror.ui.h:74 ../gui/GameConqueror.py:1395
 msgid "_Close"
 msgstr "_Chiudi"
 
-#: ../gui/GameConqueror.ui.h:65
-msgid "Memory address of the value"
-msgstr "Indirizzo del valore"
-
-#: ../gui/GameConqueror.ui.h:66
-msgid "Addres_s:"
-msgstr "_Indirizzo:"
-
-#: ../gui/GameConqueror.ui.h:67
-msgid "Give a brief description of the value"
-msgstr "Breve descrizione del valore"
-
-#: ../gui/GameConqueror.ui.h:68
-msgid "_Description:"
-msgstr "_Descrizione:"
-
-#: ../gui/GameConqueror.ui.h:69
-msgid "_Type:"
-msgstr "_Tipo:"
-
-#: ../gui/GameConqueror.ui.h:70
-msgid "Specify data length (string/bytearray only)"
-msgstr "Specifica la lunghezza (solo per string/bytearray)"
-
-#: ../gui/GameConqueror.ui.h:71
-msgid "_Length:"
-msgstr "_Lunghezza:"
-
-#: ../gui/GameConqueror.ui.h:72
-msgid "Memory editor configuration"
-msgstr "Configurazione dell'editor di memoria"
-
-#: ../gui/GameConqueror.ui.h:73
-msgid "_Save"
-msgstr "_Salva"
-
-#: ../gui/GameConqueror.ui.h:74
-msgid "Display:"
-msgstr "Mostra come:"
-
-#: ../gui/GameConqueror.ui.h:75 ../gui/GameConqueror.py:1370
-#: ../gui/GameConqueror.py:1892
+#: ../gui/GameConqueror.ui.h:75 ../gui/GameConqueror.py:1368
+#: ../gui/GameConqueror.py:1981
 msgid "_OK"
 msgstr "_OK"
 
-#: ../gui/GameConqueror.ui.h:76 ../gui/GameConqueror.py:1369
-#: ../gui/GameConqueror.py:1396 ../gui/GameConqueror.py:1891
+#: ../gui/GameConqueror.ui.h:76 ../gui/GameConqueror.py:1367
+#: ../gui/GameConqueror.py:1394 ../gui/GameConqueror.py:1980
 msgid "_Cancel"
 msgstr "_Annulla"
 
@@ -464,331 +464,316 @@ msgstr ""
 "\n"
 " Per le stringhe: inserisci la stringa direttamente"
 
-#: ../gui/GameConqueror.py:147
+#: ../gui/GameConqueror.py:148
 msgid "all"
 msgstr "tutti"
 
-#: ../gui/GameConqueror.py:147
+#: ../gui/GameConqueror.py:148
 msgid "Any number. Searches for all types of int and float"
 msgstr "Qualsiasi numero. Cerca tutti i tipi di int e float"
 
-#: ../gui/GameConqueror.py:148
+#: ../gui/GameConqueror.py:149
 msgid "integer"
 msgstr "intero"
 
-#: ../gui/GameConqueror.py:148
+#: ../gui/GameConqueror.py:149
 msgid "Whole number of any size. Searches for int8, int16, int32 and int64"
 msgstr ""
 "Numero intero di qualsiasi dimensione. Cerca int8, int16, int32 e int64"
 
-#: ../gui/GameConqueror.py:149
+#: ../gui/GameConqueror.py:150
 msgid "byte, char"
 msgstr "byte, char"
 
-#: ../gui/GameConqueror.py:149
+#: ../gui/GameConqueror.py:150
 #, python-format
 msgid "Whole number in 1 byte, %s"
 msgstr "Numero intero in 1 byte, %s"
 
-#: ../gui/GameConqueror.py:150
+#: ../gui/GameConqueror.py:151
 msgid "2 bytes, short, word"
 msgstr "2 byte, short, word"
 
-#: ../gui/GameConqueror.py:150
+#: ../gui/GameConqueror.py:151
 #, python-format
 msgid "Whole number in 2 bytes, %s"
 msgstr "Numero intero in 2 byte, %s"
 
-#: ../gui/GameConqueror.py:151
+#: ../gui/GameConqueror.py:152
 msgid "4 bytes, int, dword"
 msgstr "4 byte, int, dword"
 
-#: ../gui/GameConqueror.py:151
+#: ../gui/GameConqueror.py:152
 #, python-format
 msgid "Whole number in 4 bytes, %s. The most common one"
 msgstr "Numero intero in 4 byte, %s. Il più comune"
 
-#: ../gui/GameConqueror.py:152
+#: ../gui/GameConqueror.py:153
 msgid "8 bytes, long long, qword"
 msgstr "8 byte, long long, qword"
 
-#: ../gui/GameConqueror.py:152
+#: ../gui/GameConqueror.py:153
 #, python-format
 msgid "Whole number in 8 bytes, %s"
 msgstr "Numero intero in 8 byte, %s"
 
-#: ../gui/GameConqueror.py:153
+#: ../gui/GameConqueror.py:154
 msgid "floating point, decimal"
 msgstr "virgola mobile, decimale"
 
-#: ../gui/GameConqueror.py:153
+#: ../gui/GameConqueror.py:154
 msgid "Decimal number of any size. Searches for float32 and float64"
 msgstr "Numero decimale di qualsiasi dimensione. Cerca float32 e float64"
 
-#: ../gui/GameConqueror.py:154
+#: ../gui/GameConqueror.py:155
 msgid "float, single"
 msgstr "float, single"
 
-#: ../gui/GameConqueror.py:154
+#: ../gui/GameConqueror.py:155
 msgid "Decimal number in 4 bytes, with about 7 digits. The most common one"
 msgstr "Numero decimale in 4 byte, con circa 7 cifre. Il più comune"
 
-#: ../gui/GameConqueror.py:155
+#: ../gui/GameConqueror.py:156
 msgid "double"
 msgstr "double"
 
-#: ../gui/GameConqueror.py:155
+#: ../gui/GameConqueror.py:156
 msgid "Decimal number in 8 bytes, with about 15 digits"
 msgstr "Numero decimale in 8 byte, con circa 15 cifre"
 
-#: ../gui/GameConqueror.py:156
+#: ../gui/GameConqueror.py:157
 msgid "array of bytes, AOB"
 msgstr "array di byte, AOB"
 
-#: ../gui/GameConqueror.py:156
+#: ../gui/GameConqueror.py:157
 msgid "Sequence of bytes in hexadecimal notation, e.g. FE DC ?? 98"
 msgstr "Sequenza di byte in notazione esadecimale, ad es. FE DC ?? 98"
 
-#: ../gui/GameConqueror.py:157
+#: ../gui/GameConqueror.py:158
 msgid "text"
 msgstr "testo"
 
-#: ../gui/GameConqueror.py:157
+#: ../gui/GameConqueror.py:158
 msgid "Text in UTF-8 or ASCII. Upper and lower case are different"
 msgstr "Testo in UTF-8 o ASCII. Maiuscole e minuscole sono distinte"
 
 #. names of the scan types, and the search syntax they stand for
 #. each %s is a value input that is needed
-#: ../gui/GameConqueror.py:161
+#: ../gui/GameConqueror.py:162
 msgid "Exact Value"
 msgstr "Valore esatto"
 
 #. can also be any other search syntax
-#: ../gui/GameConqueror.py:162
+#: ../gui/GameConqueror.py:163
 msgid "Bigger than..."
 msgstr "Maggiore di..."
 
-#: ../gui/GameConqueror.py:163
+#: ../gui/GameConqueror.py:164
 msgid "Smaller than..."
 msgstr "Minore di..."
 
-#: ../gui/GameConqueror.py:164
+#: ../gui/GameConqueror.py:165
 msgid "Value between..."
 msgstr "Valore compreso tra..."
 
-#: ../gui/GameConqueror.py:165
+#: ../gui/GameConqueror.py:166
 msgid "Unknown initial value"
 msgstr "Valore iniziale sconosciuto"
 
-#: ../gui/GameConqueror.py:166
+#: ../gui/GameConqueror.py:167
 msgid "Increased value"
 msgstr "Valore aumentato"
 
-#: ../gui/GameConqueror.py:167
+#: ../gui/GameConqueror.py:168
 msgid "Increased value by ..."
 msgstr "Valore aumentato di ..."
 
-#: ../gui/GameConqueror.py:168
+#: ../gui/GameConqueror.py:169
 msgid "Decreased value"
 msgstr "Valore diminuito"
 
-#: ../gui/GameConqueror.py:169
+#: ../gui/GameConqueror.py:170
 msgid "Decreased value by ..."
 msgstr "Valore diminuito di ..."
 
-#: ../gui/GameConqueror.py:170
+#: ../gui/GameConqueror.py:171
 msgid "Changed value"
 msgstr "Valore cambiato"
 
-#: ../gui/GameConqueror.py:171
+#: ../gui/GameConqueror.py:172
 msgid "Unchanged value"
 msgstr "Valore non cambiato"
 
-#: ../gui/GameConqueror.py:172
+#: ../gui/GameConqueror.py:173
 msgid "Ignore value"
 msgstr "Ignora valore"
 
-#: ../gui/GameConqueror.py:189
+#: ../gui/GameConqueror.py:190
 msgid "Basic"
 msgstr "Base"
 
-#: ../gui/GameConqueror.py:189
+#: ../gui/GameConqueror.py:190
 msgid "Normal"
 msgstr "Normale"
 
-#: ../gui/GameConqueror.py:189
+#: ../gui/GameConqueror.py:190
 msgid "Writable"
 msgstr "Scrivibile"
 
-#: ../gui/GameConqueror.py:189
+#: ../gui/GameConqueror.py:190
 msgid "Full"
 msgstr "Completo"
 
-#: ../gui/GameConqueror.py:193
+#: ../gui/GameConqueror.py:194
 msgid "Scans the writable memory of the heap, stack, and executable"
 msgstr "Cerca nella memoria scrivibile di heap, stack ed eseguibile"
 
-#: ../gui/GameConqueror.py:194
+#: ../gui/GameConqueror.py:195
 msgid "Scans the same memory as Basic plus writable memory without a file"
 msgstr ""
 "Cerca nella stessa memoria di \"Base\" e nella memoria scrivibile senza file"
 
-#: ../gui/GameConqueror.py:195
+#: ../gui/GameConqueror.py:196
 msgid "Scans all writable memory including that of shared libraries"
 msgstr ""
 "Cerca in tutta la memoria scrivibile, inclusa quella delle librerie condivise"
 
-#: ../gui/GameConqueror.py:196
+#: ../gui/GameConqueror.py:197
 msgid "Scans all readable memory including code and read-only data"
 msgstr ""
 "Cerca in tutta la memoria leggibile, inclusi il codice e i dati di sola "
 "lettura"
 
-#: ../gui/GameConqueror.py:317
+#: ../gui/GameConqueror.py:318
 msgid "System language"
 msgstr "Lingua di sistema"
 
 #. init result columns, the shown ones first
-#: ../gui/GameConqueror.py:323
+#: ../gui/GameConqueror.py:324
 msgid "Offset"
 msgstr "Offset"
 
-#: ../gui/GameConqueror.py:323
+#: ../gui/GameConqueror.py:324
 msgid "Region Type"
 msgstr "Tipo di regione"
 
-#: ../gui/GameConqueror.py:324
+#: ../gui/GameConqueror.py:325
 msgid "Previous"
 msgstr "Precedente"
 
 #. init columns
 #. Address
-#: ../gui/GameConqueror.py:426 ../gui/GameConqueror.py:471
-#: ../gui/GameConqueror.py:1874
+#. a translation may have wide characters, so it is not a part of the header text
+#: ../gui/GameConqueror.py:450 ../gui/GameConqueror.py:495
+#: ../gui/GameConqueror.py:1963 ../gui/codeview.py:70 ../gui/codeview.py:75
+#: ../gui/codeview.py:79 ../gui/hexview.py:122
 msgid "Address"
 msgstr "Indirizzo"
 
 #. Value
-#: ../gui/GameConqueror.py:430 ../gui/GameConqueror.py:488
+#: ../gui/GameConqueror.py:454 ../gui/GameConqueror.py:512
 msgid "Value"
 msgstr "Valore"
 
 #. Lock
-#: ../gui/GameConqueror.py:454
+#: ../gui/GameConqueror.py:478
 msgid "Lock"
 msgstr "Blocco"
 
 #. Description
-#: ../gui/GameConqueror.py:463 ../gui/GameConqueror.py:929
+#: ../gui/GameConqueror.py:487 ../gui/GameConqueror.py:937
 msgid "Description"
 msgstr "Descrizione"
 
 #. Type
-#: ../gui/GameConqueror.py:476 ../gui/GameConqueror.py:1877
+#: ../gui/GameConqueror.py:500 ../gui/GameConqueror.py:1966
 msgid "Type"
 msgstr "Tipo"
 
-#: ../gui/GameConqueror.py:542
-msgid "Add to cheat list"
-msgstr "Aggiungi alla lista dei trucchi"
-
-#: ../gui/GameConqueror.py:543 ../gui/GameConqueror.py:550
+#: ../gui/GameConqueror.py:567 ../gui/GameConqueror.py:574
 msgid "Browse this address"
 msgstr "Visualizza questo indirizzo"
 
-#: ../gui/GameConqueror.py:544
+#: ../gui/GameConqueror.py:568
 msgid "Scan for this address"
 msgstr "Cerca questo indirizzo"
 
-#: ../gui/GameConqueror.py:545
+#: ../gui/GameConqueror.py:569
 msgid "Remove this match"
 msgstr "Rimuovi questo indirizzo"
 
-#: ../gui/GameConqueror.py:551
+#: ../gui/GameConqueror.py:575
 msgid "Copy address"
 msgstr "Copia indirizzo"
 
-#: ../gui/GameConqueror.py:552
+#: ../gui/GameConqueror.py:576
 msgid "Remove this entry"
 msgstr "Rimuovi questo indirizzo"
 
 #. the tab it was opened for
-#: ../gui/GameConqueror.py:558 ../gui/GameConqueror.py:1368
+#: ../gui/GameConqueror.py:582 ../gui/GameConqueror.py:1366
 msgid "Rename tab"
 msgstr "Rinomina scheda"
 
-#: ../gui/GameConqueror.py:559 ../gui/GameConqueror.py:1330
+#: ../gui/GameConqueror.py:583 ../gui/GameConqueror.py:1328
 msgid "Close tab"
 msgstr "Chiudi scheda"
 
-#: ../gui/GameConqueror.py:622 ../gui/GameConqueror.py:1030
-#: ../gui/GameConqueror.py:1540
-msgid "Cannot read memory"
-msgstr "Impossibile leggere la memoria"
-
-#: ../gui/GameConqueror.py:631 ../gui/GameConqueror.py:748
-#: ../gui/GameConqueror.py:993 ../gui/GameConqueror.py:1918
+#: ../gui/GameConqueror.py:636 ../gui/GameConqueror.py:756
+#: ../gui/GameConqueror.py:1001 ../gui/GameConqueror.py:2007
 msgid "Please select a process"
 msgstr "Seleziona un processo"
 
-#: ../gui/GameConqueror.py:644
+#: ../gui/GameConqueror.py:648
 msgid "Invalid address"
 msgstr "Indirizzo non valido"
 
-#: ../gui/GameConqueror.py:654
-msgid "Please enter a valid address."
-msgstr "Inserisci un indirizzo valido."
-
-#: ../gui/GameConqueror.py:658 ../gui/GameConqueror.py:1558
-msgid "No Description"
-msgstr "Nessuna descrizione"
-
-#: ../gui/GameConqueror.py:687
+#: ../gui/GameConqueror.py:695
 msgid "Open.."
 msgstr "Apri"
 
-#: ../gui/GameConqueror.py:707
+#: ../gui/GameConqueror.py:715
 msgid "Save.."
 msgstr "Salva"
 
-#: ../gui/GameConqueror.py:929
+#: ../gui/GameConqueror.py:937
 msgid "Data type"
 msgstr "Tipo di dato"
 
-#: ../gui/GameConqueror.py:929
+#: ../gui/GameConqueror.py:937
 msgid "Other names"
 msgstr "Altri nomi"
 
 #. from the lowest signed to the highest unsigned number
-#: ../gui/GameConqueror.py:935
+#: ../gui/GameConqueror.py:943
 #, python-format
 msgid "%s to %s"
 msgstr "da %s a %s"
 
-#: ../gui/GameConqueror.py:1296
+#: ../gui/GameConqueror.py:1294
 #, python-format
 msgid "Cannot save the settings: %s"
 msgstr "Impossibile salvare le impostazioni: %s"
 
-#: ../gui/GameConqueror.py:1312
+#: ../gui/GameConqueror.py:1310
 #, python-format
 msgid "Scan %d"
 msgstr "Ricerca %d"
 
-#: ../gui/GameConqueror.py:1375
+#: ../gui/GameConqueror.py:1373
 msgid "Tab name:"
 msgstr "Nome della scheda:"
 
-#: ../gui/GameConqueror.py:1395
+#: ../gui/GameConqueror.py:1393
 #, python-format
 msgid "Close \"%s\"? Its matches will be lost."
 msgstr "Chiudere \"%s\"? I suoi risultati andranno persi."
 
-#: ../gui/GameConqueror.py:1495
+#: ../gui/GameConqueror.py:1493
 msgid "Unknown architecture, you may report to developers"
 msgstr "Architettura sconosciuta, potresti segnalarlo agli sviluppatori"
 
-#: ../gui/GameConqueror.py:1508 ../gui/GameConqueror.py:1658
+#: ../gui/GameConqueror.py:1516 ../gui/GameConqueror.py:1747
 msgid ""
 "Cannot retrieve memory maps of that process, maybe it has exited (crashed), "
 "or you don't have enough privileges"
@@ -797,66 +782,78 @@ msgstr ""
 "(crashato) o non hai i permessi"
 
 #. not readable
-#: ../gui/GameConqueror.py:1519
+#: ../gui/GameConqueror.py:1527
 #, python-format
 msgid "Address %x is not readable"
 msgstr "L'indirizzo %x non è leggibile"
 
-#: ../gui/GameConqueror.py:1522
+#: ../gui/GameConqueror.py:1530
 #, python-format
 msgid "Address %x is not valid"
 msgstr "L'indirizzo %x non è valido"
 
-#: ../gui/GameConqueror.py:1531
+#: ../gui/GameConqueror.py:1539
 msgid "Cannot find a readable region"
 msgstr "Impossibile trovare una regione leggibile"
 
-#: ../gui/GameConqueror.py:1576
+#: ../gui/GameConqueror.py:1544
+msgid "Cannot read memory"
+msgstr "Impossibile leggere la memoria"
+
+#: ../gui/GameConqueror.py:1628
+msgid "Please enter a valid address."
+msgstr "Inserisci un indirizzo valido."
+
+#: ../gui/GameConqueror.py:1631 ../gui/GameConqueror.py:1649
+msgid "No Description"
+msgstr "Nessuna descrizione"
+
+#: ../gui/GameConqueror.py:1661
 msgid "Process"
 msgstr "Processo"
 
-#: ../gui/GameConqueror.py:1591
+#: ../gui/GameConqueror.py:1676
 msgid "User"
 msgstr "Utente"
 
-#: ../gui/GameConqueror.py:1796
+#: ../gui/GameConqueror.py:1885
 msgid "The start address is above the stop address."
 msgstr "L'indirizzo iniziale è maggiore di quello finale."
 
-#: ../gui/GameConqueror.py:1819
+#: ../gui/GameConqueror.py:1908
 #, python-format
 msgid "Regions: %s (%s)"
 msgstr "Regioni: %s (%s)"
 
-#: ../gui/GameConqueror.py:1823
+#: ../gui/GameConqueror.py:1912
 msgid "Invalid range"
 msgstr "Intervallo non valido"
 
-#: ../gui/GameConqueror.py:1855
+#: ../gui/GameConqueror.py:1944
 msgid "Not readable"
 msgstr "Non leggibile"
 
-#: ../gui/GameConqueror.py:1875
+#: ../gui/GameConqueror.py:1964
 msgid "Size"
 msgstr "Dimensione"
 
-#: ../gui/GameConqueror.py:1878
+#: ../gui/GameConqueror.py:1967
 msgid "Access"
 msgstr "Accesso"
 
-#: ../gui/GameConqueror.py:1879
+#: ../gui/GameConqueror.py:1968
 msgid "Status"
 msgstr "Stato"
 
-#: ../gui/GameConqueror.py:1880
+#: ../gui/GameConqueror.py:1969
 msgid "File"
 msgstr "File"
 
-#: ../gui/GameConqueror.py:1889
+#: ../gui/GameConqueror.py:1978
 msgid "Choose region"
 msgstr "Scegli regione"
 
-#: ../gui/GameConqueror.py:1898
+#: ../gui/GameConqueror.py:1987
 msgid ""
 "These are the regions of the current search scope. If you select several of "
 "them, the range goes from the first one to the last one."
@@ -864,7 +861,7 @@ msgstr ""
 "Queste sono le regioni dell'area di ricerca attuale. Se ne selezioni più di "
 "una, l'intervallo va dalla prima all'ultima."
 
-#: ../gui/GameConqueror.py:1941
+#: ../gui/GameConqueror.py:2030
 msgid ""
 "There is no memory to scan. Check the search scope, the address range, and "
 "whether the process is still running."
@@ -872,12 +869,12 @@ msgstr ""
 "Non c'è memoria in cui cercare. Controlla l'area di ricerca, l'intervallo di "
 "indirizzi e se il processo è ancora in esecuzione."
 
-#: ../gui/GameConqueror.py:1999
+#: ../gui/GameConqueror.py:2088
 #, python-format
 msgid "Found: %s"
 msgstr "Trovati: %s"
 
-#: ../gui/GameConqueror.py:2145
+#: ../gui/GameConqueror.py:2236
 msgid ""
 "Version of scanmem mismatched, you may encounter problems. Please make sure "
 "you are using the same version of GameConqueror as scanmem."
@@ -885,21 +882,37 @@ msgstr ""
 "Versione di scanmem non corrispondente, potresti incontrare problemi. "
 "Assicurati di usare la stessa vesione di GameConqueror e scanmem."
 
-#: ../gui/GameConqueror.py:2151
+#: ../gui/GameConqueror.py:2242
 msgid "A GUI for scanmem, a game hacking tool"
 msgstr "Una GUI per scanmem, uno strumento per barare ai videogiochi"
 
-#: ../gui/GameConqueror.py:2152
+#: ../gui/GameConqueror.py:2243
 msgid "Report bugs to "
 msgstr "Segnala bug a "
 
-#: ../gui/GameConqueror.py:2154
+#: ../gui/GameConqueror.py:2245
 msgid "prefill the search box"
 msgstr "riempi la barra di ricerca"
 
-#: ../gui/GameConqueror.py:2156
+#: ../gui/GameConqueror.py:2247
 msgid "PID of the process"
 msgstr "PID del processo"
+
+#: ../gui/codeview.py:71
+msgid "Bytes"
+msgstr "Byte"
+
+#: ../gui/codeview.py:72
+msgid "Opcode"
+msgstr "Opcode"
+
+#: ../gui/codeview.py:73
+msgid "Comment"
+msgstr "Commento"
+
+#: ../gui/codeview.py:101
+msgid "Install the library capstone (version 4 or 5) to see the opcodes."
+msgstr "Installa la libreria capstone (versione 4 o 5) per vedere gli opcode."
 
 #: ../gui/misc.py:62 ../gui/misc.py:134 ../gui/misc.py:140
 msgid "No value provided"
@@ -982,6 +995,18 @@ msgstr "Editor di memoria"
 #: ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:7
 msgid "... many to be done"
 msgstr "... e molto altro"
+
+#~ msgid "_Refresh (CTRL+R)"
+#~ msgstr "Reset (CTRL+R)"
+
+#~ msgid "Memory editor configuration"
+#~ msgstr "Configurazione dell'editor di memoria"
+
+#~ msgid "_Save"
+#~ msgstr "_Salva"
+
+#~ msgid "Enter address to view"
+#~ msgstr "Digita l'indirizzo da mostrare"
 
 #~ msgid "<unknown>"
 #~ msgstr "<sconosciuto>"

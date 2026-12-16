@@ -4,7 +4,6 @@ TODOs
 - show error messages
 - different color for different addresses (heap, stack, module etc)
 - limit size of bytes read for memory editor
-- popup in memory editor -- like `add entry for this address`
 - different types of locking ('+' & '-')
 - plugin-like system to support different datatypes (or actually representations)
 - different representation (dec, hex ...) for cheatlist

@@ -11,6 +11,7 @@ Python (2.x / 3.x)
 PyGObject
 GTK+ 3
 policykit
+capstone 4 or 5 (optional, for the opcodes in the memory editor; its Python bindings are not needed)
 ```
 
 ## Usage
@@ -46,6 +47,15 @@ The interface is similar to the Windows-only Cheat Engine.
   * Selecting another process clears the matches in all tabs
 - Add a candidate address to the list below by double-click on it or use the context-menu
 - There you can edit description, value, and lock it.
+- Use "Browse this address" in the context-menu of both lists to open the memory editor
+  * The address and the bytes of the value you opened it for stay highlighted, so you can find your way back
+  * The upper table has the opcodes. It only moves to an address if there is code
+  * Click a byte or character and type to change it. A byte is written after its second digit, or when you press Enter or move away
+  * "Display" at the top right changes how the bytes are displayed. Numbers are written when you press Enter or move away
+  * Changes are shown in red until the process has the new value. Press Escape to drop them
+  * Memory that is not writable cannot be changed. The access is shown above the table, e.g. `rw-p`
+  * Select bytes with the mouse or Shift and copy them with Ctrl+C
+  * Click an address to fill it in below, then choose its type and add it to the cheat list
 - Click the settings icon at the top left to choose the theme, the language, and the columns of the scan results
   * Check the columns to show. Drag them or use the arrow buttons to change their order. "Address" and "Value" are always shown first
   * "Previous" is the value during the last scan

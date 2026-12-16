@@ -43,7 +43,9 @@ from gi.repository import Pango
 
 from consts import *
 from hexview import HexView
+from codeview import CodeView
 from scanmem import Scanmem
+import disasm
 import misc
 import processlist
 
@@ -117,7 +119,6 @@ WORK_DIR = os.path.dirname(sys.argv[0])
 PROGRESS_INTERVAL = 100 # for scan progress updates
 DATA_WORKER_INTERVAL = 500 # for read(update)/write(lock)
 PROCESS_LIST_INTERVAL = 500 # for updates of the process list while it is open
-HEXEDIT_SPAN = 1024 # hexview half-height
 SCAN_RESULT_LIST_LIMIT = 10000 # maximal number of entries that can be displayed
 FONT_SIZE = 9 # in points, the font family is the one of the desktop
 PROGRESSBAR_HEIGHT = 14 # in pixels
@@ -341,13 +342,36 @@ class GameConqueror():
 
         # init memory editor
         self.memoryeditor_window = self.builder.get_object('MemoryEditor_Window')
-        self.memoryeditor_hexview = HexView()
-        self.memoryeditor_window.get_child().pack_start(self.memoryeditor_hexview, True, True, 0)
+        self.memoryeditor_hexview = HexView(self.read_editor_memory, self.write_editor_memory)
+        self.builder.get_object('MemoryEditor_Hex_Box').pack_start(self.memoryeditor_hexview, True, True, 0)
         self.memoryeditor_hexview.show_all()
+        self.memoryeditor_codeview = CodeView(self.read_editor_memory)
+        self.builder.get_object('MemoryEditor_Code_Box').pack_start(self.memoryeditor_codeview, True, True, 0)
+        self.memoryeditor_codeview.show_all()
+        self.memoryeditor_address = None # the selected one
         self.memoryeditor_address_entry = self.builder.get_object('MemoryEditor_Address_Entry')
-        self.memoryeditor_hexview.connect('char-changed', self.memoryeditor_hexview_char_changed_cb)
-        self.editmemory_dialog = self.builder.get_object('EditMemoryDialog')
-        self.memoryeditor_value_type  = self.builder.get_object('DisplayType_ComboBoxText')
+        self.memoryeditor_region_label = self.builder.get_object('MemoryEditor_Region_Label')
+        self.memoryeditor_values_label = self.builder.get_object('MemoryEditor_Values_Label')
+        self.memoryeditor_region_label.override_font(Pango.FontDescription('Monospace'))
+        self.memoryeditor_hexview.connect('address-selected', self.memoryeditor_address_selected_cb)
+        self.memoryeditor_codeview.connect('address-selected', self.memoryeditor_address_selected_cb)
+        self.memoryeditor_hexview.connect('refreshed', self.update_memoryeditor_values)
+
+        # init the inputs of the memory editor that add an address to the cheat list
+        self.memoryeditor_add_address_input = self.builder.get_object('MemoryEditor_AddAddress_Input')
+        self.memoryeditor_add_address_input.override_font(Pango.FontDescription('Monospace'))
+        self.memoryeditor_add_description_input = self.builder.get_object('MemoryEditor_AddDescription_Input')
+        self.memoryeditor_add_signed_checkbutton = self.builder.get_object('MemoryEditor_AddSigned_CheckButton')
+        self.memoryeditor_add_length_label = self.builder.get_object('MemoryEditor_AddLength_Label')
+        self.memoryeditor_add_length_spinbutton = self.builder.get_object('MemoryEditor_AddLength_SpinButton')
+        self.memoryeditor_add_type_combobox = self.builder.get_object('MemoryEditor_AddType_ComboBoxText')
+        misc.combobox_open_on_click(self.memoryeditor_add_type_combobox)
+        for entry in MEMORY_TYPES:
+            if not entry.startswith('uint'): # there is a checkbox for them
+                self.memoryeditor_add_type_combobox.append_text(entry)
+        self.set_memoryeditor_add_type(SETTINGS['lock_data_type'])
+        self.memoryeditor_display_type_combobox = self.builder.get_object('MemoryEditor_DisplayType_ComboBoxText')
+        misc.combobox_open_on_click(self.memoryeditor_display_type_combobox)
 
         self.found_count_label = self.builder.get_object('FoundCount_Label')
         self.process_label = self.builder.get_object('Process_Label')
@@ -604,28 +628,9 @@ class GameConqueror():
 
     # Memory editor
 
-    def MemoryEditor_EditView_cb(self, widget, data=None):
-        self.editmemory_dialog.show()
+    def MemoryEditor_DisplayType_changed_cb(self, combobox, data=None):
+        self.memoryeditor_hexview.display_type = combobox.get_active_text()
 
-    def CloseMemoryDialog_cb(self,widget,data=None):
-        self.editmemory_dialog.hide()
-
-    def SaveMemoryDialog_cb(self,widget,data=None):
-        txt = self.memoryeditor_value_type.get_active_text().strip()
-        self.memoryeditor_hexview.display_type = txt;
-        self.editmemory_dialog.hide()
-
-        dlength = len(self.memoryeditor_hexview.payload)
-        data = self.read_memory(self.memoryeditor_hexview.base_addr, dlength)
-        if data is None:
-            self.memoryeditor_window.hide()
-            self.show_error(_('Cannot read memory'))
-            return
-        old_addr = self.memoryeditor_hexview.get_current_addr()
-        self.memoryeditor_hexview.payload = misc.str2bytes(data)
-        self.memoryeditor_hexview.show_addr(old_addr)
-
-        
     def MemoryEditor_Button_clicked_cb(self, button, data=None):
         if self.pid == 0:
             self.show_error(_('Please select a process'))
@@ -638,34 +643,37 @@ class GameConqueror():
         if txt == '':
             return
         try:
-            addr = int(txt, 16)
-            self.browse_memory(addr)
-        except:
+            addr = misc.parse_address(txt, MAX_ADDRESS)
+        except ValueError:
             self.show_error(_('Invalid address'))
+            return
+        self.browse_memory(addr)
+
+    # the length input is only for types without a fixed size, and the checkbox only for integers
+    def MemoryEditor_AddType_changed_cb(self, combobox, data=None):
+        typestr = combobox.get_active_text()
+        self.memoryeditor_add_signed_checkbutton.set_visible(typestr.startswith('int'))
+        self.memoryeditor_add_length_label.set_visible(typestr not in TYPESIZES)
+        self.memoryeditor_add_length_spinbutton.set_visible(typestr not in TYPESIZES)
+
+    def MemoryEditor_Add_cb(self, widget, data=None):
+        typestr = self.memoryeditor_add_type_combobox.get_active_text()
+        if typestr.startswith('int') and not self.memoryeditor_add_signed_checkbutton.get_active():
+            typestr = 'u' + typestr
+        if self.add_address_to_cheat_list(self.memoryeditor_add_address_input.get_text(), typestr,
+                                          self.memoryeditor_add_length_spinbutton.get_value_as_int(),
+                                          self.memoryeditor_add_description_input.get_text()):
+            # the next address is probably something else
+            self.memoryeditor_add_description_input.set_text('')
 
     # Manually add cheat
 
     def ConfirmAddCheat_Button_clicked_cb(self, button, data=None):
-        addr = self.addcheat_address_input.get_text()
-        try:
-            addr = int(addr, 16)
-            addr = GObject.Value(GObject.TYPE_UINT64, addr)
-        except (ValueError, OverflowError):
-            self.show_error(_('Please enter a valid address.'))
+        if not self.add_address_to_cheat_list(self.addcheat_address_input.get_text(),
+                                              self.addcheat_type_combobox.get_active_text(),
+                                              self.addcheat_length_spinbutton.get_value_as_int(),
+                                              self.addcheat_description_input.get_text()):
             return False
-
-        description = self.addcheat_description_input.get_text()
-        if not description: description = _('No Description')
-
-        typestr = self.addcheat_type_combobox.get_active_text()
-        length = self.addcheat_length_spinbutton.get_value_as_int()
-        if 'int' in typestr: value = 0
-        elif 'float' in typestr: value = 0.0
-        elif typestr == 'string': value = ' ' * length
-        elif typestr == 'bytearray': value = '00 ' * length
-        else: value = None
-
-        self.add_to_cheat_list(addr, value, typestr, description)
         self.addcheat_dialog.hide()
         return True
 
@@ -1008,32 +1016,21 @@ class GameConqueror():
 
     # Memory editor
 
-    def memoryeditor_hexview_char_changed_cb(self, hexview, offset, charval):
-        addr = hexview.base_addr + offset
-        self.write_value(addr, 'int8', charval)
-        # return False such that the byte the default handler will be called, and will be displayed correctly 
-        return False
+    def memoryeditor_address_selected_cb(self, view, addr):
+        self.memoryeditor_address = addr
+        self.memoryeditor_add_address_input.set_text('%X' % (addr,))
+        self.update_memoryeditor_values()
 
     def memoryeditor_key_press_event_cb(self, window, event, data=None):
-        keycode = event.keyval
-        pressedkey = Gdk.keyval_name(keycode)
+        pressedkey = Gdk.keyval_name(event.keyval)
         if pressedkey == 'w' and (event.state & Gdk.ModifierType.CONTROL_MASK):
             self.memoryeditor_window.hide()
         elif pressedkey == 'Escape':
+            # the first press only cancels what was typed into the table
+            if self.memoryeditor_hexview.cancel_edit():
+                return True
             self.memoryeditor_window.hide()
 
-    def MemoryEditor_Refresh_Button_clicked_cb(self, button, data=None):
-        dlength = len(self.memoryeditor_hexview.payload)
-        data = self.read_memory(self.memoryeditor_hexview.base_addr, dlength)
-        if data is None:
-            self.memoryeditor_window.hide()
-            self.show_error(_('Cannot read memory'))
-            return
-        old_addr = self.memoryeditor_hexview.get_current_addr()
-        self.memoryeditor_hexview.payload = misc.str2bytes(data)
-        self.memoryeditor_hexview.show_addr(old_addr)
-
-    
     # Manually add cheat
 
     def focus_on_next_widget_cb(self, widget, data=None):
@@ -1130,9 +1127,10 @@ class GameConqueror():
                 (addr, value, typestr) = model.get(model.get_iter(path), 0, 1, 2)
                 self.add_to_cheat_list(addr, value, typestr)
             return True
-        addr = model.get_value(model.get_iter(pathlist[0]), 0)
+        # the value as listed by the scan, since the live one may be missing
+        (addr, typestr, value) = model.get(model.get_iter(pathlist[0]), 0, 2, 7)
         if data == 'browse_this_address':
-            self.browse_memory(addr)
+            self.browse_value(addr, typestr, value)
             return True
         elif data == 'scan_for_this_address':
             self.scan_for_addr(addr)
@@ -1185,9 +1183,9 @@ class GameConqueror():
             for path in reversed(pathlist):
                 self.cheatlist_liststore.remove(model.get_iter(path)) 
             return True
-        addr = model.get_value(model.get_iter(pathlist[0]), 2)
+        (addr, typestr, value) = model.get(model.get_iter(pathlist[0]), 2, 3, 4)
         if data == 'browse_this_address':
-            self.browse_memory(addr)
+            self.browse_value(addr, typestr, value)
             return True
         elif data == 'copy_address':
             addr = '%x' %(addr,)
@@ -1500,6 +1498,16 @@ class GameConqueror():
         self.scan_type_combobox.set_active_id('exact')
         self.do_scan()
 
+    # show a value in the memory editor, and highlight it to make it easy to find again
+    def browse_value(self, addr, typestr, value):
+        if not self.browse_memory(addr):
+            return
+        typestr = self.get_memory_type(typestr)
+        length = max(1, int(self.get_type_size(typestr, value)))
+        self.memoryeditor_hexview.set_origin(addr, length)
+        self.set_memoryeditor_add_type(typestr, length)
+
+    # return False if this is not possible
     def browse_memory(self, addr=None):
         # select a region contains addr
         try:
@@ -1507,7 +1515,7 @@ class GameConqueror():
         except:
             self.show_error(_('Cannot retrieve memory maps of that process, maybe it has '
                               'exited (crashed), or you don\'t have enough privileges'))
-            return
+            return False
         selected_region = None
         if addr is not None:
             for m in self.maps:
@@ -1517,10 +1525,10 @@ class GameConqueror():
             if selected_region:
                 if selected_region['flags'][0] != 'r': # not readable
                     self.show_error(_('Address %x is not readable') % (addr,))
-                    return
+                    return False
             else:
                 self.show_error(_('Address %x is not valid') % (addr,))
-                return
+                return False
         else:
             # just select the first readable region
             for m in self.maps:
@@ -1529,24 +1537,80 @@ class GameConqueror():
                     break
             if selected_region is None:
                 self.show_error(_('Cannot find a readable region'))
-                return
+                return False
             addr = selected_region['start_addr']
 
-        # read region if possible
-        start_addr = max(addr - HEXEDIT_SPAN, selected_region['start_addr'])
-        end_addr = min(addr + HEXEDIT_SPAN, selected_region['end_addr'])
-        data = self.read_memory(start_addr, end_addr - start_addr)
-        if data is None:
+        if self.read_memory(addr, 1) is None:
             self.show_error(_('Cannot read memory'))
-            return
-        self.memoryeditor_hexview.payload = misc.str2bytes(data)
-        self.memoryeditor_hexview.base_addr = start_addr
-        
-        # set editable flag
-        self.memoryeditor_hexview.editable = (selected_region['flags'][1] == 'w')
+            return False
+        start_addr, end_addr, flags = [selected_region[i] for i in ('start_addr', 'end_addr', 'flags')]
+        self.memoryeditor_region_label.set_text('%X-%X  %s  %s  %s' % (
+            start_addr, end_addr, flags,
+            GLib.format_size_full(selected_region['size'], GLib.FormatSizeFlags.IEC_UNITS),
+            selected_region['pathname'].rstrip('\n')))
+        self.memoryeditor_hexview.set_region(start_addr, end_addr, flags[1] == 'w')
+        self.memoryeditor_hexview.go_to(addr)
 
-        self.memoryeditor_hexview.show_addr(addr)
-        self.memoryeditor_window.show()
+        # the table of opcodes only follows if there is code at the address
+        modules = disasm.ModuleMap(self.maps, self.pid)
+        if 'x' in flags:
+            self.memoryeditor_codeview.show_address(modules, start_addr, end_addr, addr)
+        elif self.memoryeditor_codeview.region is None:
+            code_region = self.find_code_region(modules)
+            if code_region is not None:
+                self.memoryeditor_codeview.show_address(modules, code_region['start_addr'],
+                                                        code_region['end_addr'], code_region['start_addr'])
+
+        self.memoryeditor_address_selected_cb(self.memoryeditor_hexview, addr)
+        self.memoryeditor_window.present()
+        self.memoryeditor_hexview.body.grab_focus()
+        return True
+
+    # return the first region with code of the program, or of anything else if there is none
+    def find_code_region(self, modules):
+        code_regions = [m for m in self.maps if m['flags'][0] == 'r' and m['flags'][2] == 'x']
+        for m in code_regions:
+            if modules.main is not None and modules.find(m['start_addr']) is modules.main:
+                return m
+        return code_regions[0] if code_regions else None
+
+    # the views must not wait for a scan, they are refreshed after it
+    def read_editor_memory(self, addr, length):
+        if self.pid == 0 or self.is_scanning or length <= 0:
+            return None
+        return self.read_memory(addr, length)
+
+    def write_editor_memory(self, addr, data):
+        self.write_value(addr, 'bytearray', ' '.join('%02x' % (i,) for i in data))
+
+    def refresh_memoryeditor(self):
+        self.memoryeditor_codeview.refresh()
+        self.memoryeditor_hexview.refresh() # this also updates the values in the footer
+
+    # show the memory at the selected address as each data type
+    def update_memoryeditor_values(self, *args):
+        addr = self.memoryeditor_address
+        if addr is None:
+            self.memoryeditor_values_label.set_text('')
+            return
+        texts = []
+        for typestr in ('int8', 'int16', 'int32', 'int64', 'float32', 'float64'):
+            data = self.memoryeditor_hexview.get_bytes(addr, TYPESIZES[typestr])
+            value = self.bytes2value(typestr, data)
+            if value is None:
+                value = '??'
+            elif typestr.startswith('float'):
+                value = '%.6g' % (value,)
+            texts.append('%s: %s' % (typestr, value))
+        self.memoryeditor_values_label.set_text('%X:  %s' % (addr, '  '.join(texts)))
+
+    # `length` is only used by types without a fixed size
+    def set_memoryeditor_add_type(self, typestr, length=None):
+        self.memoryeditor_add_signed_checkbutton.set_active(not typestr.startswith('uint'))
+        misc.combobox_set_active_item(self.memoryeditor_add_type_combobox, typestr.replace('uint', 'int'))
+        self.MemoryEditor_AddType_changed_cb(self.memoryeditor_add_type_combobox)
+        if length is not None and typestr not in TYPESIZES:
+            self.memoryeditor_add_length_spinbutton.set_value(length)
 
     # runs on the main loop via GLib.timeout_add. get_scan_progress reads the
     # progress value straight over ctypes, not the command pipe, so it is safe
@@ -1555,14 +1619,35 @@ class GameConqueror():
         self.scanprogress_progressbar.set_fraction(self.backend.get_scan_progress())
         return True
 
-    def add_to_cheat_list(self, addr, value, typestr, description=_('No Description'), at_end=False):
-        # determine longest possible type
-        types = typestr.split()
-        vt = typestr
-        for t in types:
+    # add what the user entered, return False if the address is invalid
+    def add_address_to_cheat_list(self, addr, typestr, length, description):
+        try:
+            addr = int(addr, 16)
+            addr = GObject.Value(GObject.TYPE_UINT64, addr)
+        except (ValueError, OverflowError):
+            self.show_error(_('Please enter a valid address.'))
+            return False
+
+        if not description: description = _('No Description')
+
+        if 'int' in typestr: value = 0
+        elif 'float' in typestr: value = 0.0
+        elif typestr == 'string': value = ' ' * length
+        elif typestr == 'bytearray': value = '00 ' * length
+        else: value = None
+
+        self.add_to_cheat_list(addr, value, typestr, description)
+        return True
+
+    # determine longest possible type of a scan result
+    def get_memory_type(self, typestr):
+        for t in typestr.split():
             if t in TYPENAMES_S2G:
-                vt = TYPENAMES_S2G[t]
-                break
+                return TYPENAMES_S2G[t]
+        return typestr
+
+    def add_to_cheat_list(self, addr, value, typestr, description=_('No Description'), at_end=False):
+        vt = self.get_memory_type(typestr)
         if at_end:
             self.cheatlist_liststore.append([False, description, addr, vt, str(value), True])
         else:
@@ -1648,6 +1733,10 @@ class GameConqueror():
                 tab.scan_range = [entry.get_text() for entry in self.scan_range_inputs]
         if self.pid != pid:
             self.unreadable_regions = []
+            self.memoryeditor_window.hide()
+            self.memoryeditor_address = None
+            self.memoryeditor_codeview.clear()
+            self.memoryeditor_hexview.clear()
         self.pid = pid
         try:
             self.read_maps()
@@ -2106,6 +2195,8 @@ class GameConqueror():
                             row[9] = False
                             row[1] = '??'
                             row[3] = False
+                if self.memoryeditor_window.get_visible():
+                    self.refresh_memoryeditor()
             finally:
                 self.command_lock.release()
         return not self.exit_flag

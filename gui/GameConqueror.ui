@@ -33,6 +33,13 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
     <property name="step-increment">1</property>
     <property name="page-increment">10</property>
   </object>
+  <object class="GtkAdjustment" id="MemoryEditor_AddLength_Adjustment">
+    <property name="lower">1</property>
+    <property name="upper">1024</property>
+    <property name="value">16</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
   <object class="GtkAdjustment" id="SearchScope_Scale_Adjustment">
     <property name="upper">3</property>
     <property name="step-increment">1</property>
@@ -52,11 +59,6 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
     <property name="visible">True</property>
     <property name="can-focus">False</property>
     <property name="icon-name">gtk-edit</property>
-  </object>
-  <object class="GtkImage" id="edit_image1">
-    <property name="visible">True</property>
-    <property name="can-focus">False</property>
-    <property name="icon-name">applications-system</property>
   </object>
   <object class="GtkImage" id="find_image">
     <property name="visible">True</property>
@@ -93,18 +95,12 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
     <property name="can-focus">False</property>
     <property name="icon-name">view-refresh</property>
   </object>
-  <object class="GtkImage" id="refresh_image2">
-    <property name="visible">True</property>
-    <property name="can-focus">False</property>
-    <property name="stock">gtk-refresh</property>
-  </object>
   <object class="GtkWindow" id="MemoryEditor_Window">
-    <property name="height-request">280</property>
     <property name="can-focus">False</property>
     <property name="title" translatable="yes">GameConqueror - Memory Editor</property>
-    <property name="resizable">False</property>
+    <property name="default-width">777</property>
+    <property name="default-height">668</property>
     <property name="icon">GameConqueror_128x128.png</property>
-    <property name="type-hint">utility</property>
     <signal name="delete-event" handler="hide_window_on_delete_event_cb" swapped="no"/>
     <signal name="key-press-event" handler="memoryeditor_key_press_event_cb" swapped="no"/>
     <child>
@@ -140,7 +136,7 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                 <property name="tooltip-text" translatable="yes">Target address here (CTRL+L)</property>
                 <property name="margin-right">5</property>
                 <property name="activates-default">True</property>
-                <property name="placeholder-text" translatable="yes">Enter address to view</property>
+                <property name="placeholder-text" translatable="yes">Go to address</property>
                 <signal name="activate" handler="MemoryEditor_Handle_Address_cb" swapped="no"/>
                 <accelerator key="l" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
               </object>
@@ -171,25 +167,6 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
               </packing>
             </child>
             <child>
-              <object class="GtkButton" id="MemoryEditor_Refresh_Button">
-                <property name="width-request">28</property>
-                <property name="height-request">28</property>
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="can-default">True</property>
-                <property name="receives-default">True</property>
-                <property name="tooltip-text" translatable="yes">_Refresh (CTRL+R)</property>
-                <property name="image">refresh_image2</property>
-                <signal name="clicked" handler="MemoryEditor_Refresh_Button_clicked_cb" swapped="no"/>
-                <accelerator key="r" signal="activate" modifiers="GDK_CONTROL_MASK"/>
-              </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">True</property>
-                <property name="position">3</property>
-              </packing>
-            </child>
-            <child>
               <object class="GtkAlignment" id="alignment1">
                 <property name="visible">True</property>
                 <property name="can-focus">False</property>
@@ -200,25 +177,43 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
               <packing>
                 <property name="expand">True</property>
                 <property name="fill">True</property>
-                <property name="position">4</property>
+                <property name="position">3</property>
               </packing>
             </child>
             <child>
-              <object class="GtkButton" id="MemoryEditor_Edit">
-                <property name="width-request">32</property>
-                <property name="height-request">32</property>
+              <object class="GtkLabel" id="MemoryEditor_DisplayType_Label">
                 <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="receives-default">True</property>
-                <property name="tooltip-text" translatable="yes">Memory Editor (CTRL+SHIFT+M)</property>
-                <property name="image">edit_image1</property>
-                <signal name="clicked" handler="MemoryEditor_EditView_cb" swapped="no"/>
-                <accelerator key="m" signal="activate" modifiers="GDK_SHIFT_MASK | GDK_CONTROL_MASK"/>
+                <property name="can-focus">False</property>
+                <property name="margin-start">5</property>
+                <property name="margin-end">5</property>
+                <property name="label" translatable="yes">Display:</property>
+                <property name="mnemonic-widget">MemoryEditor_DisplayType_ComboBoxText</property>
               </object>
               <packing>
                 <property name="expand">False</property>
                 <property name="fill">True</property>
-                <property name="position">6</property>
+                <property name="position">4</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkComboBoxText" id="MemoryEditor_DisplayType_ComboBoxText">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="margin-end">5</property>
+                <property name="active">0</property>
+                <items>
+                  <item>byte</item>
+                  <item>float32</item>
+                  <item>float64</item>
+                  <item>int32</item>
+                  <item>int64</item>
+                </items>
+                <signal name="changed" handler="MemoryEditor_DisplayType_changed_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">5</property>
               </packing>
             </child>
           </object>
@@ -226,6 +221,245 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
             <property name="expand">False</property>
             <property name="fill">False</property>
             <property name="position">0</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkPaned" id="MemoryEditor_Paned">
+            <property name="visible">True</property>
+            <property name="can-focus">True</property>
+            <property name="margin-top">5</property>
+            <property name="orientation">vertical</property>
+            <property name="position">240</property>
+            <property name="wide-handle">True</property>
+            <child>
+              <object class="GtkBox" id="MemoryEditor_Code_Box">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="orientation">vertical</property>
+              </object>
+              <packing>
+                <property name="resize">False</property>
+                <property name="shrink">False</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkBox" id="MemoryEditor_Hex_Box">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="orientation">vertical</property>
+                <child>
+                  <object class="GtkLabel" id="MemoryEditor_Region_Label">
+                    <property name="visible">True</property>
+                    <property name="can-focus">False</property>
+                    <property name="halign">start</property>
+                    <property name="margin-start">4</property>
+                    <property name="margin-end">4</property>
+                    <property name="margin-top">2</property>
+                    <property name="margin-bottom">2</property>
+                    <property name="ellipsize">middle</property>
+                  </object>
+                  <packing>
+                    <property name="expand">False</property>
+                    <property name="fill">True</property>
+                    <property name="position">0</property>
+                  </packing>
+                </child>
+              </object>
+              <packing>
+                <property name="resize">True</property>
+                <property name="shrink">False</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">True</property>
+            <property name="fill">True</property>
+            <property name="position">1</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkGrid" id="MemoryEditor_Add_Grid">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="margin-start">5</property>
+            <property name="margin-end">5</property>
+            <property name="margin-top">5</property>
+            <property name="row-spacing">2</property>
+            <property name="column-spacing">8</property>
+            <child>
+              <object class="GtkLabel" id="MemoryEditor_AddAddress_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="tooltip-text" translatable="yes">Memory address of the value</property>
+                <property name="halign">start</property>
+                <property name="label" translatable="yes">Addres_s:</property>
+                <property name="use-underline">True</property>
+                <property name="mnemonic-widget">MemoryEditor_AddAddress_Input</property>
+              </object>
+              <packing>
+                <property name="left-attach">0</property>
+                <property name="top-attach">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkEntry" id="MemoryEditor_AddAddress_Input">
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="width-chars">16</property>
+                <signal name="activate" handler="MemoryEditor_Add_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="left-attach">0</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="MemoryEditor_AddDescription_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="tooltip-text" translatable="yes">Give a brief description of the value</property>
+                <property name="halign">start</property>
+                <property name="label" translatable="yes">_Description:</property>
+                <property name="use-underline">True</property>
+                <property name="mnemonic-widget">MemoryEditor_AddDescription_Input</property>
+              </object>
+              <packing>
+                <property name="left-attach">1</property>
+                <property name="top-attach">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkEntry" id="MemoryEditor_AddDescription_Input">
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="hexpand">True</property>
+                <signal name="activate" handler="MemoryEditor_Add_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="left-attach">1</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="MemoryEditor_AddType_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="tooltip-text" translatable="yes">Specify type of target data</property>
+                <property name="halign">start</property>
+                <property name="label" translatable="yes">_Type:</property>
+                <property name="use-underline">True</property>
+                <property name="mnemonic-widget">MemoryEditor_AddType_ComboBoxText</property>
+              </object>
+              <packing>
+                <property name="left-attach">2</property>
+                <property name="top-attach">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkComboBoxText" id="MemoryEditor_AddType_ComboBoxText">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <signal name="changed" handler="MemoryEditor_AddType_changed_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="left-attach">2</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="MemoryEditor_AddSigned_CheckButton">
+                <property name="visible">True</property>
+                <property name="label" translatable="yes">S_igned</property>
+                <property name="can-focus">True</property>
+                <property name="receives-default">False</property>
+                <property name="tooltip-text" translatable="yes">The number can be negative</property>
+                <property name="use-underline">True</property>
+                <property name="active">True</property>
+                <property name="draw-indicator">True</property>
+              </object>
+              <packing>
+                <property name="left-attach">3</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="MemoryEditor_AddLength_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="tooltip-text" translatable="yes">Specify data length (string/bytearray only)</property>
+                <property name="halign">start</property>
+                <property name="label" translatable="yes">_Length:</property>
+                <property name="use-underline">True</property>
+                <property name="mnemonic-widget">MemoryEditor_AddLength_SpinButton</property>
+              </object>
+              <packing>
+                <property name="left-attach">4</property>
+                <property name="top-attach">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkSpinButton" id="MemoryEditor_AddLength_SpinButton">
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="width-chars">4</property>
+                <property name="adjustment">MemoryEditor_AddLength_Adjustment</property>
+                <property name="numeric">True</property>
+                <property name="value">16</property>
+                <signal name="activate" handler="MemoryEditor_Add_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="left-attach">4</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkButton" id="MemoryEditor_Add_Button">
+                <property name="visible">True</property>
+                <property name="label" translatable="yes">Add to cheat list</property>
+                <property name="can-focus">True</property>
+                <property name="receives-default">True</property>
+                <signal name="clicked" handler="MemoryEditor_Add_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="left-attach">5</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">2</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkSeparator" id="MemoryEditor_Separator">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="margin-top">5</property>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">3</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkLabel" id="MemoryEditor_Values_Label">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="halign">start</property>
+            <property name="margin-start">5</property>
+            <property name="margin-end">5</property>
+            <property name="margin-top">3</property>
+            <property name="margin-bottom">3</property>
+            <property name="selectable">True</property>
+            <property name="ellipsize">end</property>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">4</property>
           </packing>
         </child>
       </object>
@@ -1424,126 +1658,6 @@ Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe</property>
     <action-widgets>
       <action-widget response="0">ConfirmAddCheat_Button</action-widget>
       <action-widget response="0">CloseAddCheat_Button</action-widget>
-    </action-widgets>
-    <accelerator key="w" signal="close" modifiers="GDK_CONTROL_MASK"/>
-  </object>
-  <object class="GtkDialog" id="EditMemoryDialog">
-    <property name="can-focus">False</property>
-    <property name="border-width">5</property>
-    <property name="title" translatable="yes">Memory editor configuration</property>
-    <property name="resizable">False</property>
-    <property name="modal">True</property>
-    <property name="icon">GameConqueror_128x128.png</property>
-    <property name="type-hint">dialog</property>
-    <property name="transient-for">MainWindow</property>
-    <child internal-child="vbox">
-      <object class="GtkBox">
-        <property name="visible">True</property>
-        <property name="can-focus">False</property>
-        <property name="orientation">vertical</property>
-        <property name="spacing">10</property>
-        <child internal-child="action_area">
-          <object class="GtkButtonBox">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="baseline-position">bottom</property>
-            <property name="layout-style">end</property>
-            <child>
-              <object class="GtkButton" id="EditMemorySaveButton">
-                <property name="label" translatable="yes">_Save</property>
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="receives-default">False</property>
-                <property name="use-underline">True</property>
-                <signal name="clicked" handler="SaveMemoryDialog_cb" swapped="no"/>
-              </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">False</property>
-                <property name="position">0</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkButton" id="EditMemoryCloseButton">
-                <property name="label" translatable="yes">_Close</property>
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="receives-default">False</property>
-                <property name="use-underline">True</property>
-                <signal name="clicked" handler="CloseMemoryDialog_cb" swapped="no"/>
-              </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">False</property>
-                <property name="position">1</property>
-              </packing>
-            </child>
-          </object>
-          <packing>
-            <property name="expand">False</property>
-            <property name="fill">True</property>
-            <property name="pack-type">end</property>
-            <property name="position">0</property>
-          </packing>
-        </child>
-        <child>
-          <!-- n-columns=2 n-rows=2 -->
-          <object class="GtkGrid" id="addValueGrid1">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="row-spacing">2</property>
-            <property name="column-spacing">10</property>
-            <child>
-              <object class="GtkComboBoxText" id="DisplayType_ComboBoxText">
-                <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <property name="active">0</property>
-                <items>
-                  <item>byte</item>
-                  <item>float32</item>
-                  <item>float64</item>
-                  <item>int32</item>
-                  <item>int64</item>
-                </items>
-              </object>
-              <packing>
-                <property name="left-attach">1</property>
-                <property name="top-attach">0</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkLabel" id="Address_Label1">
-                <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <property name="tooltip-text" translatable="yes">Memory address of the value</property>
-                <property name="halign">start</property>
-                <property name="label" translatable="yes">Display:</property>
-                <property name="use-underline">True</property>
-                <property name="mnemonic-widget">Address_Input</property>
-              </object>
-              <packing>
-                <property name="left-attach">0</property>
-                <property name="top-attach">0</property>
-              </packing>
-            </child>
-            <child>
-              <placeholder/>
-            </child>
-            <child>
-              <placeholder/>
-            </child>
-          </object>
-          <packing>
-            <property name="expand">True</property>
-            <property name="fill">True</property>
-            <property name="position">0</property>
-          </packing>
-        </child>
-      </object>
-    </child>
-    <action-widgets>
-      <action-widget response="0">EditMemorySaveButton</action-widget>
-      <action-widget response="0">EditMemoryCloseButton</action-widget>
     </action-widgets>
     <accelerator key="w" signal="close" modifiers="GDK_CONTROL_MASK"/>
   </object>

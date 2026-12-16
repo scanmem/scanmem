@@ -63,5 +63,11 @@ GUI
   The list is updated while it is open
 * Main window layout closer to Cheat Engine, with labels on the scan buttons
 * Memory viewer display type selector (#448)
+* The memory editor is closer to the memory viewer of Cheat Engine: it has a table
+  of opcodes (if the library capstone is installed), column headers, the values at
+  the selected address, and inputs to add that address to the cheat list. It scrolls
+  through the whole memory region and is updated while it is open. The address that
+  it was opened for is highlighted, and edited values are shown in red until they
+  have been written
 * Georgian translation (#426)
 * Ukrainian translation and completing the Japanese translation
