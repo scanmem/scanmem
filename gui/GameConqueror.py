@@ -123,7 +123,27 @@ TAB_NAME_MAX_CHARS = 20 # longer tab names are ellipsized
 CHANGED_COLOR_ON_LIGHT = '#c01c28'
 CHANGED_COLOR_ON_DARK = '#ff8078' # plain red is hard to read on a dark background
 
-SCAN_VALUE_TYPES = ['int', 'int8', 'int16', 'int32', 'int64', 'float', 'float32', 'float64', 'number', 'bytearray', 'string']
+# in the order of the selector, each with its indentation level there
+SCAN_VALUE_TYPES = {'number': 0,
+                    'int': 1, 'int8': 2, 'int16': 2, 'int32': 2, 'int64': 2,
+                    'float': 1, 'float32': 2, 'float64': 2,
+                    'bytearray': 0,
+                    'string': 0}
+
+# other names of the scan value types, and what they are, for the help window
+# %s is the range of the values
+SCAN_VALUE_TYPES_HELP = {
+    'number':    (_('all'), _('Any number. Searches for all types of int and float')),
+    'int':       (_('integer'), _('Whole number of any size. Searches for int8, int16, int32 and int64')),
+    'int8':      (_('byte, char'), _('Whole number in 1 byte, %s')),
+    'int16':     (_('2 bytes, short, word'), _('Whole number in 2 bytes, %s')),
+    'int32':     (_('4 bytes, int, dword'), _('Whole number in 4 bytes, %s. The most common one')),
+    'int64':     (_('8 bytes, long long, qword'), _('Whole number in 8 bytes, %s')),
+    'float':     (_('floating point, decimal'), _('Decimal number of any size. Searches for float32 and float64')),
+    'float32':   (_('float, single'), _('Decimal number in 4 bytes, with about 7 digits. The most common one')),
+    'float64':   (_('double'), _('Decimal number in 8 bytes, with about 15 digits')),
+    'bytearray': (_('array of bytes, AOB'), _('Sequence of bytes in hexadecimal notation, e.g. FE DC ?? 98')),
+    'string':    (_('text'), _('Text in UTF-8 or ASCII. Upper and lower case are different'))}
 
 # names of the scan types, and the search syntax they stand for
 # each %s is a value input that is needed
@@ -155,7 +175,14 @@ MEMORY_TYPES = ['int8', 'uint8',
                 'float32', 'float64',
                 'bytearray', 'string']
 
-SEARCH_SCOPE_NAMES = [_('Basic'), _('Normal'), _('ReadOnly'), _('Full')]
+SEARCH_SCOPE_NAMES = [_('Basic'), _('Normal'), _('Writable'), _('Full')]
+
+# the memory regions that each scope scans; sm_readmaps() in maps.c selects them
+SEARCH_SCOPE_DESCRIPTIONS = [
+    _('Scans the writable memory of the heap, stack, and executable'),
+    _('Scans the same memory as Basic plus writable memory without a file'),
+    _('Scans all writable memory including that of shared libraries'),
+    _('Scans all readable memory including code and read-only data')]
 
 # convert type names used by scanmem into ours
 TYPENAMES_S2G = {'I64':'int64'
@@ -249,6 +276,8 @@ class GameConqueror():
         # set version
         self.about_dialog.set_version(VERSION)
         self.valuehelp_window = self.builder.get_object('ValueHelp_Window')
+        self.datatypehelp_window = self.builder.get_object('DataTypeHelp_Window')
+        self.init_datatypehelp()
 
         self.process_list_dialog = self.builder.get_object('ProcessListDialog')
         self.addcheat_dialog = self.builder.get_object('AddCheatDialog')
@@ -294,6 +323,10 @@ class GameConqueror():
                             ' { min-height: %dpx; }'
                             # themes may round the button, so it is an oval unless it is square
                             '#NewTab_Button { min-width: %dpx; min-height: %dpx; padding: 0; }'
+                            # themes may fill the checkbox of a selected row with the selection
+                            # color, so it is invisible, or looks checked in an unfocused window
+                            'treeview.view check:selected'
+                            ' { background-color: transparent; border-color: currentColor; }'
                             % (PROGRESSBAR_HEIGHT, NEWTAB_BUTTON_SIZE, NEWTAB_BUTTON_SIZE)).encode())
         Gtk.StyleContext.add_provider_for_screen(self.main_window.get_screen(), css,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
@@ -320,6 +353,7 @@ class GameConqueror():
         misc.combobox_open_on_click(self.scan_data_type_combobox)
         for entry in SCAN_VALUE_TYPES:
             self.scan_data_type_combobox.append_text(entry)
+        misc.combobox_indent_options(self.scan_data_type_combobox, SCAN_VALUE_TYPES)
         # apply setting
         misc.combobox_set_active_item(self.scan_data_type_combobox, SETTINGS['scan_data_type'])
 
@@ -327,6 +361,7 @@ class GameConqueror():
         # set search scope
         self.search_scope_scale = self.builder.get_object('SearchScope_Scale')
         self.search_scope_label = self.builder.get_object('SearchScope_Value_Label')
+        self.search_scope_description_label = self.builder.get_object('SearchScope_Description_Label')
         # apply setting
         self.search_scope_scale.set_value(SETTINGS['search_scope'])
         # signals are not connected yet, so show the initial value explicitly
@@ -640,7 +675,9 @@ class GameConqueror():
         return True
 
     def SearchScope_Scale_value_changed_cb(self, scale, data=None):
-        self.search_scope_label.set_text(SEARCH_SCOPE_NAMES[int(scale.get_value())])
+        search_scope = int(scale.get_value())
+        self.search_scope_label.set_text(SEARCH_SCOPE_NAMES[search_scope])
+        self.search_scope_description_label.set_text(SEARCH_SCOPE_DESCRIPTIONS[search_scope])
 
     def ScanType_ComboBoxText_changed_cb(self, combobox, data=None):
         # there is no active scan type while the list is being replaced
@@ -749,11 +786,40 @@ class GameConqueror():
     def ValueHelp_Button_clicked_cb(self, button, data=None):
         self.valuehelp_window.present()
 
-    def valuehelp_key_press_event_cb(self, window, event, data=None):
+    # not modal either, so a type can be selected while reading
+    def DataTypeHelp_Button_clicked_cb(self, button, data=None):
+        self.datatypehelp_window.present()
+
+    def helpwindow_key_press_event_cb(self, window, event, data=None):
         pressedkey = Gdk.keyval_name(event.keyval)
         if pressedkey == 'Escape' or \
            (pressedkey == 'w' and (event.state & Gdk.ModifierType.CONTROL_MASK)):
             window.hide()
+
+    def init_datatypehelp(self):
+        grid = self.builder.get_object('DataTypeHelp_Grid')
+
+        def add_row(row, texts, level=0, bold=False):
+            for column, text in enumerate(texts):
+                label = Gtk.Label(label=text, xalign=0, yalign=0)
+                if column == 0:
+                    label.set_margin_start(level * 20)
+                if column == 0 or bold:
+                    attributes = Pango.AttrList()
+                    attributes.insert(Pango.attr_weight_new(Pango.Weight.BOLD))
+                    label.set_attributes(attributes)
+                grid.attach(label, column, row, 1, 1)
+
+        add_row(0, (_('Data type'), _('Other names'), _('Description')), bold=True)
+        for row, (name, level) in enumerate(SCAN_VALUE_TYPES.items(), 1):
+            aliases, description = SCAN_VALUE_TYPES_HELP[name]
+            if '%s' in description:
+                bits = 8 * TYPESIZES[name]
+                # from the lowest signed to the highest unsigned number
+                description = description % (_('%s to %s') % (
+                    '-' + self.format_count(1 << (bits - 1)), self.format_count((1 << bits) - 1)),)
+            add_row(row, (name, aliases, description), level)
+        grid.show_all()
 
     # Process list
 
@@ -1645,10 +1711,14 @@ class GameConqueror():
 
         return False  # one-shot
 
+    # format a non-negative integer with the digit grouping of the user's locale
+    def format_count(self, number):
+        return misc.group_digits(number, NUMBER_FORMAT['thousands_sep'], NUMBER_FORMAT['grouping'])
+
     def update_found_count(self):
         match_count = self.backend.get_match_count()
         self.found_count_label.set_text(_('Found: %s') % (
-            misc.group_digits(match_count, NUMBER_FORMAT['thousands_sep'], NUMBER_FORMAT['grouping']),))
+            self.format_count(match_count),))
         return match_count
 
     def update_scan_result(self):

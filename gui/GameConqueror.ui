@@ -63,6 +63,11 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
     <property name="can-focus">False</property>
     <property name="icon-name">edit-find</property>
   </object>
+  <object class="GtkImage" id="datatypehelp_image">
+    <property name="visible">True</property>
+    <property name="can-focus">False</property>
+    <property name="icon-name">dialog-question-symbolic</property>
+  </object>
   <object class="GtkImage" id="help_image">
     <property name="visible">True</property>
     <property name="can-focus">False</property>
@@ -700,6 +705,22 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                                 <property name="top-attach">2</property>
                               </packing>
                             </child>
+                            <child>
+                              <object class="GtkButton" id="DataTypeHelp_Button">
+                                <property name="visible">True</property>
+                                <property name="can-focus">True</property>
+                                <property name="receives-default">False</property>
+                                <property name="tooltip-text" translatable="yes">Explain the data types</property>
+                                <property name="image">datatypehelp_image</property>
+                                <property name="always-show-image">True</property>
+                                <property name="relief">none</property>
+                                <signal name="clicked" handler="DataTypeHelp_Button_clicked_cb" swapped="no"/>
+                              </object>
+                              <packing>
+                                <property name="left-attach">2</property>
+                                <property name="top-attach">2</property>
+                              </packing>
+                            </child>
                           </object>
                           <packing>
                             <property name="left-attach">0</property>
@@ -717,6 +738,7 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                       <object class="GtkFrame" id="ScanOption_Frame">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
+                        <property name="margin-top">10</property>
                         <property name="label-xalign">0.03</property>
                         <property name="shadow-type">out</property>
                         <child>
@@ -727,7 +749,7 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                             <property name="margin-right">10</property>
                             <property name="margin-bottom">5</property>
                             <child>
-                              <!-- n-columns=3 n-rows=1 -->
+                              <!-- n-columns=3 n-rows=2 -->
                               <object class="GtkGrid" id="frameInternalGrid">
                                 <property name="visible">True</property>
                                 <property name="can-focus">False</property>
@@ -738,6 +760,7 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                                     <property name="can-focus">False</property>
                                     <property name="tooltip-markup" translatable="yes">&lt;b&gt;Basic:&lt;/b&gt;      Fastest but may miss some values
 &lt;b&gt;Normal:&lt;/b&gt;  Works for most cases
+&lt;b&gt;Writable:&lt;/b&gt;  Slower but only misses values in read-only memory
 &lt;b&gt;Full:&lt;/b&gt;         Never miss values but slowest</property>
                                     <property name="halign">start</property>
                                     <property name="label" translatable="yes">_Search Scope:</property>
@@ -776,6 +799,24 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                                   <packing>
                                     <property name="left-attach">2</property>
                                     <property name="top-attach">0</property>
+                                  </packing>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel" id="SearchScope_Description_Label">
+                                    <property name="visible">True</property>
+                                    <property name="can-focus">False</property>
+                                    <property name="margin-top">2</property>
+                                    <property name="wrap">True</property>
+                                    <property name="max-width-chars">40</property>
+                                    <property name="xalign">0</property>
+                                    <style>
+                                      <class name="dim-label"/>
+                                    </style>
+                                  </object>
+                                  <packing>
+                                    <property name="left-attach">0</property>
+                                    <property name="top-attach">1</property>
+                                    <property name="width">3</property>
                                   </packing>
                                 </child>
                               </object>
@@ -1809,6 +1850,56 @@ Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe</property>
       <action-widget response="-7">SettingsDialog_Close_Button</action-widget>
     </action-widgets>
   </object>
+  <object class="GtkWindow" id="DataTypeHelp_Window">
+    <property name="can-focus">False</property>
+    <property name="title" translatable="yes">GameConqueror - Data Types</property>
+    <property name="resizable">False</property>
+    <property name="icon">GameConqueror_128x128.png</property>
+    <property name="type-hint">dialog</property>
+    <property name="transient-for">MainWindow</property>
+    <signal name="delete-event" handler="hide_window_on_delete_event_cb" swapped="no"/>
+    <signal name="key-press-event" handler="helpwindow_key_press_event_cb" swapped="no"/>
+    <child>
+      <object class="GtkBox" id="DataTypeHelp_Box">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="margin">10</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">15</property>
+        <child>
+          <!-- the rows are added by init_datatypehelp -->
+          <object class="GtkGrid" id="DataTypeHelp_Grid">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="row-spacing">6</property>
+            <property name="column-spacing">20</property>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">0</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkLabel" id="DataTypeHelp_Label">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="label" translatable="yes">Integer types match both signed and unsigned numbers.
+
+If you do not know the type, try int32 or float32 first, and then number.
+
+Many programs call float32 just "float". Here, float searches for float64 as well.</property>
+            <property name="xalign">0</property>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">1</property>
+          </packing>
+        </child>
+      </object>
+    </child>
+  </object>
   <object class="GtkWindow" id="ValueHelp_Window">
     <property name="can-focus">False</property>
     <property name="title" translatable="yes">GameConqueror - Search Syntax</property>
@@ -1817,7 +1908,7 @@ Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe</property>
     <property name="type-hint">dialog</property>
     <property name="transient-for">MainWindow</property>
     <signal name="delete-event" handler="hide_window_on_delete_event_cb" swapped="no"/>
-    <signal name="key-press-event" handler="valuehelp_key_press_event_cb" swapped="no"/>
+    <signal name="key-press-event" handler="helpwindow_key_press_event_cb" swapped="no"/>
     <child>
       <object class="GtkLabel" id="ValueHelp_Label">
         <property name="visible">True</property>

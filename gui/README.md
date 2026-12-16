@@ -27,7 +27,8 @@ The interface is similar to the Windows-only Cheat Engine.
   * Choose how to compare with "Scan Type". More types are available after the first scan, e.g. "Increased value"
   * "Value between..." shows a second Value entry. Both limits are included
   * With "Exact Value" the full search syntax can be used in the Value entry, e.g. `> 5`
-  * Choose the data type and the search scope before the first scan
+  * Choose the data type and the search scope before the first scan. The memory regions that will be scanned are shown below the scope
+  * Click the help icon next to the data type for an explanation of each type and its other names
   * Number of matches will be shown in 'Found: XX' at topleft
   * Matches will be displayed in the left list if there are not too many
   * Values that changed since the last scan are shown in bold red. They go back to normal if the old value returns

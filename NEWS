@@ -43,6 +43,9 @@ GUI
 * "Undo scan" button to go back to the matches from before the last scan
 * Scan results whose value changed since the last scan are shown in bold red
 * "Scan Type" selector, as an alternative to entering the search syntax
+* Data types are grouped in their selector, and explained in a new help window
+* The search scope "ReadOnly" is now called "Writable" because it never included
+  read-only memory. The GUI now explains which memory regions each scope scans.
 * Settings dialog to choose the theme and language
 * Process selection with icons, short names, and a tab with only applications
   and games. The icons of Windows games in Wine or Proton are shown as well.

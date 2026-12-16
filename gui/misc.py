@@ -185,6 +185,30 @@ def combobox_set_active_item(combobox, name, col=0):
         raise ValueError(_('Cannot locate item: %s')%(name,))
     combobox.set_active_iter(iter)
 
+# indent the options of the Gtk.ComboBoxText `combobox`
+# `levels` has the indentation level of each option text
+def combobox_indent_options(combobox, levels):
+    drawing_button = False
+
+    def data_func(layout, cell, model, iter, data=None):
+        text = model.get_value(iter, 0)
+        indent = '' if drawing_button else '\u2003' * levels[text] # em spaces
+        cell.set_property('text', indent + text)
+    combobox.set_cell_data_func(combobox.get_cells()[0], data_func)
+
+    # the button of the combobox shows the active option with the same renderer,
+    # but the indentation makes no sense there
+    try:
+        gi.require_foreign('cairo')
+    except ImportError:
+        return # 'draw' handlers do not work without pycairo, so leave it indented
+    def set_drawing_button(cell_view, cr, value):
+        nonlocal drawing_button
+        drawing_button = value
+        return False
+    combobox.get_child().connect('draw', set_drawing_button, True)
+    combobox.get_child().connect_after('draw', set_drawing_button, False)
+
 # open the options of `combobox` when a click ends, instead of when it starts
 # GTK opens them on the button press, and may then close them on the release,
 # which under XWayland happens on every click
