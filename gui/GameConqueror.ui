@@ -762,8 +762,10 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                             <property name="can-focus">True</property>
                             <property name="receives-default">False</property>
                             <property name="tooltip-text" translatable="yes">Reset (CTRL+R)</property>
+                            <property name="halign">end</property>
                             <property name="image">refresh_image</property>
                             <property name="always-show-image">True</property>
+                            <property name="hexpand">True</property>
                             <signal name="clicked" handler="Reset_Button_clicked_cb" swapped="no"/>
                             <accelerator key="r" signal="activate" modifiers="GDK_CONTROL_MASK"/>
                           </object>
@@ -780,10 +782,8 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                             <property name="can-focus">True</property>
                             <property name="receives-default">False</property>
                             <property name="tooltip-text" translatable="yes">Go back to the matches from before the last scan</property>
-                            <property name="halign">end</property>
                             <property name="image">undo_image</property>
                             <property name="always-show-image">True</property>
-                            <property name="hexpand">True</property>
                             <signal name="clicked" handler="Undo_Button_clicked_cb" swapped="no"/>
                           </object>
                           <packing>
