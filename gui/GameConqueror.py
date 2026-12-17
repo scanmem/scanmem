@@ -1099,7 +1099,8 @@ class GameConqueror():
         tab.rename_on_release = (event.button == 1 and event.type == Gdk.EventType._2BUTTON_PRESS)
         if event.button == 3 and event.type == Gdk.EventType.BUTTON_PRESS:
             self.scantab_popup_tab = tab
-            self.scantab_popup.popup(None, None, None, None, event.button, event.get_time())
+            # popup() would close the menu again on release under XWayland
+            self.scantab_popup.popup_at_pointer(event)
             return True
         return False
 
