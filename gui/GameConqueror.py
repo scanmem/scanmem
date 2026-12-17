@@ -1217,6 +1217,15 @@ class GameConqueror():
             return True
         return False
 
+    # return the rows that an edit of the row `row_str` applies to
+    # These are all selected rows if it is one of them. GTK can also edit a row
+    # that is not selected, and then the edit applies only to that row.
+    def get_cheatlist_edit_rows(self, row_str):
+        edited_row = int(row_str)
+        pathlist = self.cheatlist_tv.get_selection().get_selected_rows()[1]
+        rows = [path[0] for path in pathlist]
+        return rows if edited_row in rows else [edited_row]
+
     def cheatlist_toggle_lock(self, row):
         if self.cheatlist_liststore[row][5]: # valid
             locked = self.cheatlist_liststore[row][0]
@@ -1231,23 +1240,9 @@ class GameConqueror():
         return True
 
     def cheatlist_toggle_lock_cb(self, cellrenderertoggle, row_str, data=None):
-        pathlist = self.cheatlist_tv.get_selection().get_selected_rows()[1]
         if not row_str:
             return True
-        cur_row = int(row_str)
-        # check if the current row is part of the selection
-        found = False
-        for path in pathlist:
-            row = path[0]
-            if row == cur_row:
-                found = True
-                break
-        if not found:
-            self.cheatlist_toggle_lock(cur_row)
-            return True
-        # the current row is part of the selection
-        for path in pathlist:
-            row = path[0]
+        for row in self.get_cheatlist_edit_rows(row_str):
             self.cheatlist_toggle_lock(row)
         return True
 
@@ -1258,9 +1253,7 @@ class GameConqueror():
 
     def cheatlist_edit_description_cb(self, cell, path, new_text, data=None):
         self.cheatlist_editing = False
-        pathlist = self.cheatlist_tv.get_selection().get_selected_rows()[1]
-        for path in pathlist:
-            row = path[0]
+        for row in self.get_cheatlist_edit_rows(path):
             self.cheatlist_liststore[row][1] = new_text
         return True
 
@@ -1269,9 +1262,7 @@ class GameConqueror():
         # ignore empty value
         if new_text == '':
             return True
-        pathlist = self.cheatlist_tv.get_selection().get_selected_rows()[1]
-        for path in pathlist:
-            row = path[0]
+        for row in self.get_cheatlist_edit_rows(path):
             if not self.cheatlist_liststore[row][5]: #not valid
                 continue
             self.set_cheatlist_value(row, new_text)
@@ -1282,8 +1273,7 @@ class GameConqueror():
         # ignore empty value
         if new_text == '':
             return True
-        pathlist = self.cheatlist_tv.get_selection().get_selected_rows()[1]
-        rows = [path[0] for path in pathlist if self.cheatlist_liststore[path][5]] # valid
+        rows = [row for row in self.get_cheatlist_edit_rows(path) if self.cheatlist_liststore[row][5]] # valid
         # the types of the rows may differ, so change nothing unless the value fits all of them
         try:
             values = [self.hex2value(typestr, new_text, value)
@@ -1311,9 +1301,7 @@ class GameConqueror():
 
     def cheatlist_edit_type_cb(self, cell, path, new_text, data=None):
         self.cheatlist_editing = False
-        pathlist = self.cheatlist_tv.get_selection().get_selected_rows()[1]
-        for path in pathlist:
-            row = path[0]
+        for row in self.get_cheatlist_edit_rows(path):
             (addr, typestr, value) = self.cheatlist_liststore[row][2:5]
             if new_text == typestr:
                 continue
