@@ -1,9 +1,9 @@
 TESTS = matchpack_test scanfilter_test session_test sm_test.sh
 EXTRA_DIST = sm_test.sh
-check_PROGRAMS = memfake matchpack_test scanfilter_test
-# Built by a plain `make` too, such that it gets the same CFLAGS as the library,
-# e.g. for a sanitizer, even if `make check` is run without them
-noinst_PROGRAMS = session_test
+check_PROGRAMS = memfake
+# These link to the libraries. A plain `make` builds them too, such that they get
+# the same CFLAGS, e.g. for a sanitizer, even if `make check` is run without them.
+noinst_PROGRAMS = matchpack_test scanfilter_test session_test
 
 memfake_SOURCES = memfake.c
 memfake_CFLAGS = -std=gnu99 -Wall
