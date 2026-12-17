@@ -33,7 +33,9 @@
 #define SCAN_ROUTINE_ARGUMENTS (const mem64_t *memory_ptr, size_t memlength, const value_t *old_value, const uservalue_t *user_value, match_flags *saveflags)
 unsigned int (*sm_scan_routine) SCAN_ROUTINE_ARGUMENTS;
 
-#define MEMORY_COMP(value,field,op)  (((value)->flags & flag_##field) && (get_##field(memory_ptr) op get_##field(value)))
+/* The flag of `field` if it matches, otherwise 0. There are no branches in this,
+ * because the CPU can not predict them if about as many values match as not. */
+#define MEMORY_FLAG(value,field,op)  ((value)->flags & (-(get_##field(memory_ptr) op get_##field(value)) & flag_##field))
 #define GET_FLAG(valptr, field)      ((valptr)->flags & flag_##field)
 #define SET_FLAG(flagsptr, field)    ((*(flagsptr)) |= flag_##field)
 
@@ -82,21 +84,15 @@ DEFINE_INTEGER_MATCHUPDATE_ROUTINE(64)
     extern inline unsigned int scan_routine_INTEGER##DATAWIDTH##_##MATCHTYPENAME##REVEND_STR SCAN_ROUTINE_ARGUMENTS \
     { \
         if (memlength < (DATAWIDTH)/8) return 0; \
-        int ret = 0; \
         mem64_t val; \
         if (REVENDIAN) { \
             val.uint##DATAWIDTH##_value = swap_bytes##DATAWIDTH (memory_ptr->uint##DATAWIDTH##_value); \
             memory_ptr = &val; \
         } \
-        if (MEMORY_COMP(VALUE_TO_COMPARE_WITH, s##DATAWIDTH##b, MATCHTYPE)) { \
-            SET_FLAG(saveflags, s##DATAWIDTH##b); \
-            ret = (DATAWIDTH)/8; \
-        } \
-        if (MEMORY_COMP(VALUE_TO_COMPARE_WITH, u##DATAWIDTH##b, MATCHTYPE)) { \
-            SET_FLAG(saveflags, u##DATAWIDTH##b); \
-            ret = (DATAWIDTH)/8; \
-        } \
-        return ret; \
+        match_flags matched = MEMORY_FLAG(VALUE_TO_COMPARE_WITH, s##DATAWIDTH##b, MATCHTYPE) | \
+                              MEMORY_FLAG(VALUE_TO_COMPARE_WITH, u##DATAWIDTH##b, MATCHTYPE); \
+        *saveflags |= matched; \
+        return matched ? (DATAWIDTH)/8 : 0; \
     }
 
 #define DEFINE_INTEGER_ROUTINE_FOR_ALL_INTEGER_TYPES(MATCHTYPENAME, MATCHTYPE, VALUE_TO_COMPARE_WITH) \
@@ -161,17 +157,14 @@ DEFINE_FLOAT_MATCHUPDATE_ROUTINE(64)
     extern inline unsigned int scan_routine_FLOAT##DATAWIDTH##_##MATCHTYPENAME##REVEND_STR SCAN_ROUTINE_ARGUMENTS \
     { \
         if (memlength < (DATAWIDTH)/8) return 0; \
-        int ret = 0; \
         mem64_t val; \
         if (REVENDIAN) { \
             val.uint##DATAWIDTH##_value = swap_bytes##DATAWIDTH (memory_ptr->uint##DATAWIDTH##_value); \
             memory_ptr = &val; \
         } \
-        if (MEMORY_COMP(VALUE_TO_COMPARE_WITH, f##DATAWIDTH##b, MATCHTYPE)) { \
-            SET_FLAG(saveflags,f##DATAWIDTH##b); \
-            ret = (DATAWIDTH)/8; \
-        } \
-        return ret; \
+        match_flags matched = MEMORY_FLAG(VALUE_TO_COMPARE_WITH, f##DATAWIDTH##b, MATCHTYPE); \
+        *saveflags |= matched; \
+        return matched ? (DATAWIDTH)/8 : 0; \
     }
 
 #define DEFINE_FLOAT_ROUTINE_FOR_ALL_FLOAT_TYPES(MATCHTYPENAME, MATCHTYPE, VALUE_TO_COMPARE_WITH, REVENDIAN, REVEND_STR) \

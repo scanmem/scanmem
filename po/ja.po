@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: scanmem 0.14\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2017-07-17 22:08+0200\n"
+"POT-Creation-Date: 2026-12-15 19:12-0700\n"
 "PO-Revision-Date: 2013-10-30 02:13+0900\n"
 "Last-Translator: Kuina <kuinanein(a)gmail.com>\n"
 "Language-Team: Japanese\n"
@@ -22,36 +22,392 @@ msgid "GameConqueror - Memory Editor"
 msgstr "GameConqueror - メモリエディタ"
 
 #: ../gui/GameConqueror.ui.h:2
-#, fuzzy
 msgid "_Address:"
-msgstr "アドレス:"
+msgstr "アドレス(_A):"
 
 #: ../gui/GameConqueror.ui.h:3
 msgid "Target address here (CTRL+L)"
-msgstr ""
+msgstr "対象のアドレスをここに入力します (CTRL+L)"
 
 #: ../gui/GameConqueror.ui.h:4
-#, fuzzy
-msgid "Enter address to view"
-msgstr "アドレス一覧をファイルへ保存"
+msgid "Go to address"
+msgstr "アドレスへ移動"
 
 #: ../gui/GameConqueror.ui.h:5
 msgid "Jump to address (CTRL+ENTER)"
-msgstr ""
+msgstr "アドレスへ移動 (CTRL+ENTER)"
 
 #: ../gui/GameConqueror.ui.h:6
-msgid "_Refresh (CTRL+R)"
-msgstr ""
+msgid "Display:"
+msgstr "表示形式:"
 
 #: ../gui/GameConqueror.ui.h:7
-msgid "GameConqueror"
-msgstr ""
+msgid "Memory address of the value"
+msgstr "メモリアドレスを入力します"
 
 #: ../gui/GameConqueror.ui.h:8
+msgid "Addres_s:"
+msgstr "アドレス(_S):"
+
+#: ../gui/GameConqueror.ui.h:9
+msgid "Give a brief description of the value"
+msgstr "変数の簡単な説明を入力します"
+
+#: ../gui/GameConqueror.ui.h:10
+msgid "_Description:"
+msgstr "概要(_D):"
+
+#: ../gui/GameConqueror.ui.h:11
+msgid "Specify type of target data"
+msgstr "データ型を指定します"
+
+#: ../gui/GameConqueror.ui.h:12
+msgid "_Type:"
+msgstr "データ型(_T):"
+
+#: ../gui/GameConqueror.ui.h:13
+msgid "S_igned"
+msgstr "符号付き(_I)"
+
+#: ../gui/GameConqueror.ui.h:14
+msgid "The number can be negative"
+msgstr "負の数も使えます"
+
+#: ../gui/GameConqueror.ui.h:15
+msgid "Specify data length (string/bytearray only)"
+msgstr "データ長を指定します (string/bytearray のみ)"
+
+#: ../gui/GameConqueror.ui.h:16
+msgid "_Length:"
+msgstr "長さ(_L):"
+
+#: ../gui/GameConqueror.ui.h:17 ../gui/GameConqueror.py:581
+msgid "Add to cheat list"
+msgstr "チートリストに追加"
+
+#: ../gui/GameConqueror.ui.h:18
+msgid "GameConqueror"
+msgstr "GameConqueror"
+
+#: ../gui/GameConqueror.ui.h:19
+msgid "Settings"
+msgstr "設定"
+
+#: ../gui/GameConqueror.ui.h:20
+msgid "Select a process (CTRL+F)"
+msgstr "プロセスを選択 (CTRL+F)"
+
+#: ../gui/GameConqueror.ui.h:21 ../gui/GameConqueror.py:1830
+msgid "Select a process"
+msgstr "プロセスを選択してください"
+
+#: ../gui/GameConqueror.ui.h:22 ../gui/GameConqueror.py:1829
+msgid "No process selected"
+msgstr "プロセスが選択されていません"
+
+#: ../gui/GameConqueror.ui.h:23
+msgid "About"
+msgstr "このソフトウェアについて"
+
+#: ../gui/GameConqueror.ui.h:24
+msgid "New tab (CTRL+T)"
+msgstr "新しいタブ (CTRL+T)"
+
+#: ../gui/GameConqueror.ui.h:25
 msgid "Found: 0"
 msgstr "0 件見つかりました"
 
-#: ../gui/GameConqueror.ui.h:9
+#: ../gui/GameConqueror.ui.h:26
+msgid "Scan"
+msgstr "スキャン"
+
+#: ../gui/GameConqueror.ui.h:27
+msgid "Scan (CTRL+ENTER)"
+msgstr "スキャン (CTRL+ENTER)"
+
+#: ../gui/GameConqueror.ui.h:28
+msgid "Stop"
+msgstr "停止"
+
+#: ../gui/GameConqueror.ui.h:29
+msgid "Stop scan"
+msgstr "スキャンを停止"
+
+#: ../gui/GameConqueror.ui.h:30
+msgid "Reset"
+msgstr "リセット"
+
+#: ../gui/GameConqueror.ui.h:31
+msgid "Reset (CTRL+R)"
+msgstr "リセット (CTRL+R)"
+
+#: ../gui/GameConqueror.ui.h:32
+msgid "Undo scan"
+msgstr "スキャンを元に戻す"
+
+#: ../gui/GameConqueror.ui.h:33
+msgid "Go back to the matches from before the last scan"
+msgstr "直前のスキャンを行う前の結果に戻ります"
+
+#: ../gui/GameConqueror.ui.h:34
+msgid "_Value:"
+msgstr "値(_V):"
+
+#: ../gui/GameConqueror.ui.h:35
+msgid "Enter search value here (CTRL+K/L)"
+msgstr "検索する値をここに入力します (CTRL+K/L)"
+
+#: ../gui/GameConqueror.ui.h:36
+msgid "Insert value to search for (CTRL+K/L)"
+msgstr "検索する値を入力 (CTRL+K/L)"
+
+#. between the two inputs of the scan type "Value between..."
+#: ../gui/GameConqueror.ui.h:38
+msgid "and"
+msgstr "～"
+
+#: ../gui/GameConqueror.ui.h:39
+msgid "Show the search syntax"
+msgstr "検索の構文を表示"
+
+#: ../gui/GameConqueror.ui.h:40
+msgid "Specify how the memory is compared"
+msgstr "メモリの比較方法を指定します"
+
+#: ../gui/GameConqueror.ui.h:41
+msgid "Sca_n Type:"
+msgstr "スキャンの種類(_N):"
+
+#: ../gui/GameConqueror.ui.h:42
+msgid "Data _Type:"
+msgstr "データ型(_T):"
+
+#: ../gui/GameConqueror.ui.h:43
+msgid "Explain the data types"
+msgstr "データ型の説明を表示"
+
+#: ../gui/GameConqueror.ui.h:44
+msgid ""
+"<b>Basic:</b>      Fastest but may miss some values\n"
+"<b>Normal:</b>  Works for most cases\n"
+"<b>Writable:</b>  Slower but only misses values in read-only memory\n"
+"<b>Full:</b>         Never miss values but slowest"
+msgstr ""
+"<b>基本:</b>  高速ですが、値が存在するにもかかわらず、アドレスを取得できない"
+"場合があります\n"
+"<b>標準:</b>  通常はこれで充分です\n"
+"<b>書き込み可能:</b>  遅くなりますが、取得できないのは読み取り専用メモリの値"
+"だけです\n"
+"<b>完全:</b>  値が存在すれば必ずそのアドレスを取得できますが、遅いです"
+
+#: ../gui/GameConqueror.ui.h:48
+msgid "_Search Scope:"
+msgstr "検索範囲(_S):"
+
+#: ../gui/GameConqueror.ui.h:49
+msgid "Star_t:"
+msgstr "開始(_T):"
+
+#: ../gui/GameConqueror.ui.h:50
+msgid "First address to scan (hexadecimal)"
+msgstr "スキャンする最初のアドレス (16進数)"
+
+#: ../gui/GameConqueror.ui.h:51
+msgid "Sto_p:"
+msgstr "終了(_P):"
+
+#: ../gui/GameConqueror.ui.h:52
+msgid "Last address to scan (hexadecimal)"
+msgstr "スキャンする最後のアドレス (16進数)"
+
+#: ../gui/GameConqueror.ui.h:53
+msgid "Choose region..."
+msgstr "領域を選択..."
+
+#: ../gui/GameConqueror.ui.h:54
+msgid "Set the range to one or more memory regions of the process"
+msgstr "範囲をプロセスの1つ以上のメモリ領域に設定します"
+
+#: ../gui/GameConqueror.ui.h:55
+msgid "Full range"
+msgstr "全範囲"
+
+#: ../gui/GameConqueror.ui.h:56
+msgid "Scan all addresses again"
+msgstr "再びすべてのアドレスをスキャンします"
+
+#: ../gui/GameConqueror.ui.h:57
+msgid "Memory regions that match the search scope and the range"
+msgstr "検索範囲とアドレス範囲に一致するメモリ領域"
+
+#: ../gui/GameConqueror.ui.h:58
+msgid "Memory Scan Options"
+msgstr "メモリスキャンのオプション"
+
+#: ../gui/GameConqueror.ui.h:59
+msgid "Memory Editor (CTRL+SHIFT+M)"
+msgstr "メモリエディタ (CTRL+SHIFT+M)"
+
+#: ../gui/GameConqueror.ui.h:60
+msgid "Save address list to file (CTRL+S)"
+msgstr "アドレス一覧をファイルへ保存 (CTRL+S)"
+
+#: ../gui/GameConqueror.ui.h:61
+msgid "Load address list from file (CTRL+O)"
+msgstr "アドレス一覧をファイルから読み込み (CTRL+O)"
+
+#: ../gui/GameConqueror.ui.h:62
+msgid "Remove all entries (CTRL+D)"
+msgstr "全ての項目を削除 (CTRL+D)"
+
+#: ../gui/GameConqueror.ui.h:63
+msgid "Manually add an entry (CTRL+M)"
+msgstr "手動入力 (CTRL+M)"
+
+#: ../gui/GameConqueror.ui.h:64
+msgid ""
+"Copyright (C) 2009-2014 WANG Lu  <coolwanglu@gmail.com>\n"
+"Copyright (C) 2010 Bryan Cain\n"
+"Copyright (C) 2015-2016 Sebastian Parschauer  <s.parschauer@gmx.de>\n"
+"Copyright (C) 2016 Andrea Stacchiotti <andreastacchiotti(a)gmail.com>\n"
+"\n"
+"Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe"
+msgstr ""
+"Copyright (C) 2009-2014 WANG Lu  <coolwanglu@gmail.com>\n"
+"Copyright (C) 2010 Bryan Cain\n"
+"Copyright (C) 2015-2016 Sebastian Parschauer  <s.parschauer@gmx.de>\n"
+"Copyright (C) 2016 Andrea Stacchiotti <andreastacchiotti(a)gmail.com>\n"
+"\n"
+"謝辞: Igor Gnatenko, Mattias Muenster, Zhang Zhe"
+
+#: ../gui/GameConqueror.ui.h:70
+msgid "A graphical frontend of scanmem"
+msgstr "scanmem GUI フロントエンド"
+
+#: ../gui/GameConqueror.ui.h:71
+msgid "Homepage"
+msgstr "ホームページ"
+
+#: ../gui/GameConqueror.ui.h:72
+msgid "Manually add an entry"
+msgstr "手動入力"
+
+#: ../gui/GameConqueror.ui.h:73
+msgid "_Add"
+msgstr "追加(_A)"
+
+#: ../gui/GameConqueror.ui.h:74 ../gui/GameConqueror.py:1442
+msgid "_Close"
+msgstr "閉じる(_C)"
+
+#: ../gui/GameConqueror.ui.h:75 ../gui/GameConqueror.py:1415
+#: ../gui/GameConqueror.py:2065
+msgid "_OK"
+msgstr "OK(_O)"
+
+#: ../gui/GameConqueror.ui.h:76 ../gui/GameConqueror.py:1414
+#: ../gui/GameConqueror.py:1441 ../gui/GameConqueror.py:2064
+msgid "_Cancel"
+msgstr "キャンセル(_C)"
+
+#: ../gui/GameConqueror.ui.h:77
+msgid "_User:"
+msgstr "ユーザー(_U):"
+
+#: ../gui/GameConqueror.ui.h:78
+msgid "_Process:"
+msgstr "プロセス(_P):"
+
+#: ../gui/GameConqueror.ui.h:79
+msgid "Filter"
+msgstr "フィルタ"
+
+#: ../gui/GameConqueror.ui.h:80
+msgid "Applications"
+msgstr "アプリケーション"
+
+#: ../gui/GameConqueror.ui.h:81
+msgid "Processes"
+msgstr "プロセス"
+
+#: ../gui/GameConqueror.ui.h:82
+msgid "Theme"
+msgstr "テーマ"
+
+#: ../gui/GameConqueror.ui.h:83
+msgid "System"
+msgstr "システム"
+
+#: ../gui/GameConqueror.ui.h:84
+msgid "Dark"
+msgstr "ダーク"
+
+#: ../gui/GameConqueror.ui.h:85
+msgid "Light"
+msgstr "ライト"
+
+#: ../gui/GameConqueror.ui.h:86
+msgid "Language"
+msgstr "言語"
+
+#: ../gui/GameConqueror.ui.h:87
+msgid "Restart GameConqueror to change the language"
+msgstr "言語を変更するには GameConqueror を再起動してください"
+
+#: ../gui/GameConqueror.ui.h:88
+msgid "Scan result columns"
+msgstr "スキャン結果の列"
+
+#: ../gui/GameConqueror.ui.h:89
+msgid "Move up"
+msgstr "上へ移動"
+
+#: ../gui/GameConqueror.ui.h:90
+msgid "Move down"
+msgstr "下へ移動"
+
+#: ../gui/GameConqueror.ui.h:91
+msgid ""
+"Address and Value are always shown first. Previous is the value during the "
+"last scan."
+msgstr ""
+"アドレスと値は常に先頭に表示されます。「前回」は、最後のスキャン時の値です。"
+
+#: ../gui/GameConqueror.ui.h:92
+msgid "Cheat list columns"
+msgstr "チートリストの列"
+
+#. Value (hex), it is made from the type and the value
+#: ../gui/GameConqueror.ui.h:93 ../gui/GameConqueror.py:517
+msgid "Value (hex)"
+msgstr "値 (16進数)"
+
+#: ../gui/GameConqueror.ui.h:94
+msgid "GameConqueror - Data Types"
+msgstr "GameConqueror - データ型"
+
+#: ../gui/GameConqueror.ui.h:95
+msgid ""
+"Integer types match both signed and unsigned numbers.\n"
+"\n"
+"If you do not know the type, try int32 or float32 first, and then number.\n"
+"\n"
+"Many programs call float32 just \"float\". Here, float searches for float64 "
+"as well."
+msgstr ""
+"整数型は符号付きと符号なしの両方の数値に一致します。\n"
+"\n"
+"型がわからない場合は、まず int32 か float32 を試し、次に number を試してくだ"
+"さい。\n"
+"\n"
+"多くのプログラムでは float32 を単に「float」と呼びます。ここでの float は "
+"float64 も検索します。"
+
+#: ../gui/GameConqueror.ui.h:100
+msgid "GameConqueror - Search Syntax"
+msgstr "GameConqueror - 検索の構文"
+
+#: ../gui/GameConqueror.ui.h:101
 msgid ""
 "Syntax:\n"
 "\n"
@@ -83,15 +439,15 @@ msgid ""
 "\n"
 " For string: enter the string directly"
 msgstr ""
-"Syntax:\n"
+"構文:\n"
 "\n"
 " 数値を検索する場合: \n"
 "<span font_family=\"monospace\">\n"
 " <b>N</b>         N と等しい\n"
 " <b>N..M</b>      二つの数値の間の範囲\n"
 " <b>?</b>         全ての値\n"
-" <b>&gt; or +</b>    前回スキャン時より増加した\n"
-" <b>&lt; or -</b>    前回スキャン時より減少した\n"
+" <b>&gt; または +</b>    前回スキャン時より増加した\n"
+" <b>&lt; または -</b>    前回スキャン時より減少した\n"
 " <b>=</b>         前回スキャン時より変化していない\n"
 " <b>!=</b>        前回スキャン時より変化した\n"
 " <b>&gt; N</b>       N より大きい\n"
@@ -109,309 +465,335 @@ msgstr ""
 " バイト列を検索する場合: 16進表記を用い、1バイトずつ半角スペースで区切ってく"
 "ださい\n"
 " 例: <span font_family=\"monospace\">FE DC BA 98 76 54 32 10</span>\n"
-" <span font_family=\"monospace\">??</span> can be used as a wildcard value\n"
+" <span font_family=\"monospace\">??</span> はワイルドカードとして使用できま"
+"す\n"
 "\n"
 " 文字列を検索する場合: 検索したい文字列をそのまま入力してください"
 
-#: ../gui/GameConqueror.ui.h:37
-#, fuzzy
-msgid "_Value: <span color=\"blue\"><u>?</u></span>"
-msgstr "値: <span color=\"blue\"><u>?</u></span>"
+#: ../gui/GameConqueror.py:150
+msgid "all"
+msgstr "すべて"
 
-#: ../gui/GameConqueror.ui.h:38
-msgid "Enter search value here (CTRL+K/L)"
-msgstr ""
+#: ../gui/GameConqueror.py:150
+msgid "Any number. Searches for all types of int and float"
+msgstr "任意の数値。int と float のすべての型を検索します"
 
-#: ../gui/GameConqueror.ui.h:39
-msgid "Insert value to search for (CTRL+K/L)"
-msgstr ""
+#: ../gui/GameConqueror.py:151
+msgid "integer"
+msgstr "整数"
 
-#: ../gui/GameConqueror.ui.h:40
-msgid "Scan (CTRL+ENTER)"
-msgstr ""
+#: ../gui/GameConqueror.py:151
+msgid "Whole number of any size. Searches for int8, int16, int32 and int64"
+msgstr "任意のサイズの整数。int8、int16、int32、int64 を検索します"
 
-#: ../gui/GameConqueror.ui.h:41
-msgid "Reset (CTRL+R)"
-msgstr ""
+#: ../gui/GameConqueror.py:152
+msgid "byte, char"
+msgstr "バイト、char"
 
-#: ../gui/GameConqueror.ui.h:42
-msgid "Stop scan"
-msgstr ""
+#: ../gui/GameConqueror.py:152
+#, python-format
+msgid "Whole number in 1 byte, %s"
+msgstr "1 バイトの整数、%s"
 
-#: ../gui/GameConqueror.ui.h:43
-msgid "About"
-msgstr ""
+#: ../gui/GameConqueror.py:153
+msgid "2 bytes, short, word"
+msgstr "2 バイト、short、word"
 
-#: ../gui/GameConqueror.ui.h:44
-#, fuzzy
-msgid "Select a process (CTRL+F)"
-msgstr "プロセスを選択してください"
+#: ../gui/GameConqueror.py:153
+#, python-format
+msgid "Whole number in 2 bytes, %s"
+msgstr "2 バイトの整数、%s"
 
-#: ../gui/GameConqueror.ui.h:45 ../gui/GameConqueror.py:928
-msgid "Select a process"
-msgstr "プロセスを選択してください"
+#: ../gui/GameConqueror.py:154
+msgid "4 bytes, int, dword"
+msgstr "4 バイト、int、dword"
 
-#: ../gui/GameConqueror.ui.h:46 ../gui/GameConqueror.py:927
-msgid "No process selected"
-msgstr "プロセスが選択されていません"
+#: ../gui/GameConqueror.py:154
+#, python-format
+msgid "Whole number in 4 bytes, %s. The most common one"
+msgstr "4 バイトの整数、%s。最も一般的です"
 
-#: ../gui/GameConqueror.ui.h:47
-msgid "Specify type of target data"
-msgstr "データ型を指定します"
+#: ../gui/GameConqueror.py:155
+msgid "8 bytes, long long, qword"
+msgstr "8 バイト、long long、qword"
 
-#: ../gui/GameConqueror.ui.h:48
-#, fuzzy
-msgid "Data _Type:"
-msgstr "データ型:"
+#: ../gui/GameConqueror.py:155
+#, python-format
+msgid "Whole number in 8 bytes, %s"
+msgstr "8 バイトの整数、%s"
 
-#: ../gui/GameConqueror.ui.h:49
-msgid ""
-"<b>Basic:</b>      Fastest but may miss some values\n"
-"<b>Normal:</b>  Works for most cases\n"
-"<b>Full:</b>         Never miss values but slowest"
-msgstr ""
-"<b>Basic:</b>      高速ですが、値が存在するにもかかわらず、アドレスを取得でき"
-"ない場合があります\n"
-"<b>Normal:</b>  通常はこれで充分です\n"
-"<b>Full:</b>         値が存在すれば必ずそのアドレスを取得できますが、遅いです"
+#: ../gui/GameConqueror.py:156
+msgid "floating point, decimal"
+msgstr "浮動小数点数、小数"
 
-#: ../gui/GameConqueror.ui.h:52
-#, fuzzy
-msgid "_Search Scope:"
-msgstr "検索範囲:"
+#: ../gui/GameConqueror.py:156
+msgid "Decimal number of any size. Searches for float32 and float64"
+msgstr "任意のサイズの小数。float32 と float64 を検索します"
 
-#: ../gui/GameConqueror.ui.h:53
-#, fuzzy
-msgid "Memory Editor (CTRL+SHIFT+M)"
-msgstr "メモリエディタ"
+#: ../gui/GameConqueror.py:157
+msgid "float, single"
+msgstr "float、single"
 
-#: ../gui/GameConqueror.ui.h:54
-#, fuzzy
-msgid "Save address list to file (CTRL+S)"
-msgstr "アドレス一覧をファイルへ保存"
+#: ../gui/GameConqueror.py:157
+msgid "Decimal number in 4 bytes, with about 7 digits. The most common one"
+msgstr "4 バイトの小数、有効桁数は約 7 桁。最も一般的です"
 
-#: ../gui/GameConqueror.ui.h:55
-#, fuzzy
-msgid "Load address list from file (CTRL+O)"
-msgstr "アドレス一覧をファイルから読み込み"
+#: ../gui/GameConqueror.py:158
+msgid "double"
+msgstr "double"
 
-#: ../gui/GameConqueror.ui.h:56
-#, fuzzy
-msgid "Remove all entries (CTRL+D)"
-msgstr "全ての項目を削除"
+#: ../gui/GameConqueror.py:158
+msgid "Decimal number in 8 bytes, with about 15 digits"
+msgstr "8 バイトの小数、有効桁数は約 15 桁"
 
-#: ../gui/GameConqueror.ui.h:57
-#, fuzzy
-msgid "Manually add an entry (CTRL+M)"
-msgstr "手動入力"
+#: ../gui/GameConqueror.py:159
+msgid "array of bytes, AOB"
+msgstr "バイト配列、AOB"
 
-#: ../gui/GameConqueror.ui.h:58
-msgid ""
-"Copyright (C) 2009-2014 WANG Lu  <coolwanglu@gmail.com>\n"
-"Copyright (C) 2010 Bryan Cain\n"
-"Copyright (C) 2015-2016 Sebastian Parschauer  <s.parschauer@gmx.de>\n"
-"Copyright (C) 2016 Andrea Stacchiotti <andreastacchiotti(a)gmail.com>\n"
-"\n"
-"Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe"
-msgstr ""
+#: ../gui/GameConqueror.py:159
+msgid "Sequence of bytes in hexadecimal notation, e.g. FE DC ?? 98"
+msgstr "16 進表記のバイト列、例: FE DC ?? 98"
 
-#: ../gui/GameConqueror.ui.h:64
-msgid "A graphical frontend of scanmem"
-msgstr "scanmem GUI フロントエンド"
+#: ../gui/GameConqueror.py:160
+msgid "text"
+msgstr "テキスト"
 
-#: ../gui/GameConqueror.ui.h:65
-msgid "Homepage"
-msgstr "ホームページ"
+#: ../gui/GameConqueror.py:160
+msgid "Text in UTF-8 or ASCII. Upper and lower case are different"
+msgstr "UTF-8 または ASCII のテキスト。大文字と小文字は区別されます"
 
-#: ../gui/GameConqueror.ui.h:66
-msgid "Manually add an entry"
-msgstr "手動入力"
+#. names of the scan types, and the search syntax they stand for
+#. each %s is a value input that is needed
+#: ../gui/GameConqueror.py:164
+msgid "Exact Value"
+msgstr "正確な値"
 
-#: ../gui/GameConqueror.ui.h:67
-msgid "_Close"
-msgstr "閉じる(_C)"
+#. can also be any other search syntax
+#: ../gui/GameConqueror.py:165
+msgid "Bigger than..."
+msgstr "次より大きい..."
 
-#: ../gui/GameConqueror.ui.h:68
-msgid "_Add"
-msgstr "追加(_A)"
+#: ../gui/GameConqueror.py:166
+msgid "Smaller than..."
+msgstr "次より小さい..."
 
-#: ../gui/GameConqueror.ui.h:69
-msgid "Memory address of the value"
-msgstr "メモリアドレスを入力します"
+#: ../gui/GameConqueror.py:167
+msgid "Value between..."
+msgstr "次の範囲の値..."
 
-#: ../gui/GameConqueror.ui.h:70
-#, fuzzy
-msgid "Addres_s:"
-msgstr "アドレス:"
+#: ../gui/GameConqueror.py:168
+msgid "Unknown initial value"
+msgstr "不明な初期値"
 
-#: ../gui/GameConqueror.ui.h:71
-msgid "Give a brief description of the value"
-msgstr "変数の簡単な説明を入力します"
+#: ../gui/GameConqueror.py:169
+msgid "Increased value"
+msgstr "増加した値"
 
-#: ../gui/GameConqueror.ui.h:72
-#, fuzzy
-msgid "_Description:"
-msgstr "概要:"
+#: ../gui/GameConqueror.py:170
+msgid "Increased value by ..."
+msgstr "次の分だけ増加した値..."
 
-#: ../gui/GameConqueror.ui.h:73
-#, fuzzy
-msgid "_Type:"
-msgstr "データ型:"
+#: ../gui/GameConqueror.py:171
+msgid "Decreased value"
+msgstr "減少した値"
 
-#: ../gui/GameConqueror.ui.h:74
-msgid "Specify data length (string/bytearray only)"
-msgstr ""
+#: ../gui/GameConqueror.py:172
+msgid "Decreased value by ..."
+msgstr "次の分だけ減少した値..."
 
-#: ../gui/GameConqueror.ui.h:75
-msgid "_Length:"
-msgstr ""
+#: ../gui/GameConqueror.py:173
+msgid "Changed value"
+msgstr "変化した値"
 
-#: ../gui/GameConqueror.ui.h:76
-#, fuzzy
-msgid "Type to search for a process"
-msgstr "Ctrl+Fキーでプロセスを検索できます"
+#: ../gui/GameConqueror.py:174
+msgid "Unchanged value"
+msgstr "変化していない値"
 
-#: ../gui/GameConqueror.ui.h:77
-msgid "_OK"
-msgstr "OK(_O)"
+#: ../gui/GameConqueror.py:175
+msgid "Ignore value"
+msgstr "値を無視"
 
-#: ../gui/GameConqueror.ui.h:78
-msgid "_Cancel"
-msgstr "キャンセル(_C)"
-
-#: ../gui/GameConqueror.ui.h:79
-#, fuzzy
-msgid "_User:"
-msgstr "ユーザー:"
-
-#: ../gui/GameConqueror.ui.h:80
-#, fuzzy
-msgid "_Process:"
-msgstr "プロセス:"
-
-#: ../gui/GameConqueror.ui.h:81
-msgid "Filter"
-msgstr "フィルタ"
-
-#: ../gui/GameConqueror.py:72
+#: ../gui/GameConqueror.py:192
 msgid "Basic"
-msgstr ""
+msgstr "基本"
 
-#: ../gui/GameConqueror.py:72
+#: ../gui/GameConqueror.py:192
 msgid "Normal"
-msgstr ""
+msgstr "標準"
 
-#: ../gui/GameConqueror.py:72
+#: ../gui/GameConqueror.py:192
+msgid "Writable"
+msgstr "書き込み可能"
+
+#: ../gui/GameConqueror.py:192
 msgid "Full"
+msgstr "完全"
+
+#: ../gui/GameConqueror.py:196
+msgid "Scans the writable memory of the heap, stack, and executable"
+msgstr "ヒープ、スタック、実行ファイルの書き込み可能なメモリをスキャンします"
+
+#: ../gui/GameConqueror.py:197
+msgid "Scans the same memory as Basic plus writable memory without a file"
 msgstr ""
+"「基本」の範囲に加え、ファイルに属さない書き込み可能なメモリをスキャンします"
+
+#: ../gui/GameConqueror.py:198
+msgid "Scans all writable memory including that of shared libraries"
+msgstr "共有ライブラリを含む、書き込み可能なすべてのメモリをスキャンします"
+
+#: ../gui/GameConqueror.py:199
+msgid "Scans all readable memory including code and read-only data"
+msgstr ""
+"コードや読み取り専用データを含む、読み取り可能なすべてのメモリをスキャンしま"
+"す"
+
+#: ../gui/GameConqueror.py:320
+msgid "System language"
+msgstr "システムの言語"
+
+#. init result columns, the shown ones first
+#: ../gui/GameConqueror.py:329
+msgid "Offset"
+msgstr "オフセット"
+
+#: ../gui/GameConqueror.py:329
+msgid "Region Type"
+msgstr "領域の種類"
+
+#: ../gui/GameConqueror.py:330
+msgid "Previous"
+msgstr "前回"
 
 #. init columns
 #. Address
-#: ../gui/GameConqueror.py:180 ../gui/GameConqueror.py:234
+#. a translation may have wide characters, so it is not a part of the header text
+#: ../gui/GameConqueror.py:455 ../gui/GameConqueror.py:500
+#: ../gui/GameConqueror.py:2047 ../gui/codeview.py:70 ../gui/codeview.py:75
+#: ../gui/codeview.py:79 ../gui/hexview.py:122
 msgid "Address"
 msgstr "アドレス"
 
 #. Value
-#: ../gui/GameConqueror.py:184 ../gui/GameConqueror.py:251
+#: ../gui/GameConqueror.py:459 ../gui/GameConqueror.py:527
 msgid "Value"
 msgstr "値"
 
-#: ../gui/GameConqueror.py:188
-msgid "Offset"
-msgstr "オフセット"
-
-#: ../gui/GameConqueror.py:192
-msgid "Region Type"
-msgstr "地域のタイプ"
-
 #. Lock
-#: ../gui/GameConqueror.py:217
+#: ../gui/GameConqueror.py:483
 msgid "Lock"
 msgstr "ロック"
 
 #. Description
-#: ../gui/GameConqueror.py:226
+#: ../gui/GameConqueror.py:492 ../gui/GameConqueror.py:957
 msgid "Description"
 msgstr "概要"
 
 #. Type
-#: ../gui/GameConqueror.py:239
+#: ../gui/GameConqueror.py:505 ../gui/GameConqueror.py:2050
 msgid "Type"
 msgstr "型"
 
-#. second col
-#: ../gui/GameConqueror.py:276
-msgid "User"
-msgstr "ユーザー"
-
-#. third col
-#: ../gui/GameConqueror.py:281
-msgid "Process"
-msgstr "プロセス"
-
-#: ../gui/GameConqueror.py:312
-msgid "Add to cheat list"
-msgstr "チートリストに追加"
-
-#: ../gui/GameConqueror.py:313 ../gui/GameConqueror.py:320
+#: ../gui/GameConqueror.py:582 ../gui/GameConqueror.py:589
 msgid "Browse this address"
 msgstr "このアドレスのメモリ内容を表示"
 
-#: ../gui/GameConqueror.py:314
+#: ../gui/GameConqueror.py:583
 msgid "Scan for this address"
 msgstr "このアドレスを指すポインタをスキャン"
 
-#: ../gui/GameConqueror.py:315
-#, fuzzy
+#: ../gui/GameConqueror.py:584
 msgid "Remove this match"
-msgstr "この項目を削除"
+msgstr "この結果を削除"
 
-#: ../gui/GameConqueror.py:321
+#: ../gui/GameConqueror.py:590
 msgid "Copy address"
 msgstr "アドレスをコピー"
 
-#: ../gui/GameConqueror.py:322
+#: ../gui/GameConqueror.py:591
 msgid "Remove this entry"
 msgstr "この項目を削除"
 
-#: ../gui/GameConqueror.py:349 ../gui/GameConqueror.py:537
-#: ../gui/GameConqueror.py:1001
+#. the tab it was opened for
+#: ../gui/GameConqueror.py:597 ../gui/GameConqueror.py:1413
+msgid "Rename tab"
+msgstr "タブの名前を変更"
+
+#: ../gui/GameConqueror.py:598 ../gui/GameConqueror.py:1375
+msgid "Close tab"
+msgstr "タブを閉じる"
+
+#: ../gui/GameConqueror.py:651 ../gui/GameConqueror.py:771
+#: ../gui/GameConqueror.py:1021 ../gui/GameConqueror.py:2091
 msgid "Please select a process"
 msgstr "プロセスを選択してください"
 
-#: ../gui/GameConqueror.py:362
+#: ../gui/GameConqueror.py:663
 msgid "Invalid address"
 msgstr "無効なアドレスです"
 
-#: ../gui/GameConqueror.py:372
-msgid "Please enter a valid address."
-msgstr "有効なメモリアドレスを入力してください."
-
-#: ../gui/GameConqueror.py:376 ../gui/GameConqueror.py:897
-msgid "No Description"
-msgstr "説明なし"
-
-#: ../gui/GameConqueror.py:405
+#: ../gui/GameConqueror.py:710
 msgid "Open.."
 msgstr "開く.."
 
-#: ../gui/GameConqueror.py:425
+#: ../gui/GameConqueror.py:730
 msgid "Save.."
 msgstr "保存.."
 
-#: ../gui/GameConqueror.py:530
-msgid "<unknown>"
-msgstr ""
+#: ../gui/GameConqueror.py:957
+msgid "Data type"
+msgstr "データ型"
 
-#: ../gui/GameConqueror.py:578 ../gui/GameConqueror.py:878
-msgid "Cannot read memory"
-msgstr "メモリを読み込めません"
+#: ../gui/GameConqueror.py:957
+msgid "Other names"
+msgstr "別名"
 
-#: ../gui/GameConqueror.py:834
+#. from the lowest signed to the highest unsigned number
+#: ../gui/GameConqueror.py:963
+#, python-format
+msgid "%s to %s"
+msgstr "%s ～ %s"
+
+#: ../gui/GameConqueror.py:1341
+#, python-format
+msgid "Cannot save the settings: %s"
+msgstr "設定を保存できません: %s"
+
+#: ../gui/GameConqueror.py:1357
+#, python-format
+msgid "Scan %d"
+msgstr "スキャン %d"
+
+#: ../gui/GameConqueror.py:1420
+msgid "Tab name:"
+msgstr "タブ名:"
+
+#: ../gui/GameConqueror.py:1440
+#, python-format
+msgid "Close \"%s\"? Its matches will be lost."
+msgstr "「%s」を閉じますか？結果は失われます。"
+
+#: ../gui/GameConqueror.py:1561 ../gui/misc.py:192
+#, python-format
+msgid "%s is too bulky for %s"
+msgstr "%s は %s で表現できる範囲を超えています"
+
+#: ../gui/GameConqueror.py:1569 ../gui/misc.py:80 ../gui/misc.py:86
+#: ../gui/misc.py:153 ../gui/misc.py:160 ../gui/misc.py:168
+#, python-format
+msgid "Bad value: %s"
+msgstr "無効な値: %s"
+
+#: ../gui/GameConqueror.py:1571
+#, python-format
+msgid "Number of bytes that must be entered: %d"
+msgstr "入力が必要なバイト数: %d"
+
+#: ../gui/GameConqueror.py:1577
 msgid "Unknown architecture, you may report to developers"
 msgstr "未知のアーキテクチャです。必要であれば開発者に報告してください。"
 
-#: ../gui/GameConqueror.py:846 ../gui/GameConqueror.py:929
+#: ../gui/GameConqueror.py:1600 ../gui/GameConqueror.py:1831
 msgid ""
 "Cannot retrieve memory maps of that process, maybe it has exited (crashed), "
 "or you don't have enough privileges"
@@ -420,26 +802,99 @@ msgstr ""
 "したか、この操作に必要な権限がない可能性があります。"
 
 #. not readable
-#: ../gui/GameConqueror.py:857
+#: ../gui/GameConqueror.py:1611
 #, python-format
 msgid "Address %x is not readable"
 msgstr "アドレス %x を読み込めません"
 
-#: ../gui/GameConqueror.py:860
+#: ../gui/GameConqueror.py:1614
 #, python-format
 msgid "Address %x is not valid"
 msgstr "アドレス %x は無効です"
 
-#: ../gui/GameConqueror.py:869
+#: ../gui/GameConqueror.py:1623
 msgid "Cannot find a readable region"
 msgstr "読み込み可能なメモリ範囲が見つかりません"
 
-#: ../gui/GameConqueror.py:1061
-#, python-format
-msgid "Found: %d"
-msgstr "%d 件見つかりました"
+#: ../gui/GameConqueror.py:1628
+msgid "Cannot read memory"
+msgstr "メモリを読み込めません"
 
-#: ../gui/GameConqueror.py:1177
+#: ../gui/GameConqueror.py:1712
+msgid "Please enter a valid address."
+msgstr "有効なメモリアドレスを入力してください."
+
+#: ../gui/GameConqueror.py:1715 ../gui/GameConqueror.py:1733
+msgid "No Description"
+msgstr "説明なし"
+
+#: ../gui/GameConqueror.py:1745
+msgid "Process"
+msgstr "プロセス"
+
+#: ../gui/GameConqueror.py:1760
+msgid "User"
+msgstr "ユーザー"
+
+#: ../gui/GameConqueror.py:1969
+msgid "The start address is above the stop address."
+msgstr "開始アドレスが終了アドレスより大きくなっています。"
+
+#: ../gui/GameConqueror.py:1992
+#, python-format
+msgid "Regions: %s (%s)"
+msgstr "領域: %s (%s)"
+
+#: ../gui/GameConqueror.py:1996
+msgid "Invalid range"
+msgstr "無効な範囲"
+
+#: ../gui/GameConqueror.py:2028
+msgid "Not readable"
+msgstr "読み込み不可"
+
+#: ../gui/GameConqueror.py:2048
+msgid "Size"
+msgstr "サイズ"
+
+#: ../gui/GameConqueror.py:2051
+msgid "Access"
+msgstr "アクセス"
+
+#: ../gui/GameConqueror.py:2052
+msgid "Status"
+msgstr "状態"
+
+#: ../gui/GameConqueror.py:2053
+msgid "File"
+msgstr "ファイル"
+
+#: ../gui/GameConqueror.py:2062
+msgid "Choose region"
+msgstr "領域を選択"
+
+#: ../gui/GameConqueror.py:2071
+msgid ""
+"These are the regions of the current search scope. If you select several of "
+"them, the range goes from the first one to the last one."
+msgstr ""
+"現在の検索範囲に含まれる領域です。複数選択すると、最初の領域から最後の領域ま"
+"でが範囲になります。"
+
+#: ../gui/GameConqueror.py:2114
+msgid ""
+"There is no memory to scan. Check the search scope, the address range, and "
+"whether the process is still running."
+msgstr ""
+"スキャンするメモリがありません。検索範囲、アドレス範囲、プロセスが実行中かど"
+"うかを確認してください。"
+
+#: ../gui/GameConqueror.py:2172
+#, python-format
+msgid "Found: %s"
+msgstr "%s 件見つかりました"
+
+#: ../gui/GameConqueror.py:2320
 msgid ""
 "Version of scanmem mismatched, you may encounter problems. Please make sure "
 "you are using the same version of GameConqueror as scanmem."
@@ -448,54 +903,63 @@ msgstr ""
 "scanmem 本体と同じバージョンの Game Conqueror を使用しているか確認してくださ"
 "い。"
 
-#: ../gui/GameConqueror.py:1183
+#: ../gui/GameConqueror.py:2326
 msgid "A GUI for scanmem, a game hacking tool"
-msgstr ""
+msgstr "ゲーム向けプロセスメモリエディタ scanmem の GUI"
 
-#: ../gui/GameConqueror.py:1184
+#: ../gui/GameConqueror.py:2327
 msgid "Report bugs to "
-msgstr ""
+msgstr "バグの報告先: "
 
-#: ../gui/GameConqueror.py:1186
+#: ../gui/GameConqueror.py:2329
 msgid "prefill the search box"
-msgstr ""
+msgstr "検索欄にあらかじめ値を入力します"
 
-#: ../gui/GameConqueror.py:1188
+#: ../gui/GameConqueror.py:2331
 msgid "PID of the process"
-msgstr ""
+msgstr "プロセスの PID"
 
-#: ../gui/misc.py:33
+#: ../gui/codeview.py:71
+msgid "Bytes"
+msgstr "バイト"
+
+#: ../gui/codeview.py:72
+msgid "Opcode"
+msgstr "オペコード"
+
+#: ../gui/codeview.py:73
+msgid "Comment"
+msgstr "コメント"
+
+#: ../gui/codeview.py:101
+msgid "Install the library capstone (version 4 or 5) to see the opcodes."
+msgstr ""
+"オペコードを表示するには、ライブラリ capstone (バージョン 4 または 5) をイン"
+"ストールしてください。"
+
+#: ../gui/misc.py:62 ../gui/misc.py:134 ../gui/misc.py:140
 msgid "No value provided"
 msgstr "値が入力されていません"
 
-#: ../gui/misc.py:43 ../gui/misc.py:49 ../gui/misc.py:104
-#, python-format
-msgid "Bad value: %s"
-msgstr "無効な値: %s"
-
-#: ../gui/misc.py:65
+#: ../gui/misc.py:94
 #, python-format
 msgid "Command \"%s\" is not valid for the first scan"
 msgstr "演算子 \"%s\" は初回スキャン時には利用できません"
 
-#: ../gui/misc.py:112
+#: ../gui/misc.py:186
 #, python-format
 msgid "%s is not an integer"
 msgstr "%s は整数ではありません"
 
-#: ../gui/misc.py:118
-#, python-format
-msgid "%s is too bulky for %s"
-msgstr "%s は %s で表現できる範囲を超えています"
-
-#: ../gui/misc.py:138
+#: ../gui/misc.py:212
 #, python-format
 msgid "Cannot locate item: %s"
 msgstr "%s という項目は見つかりません"
 
-#: ../gui/org.scanmem.gameconqueror.desktop.in.h:1 ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:1
+#: ../gui/org.scanmem.gameconqueror.desktop.in.h:1
+#: ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:1
 msgid "Game Conqueror"
-msgstr ""
+msgstr "Game Conqueror"
 
 #: ../gui/org.scanmem.gameconqueror.desktop.in.h:2
 msgid "A game hacking tool. A GUI front-end for scanmem."
@@ -503,11 +967,11 @@ msgstr "ゲーム向けプロセスメモリエディタ(scanmem GUI フロン�
 
 #: ../gui/org.freedesktop.gameconqueror.policy.in.in.h:1
 msgid "Run Game Conqueror"
-msgstr ""
+msgstr "Game Conqueror の実行"
 
 #: ../gui/org.freedesktop.gameconqueror.policy.in.in.h:2
 msgid "Authentication is required to run Game Conqueror"
-msgstr ""
+msgstr "Game Conqueror を実行するには認証が必要です"
 
 #: ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:2
 msgid "Game hacking tool. GUI front-end for scanmem."
@@ -522,25 +986,42 @@ msgid ""
 "GameConqueror aims to provide a CheatEngine-alike interface for scanmem, "
 "it's user-friendly and easy to use."
 msgstr ""
+"scanmem は、実行中のプロセス内にある変数のアドレスを特定するための、シンプル"
+"な対話型デバッグツールです。侵害されたマシン上の悪意あるプロセスの解析や改"
+"変、リバースエンジニアリング、あるいはビデオゲームでチートを行うためのアドレ"
+"ス探索ツールとして利用できます。GameConqueror は、CheatEngine に似た、親しみ"
+"やすく使いやすいインターフェースを scanmem に提供することを目指しています。"
 
 #: ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:4
 msgid "Features:"
-msgstr ""
+msgstr "機能:"
 
 #: ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:5
 msgid "Locking on multiple variables"
-msgstr ""
+msgstr "複数の変数の値を固定"
 
 #: ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:6
 msgid "Memory Viewer/Editor"
-msgstr "メモリエディタ"
+msgstr "メモリビューア/エディタ"
 
 #: ../gui/org.scanmem.gameconqueror.metainfo.xml.in.h:7
 msgid "... many to be done"
-msgstr ""
+msgstr "... 今後さらに追加予定"
 
-#~ msgid "Scan"
-#~ msgstr "スキャン"
+#~ msgid "_Refresh (CTRL+R)"
+#~ msgstr "更新 (CTRL+R)"
 
-#~ msgid "Reset"
-#~ msgstr "リセット"
+#~ msgid "Memory editor configuration"
+#~ msgstr "メモリエディタの設定"
+
+#~ msgid "_Save"
+#~ msgstr "保存(_S)"
+
+#~ msgid "Enter address to view"
+#~ msgstr "表示するアドレスを入力"
+
+#~ msgid "<unknown>"
+#~ msgstr "<不明>"
+
+#~ msgid "Type to search for a process"
+#~ msgstr "入力してプロセスを検索"

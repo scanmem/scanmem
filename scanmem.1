@@ -274,6 +274,11 @@ the start address.
 .TP
 .BI option " name value
 Change options at runtime. E.g. the scan data type can be changed.
+The options
+.IR region_scan_start " and " region_scan_stop
+limit the scan to a range of hexadecimal addresses. Both addresses are included.
+The range takes effect after the next
+.BR reset .
 See `help option` for all possible names/values.
 
 .TP

@@ -44,7 +44,8 @@
 
 const char *region_type_names[] = REGION_TYPE_NAMES;
 
-bool sm_readmaps(pid_t target, list_t *regions, region_scan_level_t region_scan_level)
+bool sm_readmaps(pid_t target, list_t *regions, region_scan_level_t region_scan_level,
+                 unsigned long range_start, unsigned long range_stop)
 {
     FILE *maps;
     char name[128], *line = NULL;
@@ -220,6 +221,16 @@ bool sm_readmaps(pid_t target, list_t *regions, region_scan_level_t region_scan_
                 }
 
                 if (!useful)
+                    continue;
+
+                /* limit the region to the address range */
+                if (start > range_stop || end - 1 < range_start)
+                    continue;
+                if (start < range_start)
+                    start = range_start;
+                if (end - 1 > range_stop)
+                    end = range_stop + 1;
+                if (start >= end) /* the range is reversed */
                     continue;
 
                 /* allocate a new region structure */

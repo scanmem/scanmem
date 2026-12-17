@@ -1,6 +1,10 @@
 ACLOCAL_AMFLAGS = -I m4
 
-SUBDIRS = test
+# `make dist` needs the GUI to be configured, so have `make distcheck` do that too
+AM_DISTCHECK_CONFIGURE_FLAGS = --enable-gui
+
+# build the library before the test that links to it
+SUBDIRS = . test
 
 if ENABLE_GUI
   SUBDIRS += po gui
@@ -30,6 +34,7 @@ libscanmem_la_include_HEADERS = commands.h \
     value.h
 
 libscanmem_la_SOURCES = commands.c \
+    endianness.h \
     ptrace.c \
     handlers.h \
     handlers.c \
@@ -37,8 +42,13 @@ libscanmem_la_SOURCES = commands.c \
     interrupt.c \
     licence.h \
     maps.c \
+    matchpack.h \
+    matchpack.c \
     scanmem.c \
+    scanfilter.h \
+    scanfilter.c \
     scanroutines.c \
+    session.h \
     sets.h \
     sets.c \
     targetmem.c \
@@ -49,9 +59,9 @@ if !HAVE_GETLINE
       getline.c
 endif
 
-libscanmem_la_LIBADD = libutil.la
+libscanmem_la_LIBADD = libutil.la $(LZ4_LIBS)
 
-libscanmem_la_LDFLAGS = -version-info 1:0:0 \
+libscanmem_la_LDFLAGS = -version-info 2:0:1 \
                         -export-symbols-regex '^sm_'
 
 # scanmem CLI

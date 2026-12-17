@@ -57,8 +57,10 @@
 
 #include "common.h"
 #include "value.h"
+#include "scanfilter.h"
 #include "scanroutines.h"
 #include "scanmem.h"
+#include "session.h"
 #include "show_message.h"
 #include "targetmem.h"
 #include "interrupt.h"
@@ -66,12 +68,14 @@
 /* progress handling */
 #define NUM_DOTS (10)
 #define NUM_SAMPLES (100)
-#define MAX_PROGRESS (1.0)  /* 100% */
 #if (!NUM_DOTS || !NUM_SAMPLES || NUM_SAMPLES % NUM_DOTS != 0)
 #error Invalid NUM_DOTS to NUM_SAMPLES proportion!
 #endif
 #define SAMPLES_PER_DOT (NUM_SAMPLES / NUM_DOTS)
 #define PROGRESS_PER_SAMPLE (MAX_PROGRESS / NUM_SAMPLES)
+
+/* The most addresses to scan without the filter before it is tried again */
+#define MAX_FILTER_INTERVAL (256)
 
 /* ptrace peek buffer, used by peekdata() as a mirror of the process memory.
  * Max size is the maximum allowed rounded VLT scan length, aka UINT16_MAX,
@@ -82,6 +86,8 @@
 # define PEEKDATA_CHUNK sizeof(long)
 #endif
 #define MAX_PEEKBUF_SIZE ((1<<16) + PEEKDATA_CHUNK)
+/* The most to read at once, if it is known that the memory after it is needed too */
+#define MAX_READ_AHEAD (1<<15)
 static struct {
     uint8_t cache[MAX_PEEKBUF_SIZE];  /* read from ptrace()  */
     unsigned size;              /* amount of valid memory stored (in bytes) */
@@ -348,6 +354,26 @@ extern inline bool sm_peekdata(const void *addr, uint16_t length, const mem64_t 
     return true;
 }
 
+/* Like sm_peekdata(), for a scan which will go through `total` bytes from `addr` on.
+ * If less than `length` of them are in the cache, it gets as many as possible with a
+ * single system call. `length` has to be at most `total`. */
+static inline bool peek_ahead(const char *addr, uint16_t length, size_t total,
+                              const mem64_t **result_ptr, size_t *memlength)
+{
+    if (addr < peekbuf.base || addr + length > peekbuf.base + peekbuf.size) {
+        /* round up to the nearest PEEKDATA_CHUNK multiple */
+        size_t size = PEEKDATA_CHUNK * (1 + (MIN(total, MAX_READ_AHEAD) - 1) / PEEKDATA_CHUNK);
+
+        peekbuf.base = addr;
+        peekbuf.size = readmemory(peekbuf.cache, addr, size);
+        if (peekbuf.size < length)
+            return false;
+    }
+    *result_ptr = (const mem64_t *)&peekbuf.cache[addr - peekbuf.base];
+    *memlength = peekbuf.base + peekbuf.size - addr;
+    return true;
+}
+
 static inline void print_a_dot(void)
 {
     fprintf(stderr, ".");
@@ -370,6 +396,46 @@ static inline uint16_t flags_to_memlength(scan_data_type_t scan_data_type, match
             else    /* it can't be a variable of any size */ return 0;
             break;
     }
+}
+
+/* Give up on a scan which has already attached to the target.
+ * If undo is on, this brings back the matches from before the scan. */
+static bool abort_scan(globals_t *vars)
+{
+    ENDINTERRUPTABLE();
+    undo_pop(vars);
+    sm_detach(vars->target);
+    return false;
+}
+
+/* Allocate the array for the results of a scan which reads from `old`.
+ *
+ * The scan goes through both at the same time. It was 40% slower on an AMD Zen 4
+ * CPU if their distance was a multiple of 512 MiB, probably because the addresses
+ * look the same to its cache. Large allocations do end up like that sometimes, so
+ * get another place then. */
+static matches_and_old_values_array *
+allocate_next_array(const matches_and_old_values_array *old, size_t max_bytes)
+{
+    const uintptr_t distance_mask = ((uintptr_t)1 << 26) - ((uintptr_t)1 << 12);
+    matches_and_old_values_array *array = malloc(max_bytes);
+
+    if (array && (((uintptr_t)array ^ (uintptr_t)old) & distance_mask) == 0) {
+        /* A different size such that it does not end up at the same distance again.
+           What is not used does not take up memory. */
+        matches_and_old_values_array *other = malloc(max_bytes + ((size_t)5 << 20));
+
+        if (other) {
+            free(array);
+            array = other;
+        }
+    }
+
+    if (array) {
+        array->bytes_allocated = max_bytes;
+        array->max_needed_bytes = max_bytes;
+    }
+    return array;
 }
 
 /* This is the function that handles when you enter a value (or >, <, =) for the second or later time (i.e. when there's already a list of matches);
@@ -407,6 +473,37 @@ bool sm_checkmatches(globals_t *vars,
     /* for user, just print the first dot */
     print_a_dot();
 
+    /* stop and attach to the target, before changing anything */
+    if (sm_attach(vars->target) == false)
+        return false;
+
+    const bool keep_old_matches = undo_enabled();
+    if (keep_old_matches) {
+        /* Keep the old array for undo and write to a new one of the same size.
+           That is always enough, and only the part in use takes up memory. */
+        const matches_and_old_values_array *old = vars->matches;
+
+        if (undo_push(vars) == false) {
+            show_error("could not allocate undo entry\n");
+            sm_detach(vars->target);
+            return false;
+        }
+        if ((vars->matches = allocate_next_array(old, old->bytes_allocated)) == NULL) {
+            show_error("could not allocate match array\n");
+            return abort_scan(vars);
+        }
+        undo_read_start();
+    }
+
+    scan_filter_t filter;
+    const bool use_filter = scan_filter_init(&filter, vars->options.scan_data_type, match_type,
+                                             uservalue, vars->options.reverse_endianness);
+    change_filter_t change_filter;
+    const bool use_change_filter = change_filter_init(&change_filter, vars->options.scan_data_type,
+                                                      match_type);
+    size_t next_filter_iterator = 0;
+    size_t filter_interval = SCAN_FILTER_BLOCK;
+
     size_t reading_iterator = 0;
     matches_and_old_values_swath *writing_swath_index = vars->matches->swaths;
     writing_swath_index->first_byte_in_child = NULL;
@@ -417,10 +514,6 @@ bool sm_checkmatches(globals_t *vars,
     vars->scan_progress = 0.0;
     vars->stop_flag = false;
 
-    /* stop and attach to the target */
-    if (sm_attach(vars->target) == false)
-        return false;
-
     INTERRUPTABLESCAN();
 
     while (reading_swath.first_byte_in_child) {
@@ -428,6 +521,85 @@ bool sm_checkmatches(globals_t *vars,
         const mem64_t *memory_ptr;
         size_t memlength;
         match_flags checkflags;
+
+        /* Skip what can not match. If there was nothing to skip, wait longer before
+         * the next try, such that the filter costs little if many addresses match. */
+        if (use_filter && reading_iterator >= next_filter_iterator && !required_extra_bytes_to_record) {
+            const size_t min_length = SCAN_FILTER_BLOCK + SCAN_FILTER_LOOKAHEAD;
+            size_t skipped = 0;
+            /* one byte has to be left for the code below */
+            size_t max_skip = reading_swath.number_of_bytes - reading_iterator - 1;
+
+            /* do not miss the next progress sample */
+            if (bytes_at_next_sample > bytes_scanned)
+                max_skip = MIN(max_skip, bytes_at_next_sample - bytes_scanned);
+
+            if (max_skip >= min_length &&
+                sm_peekdata(reading_swath.first_byte_in_child + reading_iterator,
+                            min_length, &memory_ptr, &memlength) &&
+                memlength >= min_length)
+            {
+                skipped = scan_filter_skip(&filter, memory_ptr->bytes,
+                                           MIN(max_skip, memlength - SCAN_FILTER_LOOKAHEAD));
+                reading_iterator += skipped;
+                bytes_scanned += skipped;
+            }
+            filter_interval = skipped ? SCAN_FILTER_BLOCK : MIN(2 * filter_interval, MAX_FILTER_INTERVAL);
+            next_filter_iterator = reading_iterator + filter_interval;
+        }
+
+        /* The same for a comparison with the old values. Where nothing changed, either
+         * nothing matches or everything does, and then the old matches are copied. */
+        if (use_change_filter && reading_iterator >= next_filter_iterator &&
+            (change_filter.result == UNCHANGED_IS_MATCH || !required_extra_bytes_to_record))
+        {
+            const size_t min_length = 2 * SCAN_FILTER_BLOCK;
+            const size_t remaining = reading_swath.number_of_bytes - reading_iterator;
+            /* a number is only known to be unchanged if this many bytes after its first one are */
+            const size_t extra = change_filter.width - 1;
+            size_t run = 0;
+            size_t known = 0;
+
+            if (remaining >= min_length &&
+                peek_ahead(reading_swath.first_byte_in_child + reading_iterator,
+                           min_length, remaining, &memory_ptr, &memlength))
+            {
+                /* one byte has to be left for the code below */
+                size_t max_known = remaining - 1;
+
+                /* do not miss the next progress sample */
+                if (bytes_at_next_sample > bytes_scanned)
+                    max_known = MIN(max_known, bytes_at_next_sample - bytes_scanned);
+
+                run = change_filter_run(&change_filter, memory_ptr->bytes,
+                                        &reading_swath_index->data[reading_iterator],
+                                        MIN(remaining, memlength - CHANGE_FILTER_LOOKAHEAD));
+                if (run > extra)
+                    known = MIN(run - extra, max_known);
+            }
+
+            if (known > 0) {
+                if (change_filter.result == UNCHANGED_IS_MATCH) {
+                    const old_value_and_match_info *matches = &reading_swath_index->data[reading_iterator];
+                    const match_flags last_flags = matches[known - 1].match_info;
+
+                    writing_swath_index = add_elements(&(vars->matches), writing_swath_index,
+                                                       reading_swath.first_byte_in_child + reading_iterator,
+                                                       matches, known);
+                    vars->num_matches += known;
+                    required_extra_bytes_to_record =
+                        flags_to_memlength(vars->options.scan_data_type, last_flags) - 1;
+                }
+                reading_iterator += known;
+                bytes_scanned += known;
+                /* go on right after the byte that ended the run */
+                filter_interval = change_filter.width;
+            }
+            else {
+                filter_interval = MIN(MAX(2 * filter_interval, run + 1), MAX_FILTER_INTERVAL);
+            }
+            next_filter_iterator = reading_iterator + filter_interval;
+        }
 
         match_flags old_flags = reading_swath_index->data[reading_iterator].match_info;
         unsigned int old_length = flags_to_memlength(vars->options.scan_data_type, old_flags);
@@ -454,7 +626,7 @@ bool sm_checkmatches(globals_t *vars,
             assert(match_length <= memlength);
 
             /* Still a candidate. Write data.
-               - We can get away with overwriting in the same array because it is guaranteed to take up the same number of bytes or fewer,
+               - Without undo, we can get away with overwriting in the same array because it is guaranteed to take up the same number of bytes or fewer,
                  and because we copied out the reading swath metadata already.
                - We can get away with assuming that the pointers will stay valid,
                  because as we never add more data to the array than there was before, it will not reallocate. */
@@ -479,6 +651,8 @@ bool sm_checkmatches(globals_t *vars,
             if (LIKELY(--samples_remaining > 0)) {
                 /* for front-end, update percentage */
                 vars->scan_progress += PROGRESS_PER_SAMPLE;
+                if (keep_old_matches)
+                    undo_read_until(&reading_swath_index->data[reading_iterator]);
                 if (UNLIKELY(--samples_to_dot == 0)) {
                     samples_to_dot = SAMPLES_PER_DOT;
                     /* for user, just print a dot */
@@ -501,16 +675,20 @@ bool sm_checkmatches(globals_t *vars,
                 (&reading_swath_index->data[reading_swath.number_of_bytes]);
             reading_swath = *reading_swath_index;
             reading_iterator = 0;
+            next_filter_iterator = 0;
             required_extra_bytes_to_record = 0; /* just in case */
         }
     }
 
     ENDINTERRUPTABLE();
 
+    if (keep_old_matches)
+        undo_read_end();
+
     if (!(vars->matches = null_terminate(vars->matches, writing_swath_index)))
     {
         show_error("memory allocation error while reducing matches-array size\n");
-        return false;
+        return abort_scan(vars);
     }
 
     show_user("ok\n");
@@ -536,6 +714,7 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
     region_t *r;
     unsigned long total_scan_bytes = 0;
     unsigned char *data = NULL;
+    scan_filter_t filter;
 
     if (sm_choose_scanroutine(vars->options.scan_data_type, match_type, uservalue, vars->options.reverse_endianness) == false)
     {
@@ -544,6 +723,14 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
     }
 
     assert(sm_scan_routine);
+
+    const bool use_filter = scan_filter_init(&filter, vars->options.scan_data_type, match_type,
+                                             uservalue, vars->options.reverse_endianness);
+
+    /* A snapshot matches everywhere. The flags only depend on how many bytes are left,
+     * and are the same for all addresses which have at least this many. */
+    const bool is_vlt = vars->options.scan_data_type == BYTEARRAY || vars->options.scan_data_type == STRING;
+    const size_t full_length = is_vlt ? UINT16_MAX : sizeof(uint64_t);
 
     /* stop and attach to the target */
     if (sm_attach(vars->target) == false)
@@ -570,10 +757,18 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
     
     show_debug("allocate array, max size %ld\n", total_size);
 
+    if (undo_enabled() && undo_push(vars) == false)
+    {
+        show_error("could not allocate undo entry\n");
+        ENDINTERRUPTABLE();
+        sm_detach(vars->target);
+        return false;
+    }
+
     if (!(vars->matches = allocate_array(vars->matches, total_size)))
     {
         show_error("could not allocate match array\n");
-        return false;
+        return abort_scan(vars);
     }
     
     writing_swath_index = vars->matches->swaths;
@@ -612,7 +807,7 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
         size_t alloc_size = MIN(r->size, MAX_ALLOC_SIZE);
         if ((data = malloc(alloc_size * sizeof(char))) == NULL) {
             show_error("sorry, there was a memory allocation error.\n");
-            return false;
+            return abort_scan(vars);
         }
 
         /* print a progress meter so user knows we haven't crashed */
@@ -625,6 +820,8 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
         size_t buffer_size = 0;
         void *reg_pos = r->start;
         const uint8_t *buf_pos = NULL;
+        const uint8_t *next_filter_pos = NULL;
+        size_t filter_interval = SCAN_FILTER_BLOCK;
         for ( ; ; memlength--, buffer_size--, reg_pos++, buf_pos++) {
 
             /* check if the buffer is finished (or we just started) */
@@ -652,16 +849,61 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
                     memlength = nread;
                     if ((nread == 0) && (reg_pos == r->start)) {
                         /* Failed on first read, which means region not exist. */
-                        show_warn("reading region %02u failed.\n", regnum);
+                        bool whole_kib = (r->size % 1024 == 0);
+                        r->read_state = REGION_READ_FAILED;
+                        show_warn("reading region %02lu (%#lx, %lu %s, %s) failed.\n", regnum,
+                                  (unsigned long)r->start,
+                                  whole_kib ? r->size / 1024 : r->size, whole_kib ? "KiB" : "bytes",
+                                  r->filename[0] ? r->filename : "unassociated");
                         break;
                     }
                 }
+                r->read_state = REGION_READ_OK;
                 /* If less than `MAX_ALLOC_SIZE` bytes remain, we have all of them
                  * in the buffer, so go all the way.
                  * Otherwise we need to stop at `MAX_BUFFER_SIZE`, so that
                  * the last byte we look at has a full VLT after it */
                 buffer_size = memlength <= MAX_ALLOC_SIZE ? memlength : MAX_BUFFER_SIZE;
                 buf_pos = data;
+                next_filter_pos = data;
+
+                if (match_type == MATCHANY && buffer_size > 1 && memlength > full_length) {
+                    /* Add these without looking at each. The last one is left for the code
+                     * below, because it also has to record the bytes after it. */
+                    size_t count = MIN(buffer_size - 1, memlength - full_length);
+                    match_flags flags = flags_empty;
+
+                    (*sm_scan_routine)((const mem64_t *)buf_pos, memlength, NULL, uservalue, &flags);
+                    writing_swath_index = add_equal_matches(&(vars->matches), writing_swath_index,
+                                                            reg_pos, buf_pos, flags, count);
+                    if (writing_swath_index == NULL) {
+                        show_error("sorry, there was a memory allocation error.\n");
+                        free(data);
+                        return abort_scan(vars);
+                    }
+                    vars->num_matches += count;
+                    memlength -= count;
+                    buffer_size -= count;
+                    reg_pos += count;
+                    buf_pos += count;
+                }
+            }
+
+            /* Skip what can not match. If there was nothing to skip, wait longer before
+             * the next try, such that the filter costs little if many addresses match. */
+            if (use_filter && buf_pos >= next_filter_pos && !required_extra_bytes_to_record) {
+                size_t skipped = 0;
+                if (memlength > SCAN_FILTER_LOOKAHEAD) {
+                    /* one byte has to be left for the code below */
+                    skipped = scan_filter_skip(&filter, buf_pos,
+                                               MIN(buffer_size - 1, memlength - SCAN_FILTER_LOOKAHEAD));
+                    memlength -= skipped;
+                    buffer_size -= skipped;
+                    reg_pos += skipped;
+                    buf_pos += skipped;
+                }
+                filter_interval = skipped ? SCAN_FILTER_BLOCK : MIN(2 * filter_interval, MAX_FILTER_INTERVAL);
+                next_filter_pos = buf_pos + filter_interval;
             }
 
             const mem64_t* memory_ptr = (mem64_t*)buf_pos;
@@ -711,7 +953,7 @@ bool sm_searchregions(globals_t *vars, scan_match_type_t match_type, const userv
     if (!(vars->matches = null_terminate(vars->matches, writing_swath_index)))
     {
         show_error("memory allocation error while reducing matches-array size\n");
-        return false;
+        return abort_scan(vars);
     }
 
     show_info("we currently have %ld matches.\n", vars->num_matches);

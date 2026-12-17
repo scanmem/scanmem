@@ -33,6 +33,13 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
     <property name="step-increment">1</property>
     <property name="page-increment">10</property>
   </object>
+  <object class="GtkAdjustment" id="MemoryEditor_AddLength_Adjustment">
+    <property name="lower">1</property>
+    <property name="upper">1024</property>
+    <property name="value">16</property>
+    <property name="step-increment">1</property>
+    <property name="page-increment">10</property>
+  </object>
   <object class="GtkAdjustment" id="SearchScope_Scale_Adjustment">
     <property name="upper">3</property>
     <property name="step-increment">1</property>
@@ -53,15 +60,20 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
     <property name="can-focus">False</property>
     <property name="icon-name">gtk-edit</property>
   </object>
-  <object class="GtkImage" id="edit_image1">
-    <property name="visible">True</property>
-    <property name="can-focus">False</property>
-    <property name="icon-name">applications-system</property>
-  </object>
   <object class="GtkImage" id="find_image">
     <property name="visible">True</property>
     <property name="can-focus">False</property>
     <property name="icon-name">edit-find</property>
+  </object>
+  <object class="GtkImage" id="datatypehelp_image">
+    <property name="visible">True</property>
+    <property name="can-focus">False</property>
+    <property name="icon-name">dialog-question-symbolic</property>
+  </object>
+  <object class="GtkImage" id="help_image">
+    <property name="visible">True</property>
+    <property name="can-focus">False</property>
+    <property name="icon-name">dialog-question-symbolic</property>
   </object>
   <object class="GtkImage" id="jumpto_image">
     <property name="visible">True</property>
@@ -73,23 +85,22 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
     <property name="can-focus">False</property>
     <property name="icon-name">document-open</property>
   </object>
+  <object class="GtkImage" id="newtab_image">
+    <property name="visible">True</property>
+    <property name="can-focus">False</property>
+    <property name="icon-name">list-add</property>
+  </object>
   <object class="GtkImage" id="refresh_image">
     <property name="visible">True</property>
     <property name="can-focus">False</property>
     <property name="icon-name">view-refresh</property>
   </object>
-  <object class="GtkImage" id="refresh_image2">
-    <property name="visible">True</property>
-    <property name="can-focus">False</property>
-    <property name="stock">gtk-refresh</property>
-  </object>
   <object class="GtkWindow" id="MemoryEditor_Window">
-    <property name="height-request">280</property>
     <property name="can-focus">False</property>
     <property name="title" translatable="yes">GameConqueror - Memory Editor</property>
-    <property name="resizable">False</property>
+    <property name="default-width">777</property>
+    <property name="default-height">668</property>
     <property name="icon">GameConqueror_128x128.png</property>
-    <property name="type-hint">utility</property>
     <signal name="delete-event" handler="hide_window_on_delete_event_cb" swapped="no"/>
     <signal name="key-press-event" handler="memoryeditor_key_press_event_cb" swapped="no"/>
     <child>
@@ -125,7 +136,7 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                 <property name="tooltip-text" translatable="yes">Target address here (CTRL+L)</property>
                 <property name="margin-right">5</property>
                 <property name="activates-default">True</property>
-                <property name="placeholder-text" translatable="yes">Enter address to view</property>
+                <property name="placeholder-text" translatable="yes">Go to address</property>
                 <signal name="activate" handler="MemoryEditor_Handle_Address_cb" swapped="no"/>
                 <accelerator key="l" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
               </object>
@@ -156,25 +167,6 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
               </packing>
             </child>
             <child>
-              <object class="GtkButton" id="MemoryEditor_Refresh_Button">
-                <property name="width-request">28</property>
-                <property name="height-request">28</property>
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="can-default">True</property>
-                <property name="receives-default">True</property>
-                <property name="tooltip-text" translatable="yes">_Refresh (CTRL+R)</property>
-                <property name="image">refresh_image2</property>
-                <signal name="clicked" handler="MemoryEditor_Refresh_Button_clicked_cb" swapped="no"/>
-                <accelerator key="r" signal="activate" modifiers="GDK_CONTROL_MASK"/>
-              </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">True</property>
-                <property name="position">3</property>
-              </packing>
-            </child>
-            <child>
               <object class="GtkAlignment" id="alignment1">
                 <property name="visible">True</property>
                 <property name="can-focus">False</property>
@@ -185,25 +177,43 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
               <packing>
                 <property name="expand">True</property>
                 <property name="fill">True</property>
-                <property name="position">4</property>
+                <property name="position">3</property>
               </packing>
             </child>
             <child>
-              <object class="GtkButton" id="MemoryEditor_Edit">
-                <property name="width-request">32</property>
-                <property name="height-request">32</property>
+              <object class="GtkLabel" id="MemoryEditor_DisplayType_Label">
                 <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="receives-default">True</property>
-                <property name="tooltip-text" translatable="yes">Memory Editor (CTRL+SHIFT+M)</property>
-                <property name="image">edit_image1</property>
-                <signal name="clicked" handler="MemoryEditor_EditView_cb" swapped="no"/>
-                <accelerator key="m" signal="activate" modifiers="GDK_SHIFT_MASK | GDK_CONTROL_MASK"/>
+                <property name="can-focus">False</property>
+                <property name="margin-start">5</property>
+                <property name="margin-end">5</property>
+                <property name="label" translatable="yes">Display:</property>
+                <property name="mnemonic-widget">MemoryEditor_DisplayType_ComboBoxText</property>
               </object>
               <packing>
                 <property name="expand">False</property>
                 <property name="fill">True</property>
-                <property name="position">6</property>
+                <property name="position">4</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkComboBoxText" id="MemoryEditor_DisplayType_ComboBoxText">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="margin-end">5</property>
+                <property name="active">0</property>
+                <items>
+                  <item>byte</item>
+                  <item>float32</item>
+                  <item>float64</item>
+                  <item>int32</item>
+                  <item>int64</item>
+                </items>
+                <signal name="changed" handler="MemoryEditor_DisplayType_changed_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">5</property>
               </packing>
             </child>
           </object>
@@ -213,6 +223,245 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
             <property name="position">0</property>
           </packing>
         </child>
+        <child>
+          <object class="GtkPaned" id="MemoryEditor_Paned">
+            <property name="visible">True</property>
+            <property name="can-focus">True</property>
+            <property name="margin-top">5</property>
+            <property name="orientation">vertical</property>
+            <property name="position">240</property>
+            <property name="wide-handle">True</property>
+            <child>
+              <object class="GtkBox" id="MemoryEditor_Code_Box">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="orientation">vertical</property>
+              </object>
+              <packing>
+                <property name="resize">False</property>
+                <property name="shrink">False</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkBox" id="MemoryEditor_Hex_Box">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="orientation">vertical</property>
+                <child>
+                  <object class="GtkLabel" id="MemoryEditor_Region_Label">
+                    <property name="visible">True</property>
+                    <property name="can-focus">False</property>
+                    <property name="halign">start</property>
+                    <property name="margin-start">4</property>
+                    <property name="margin-end">4</property>
+                    <property name="margin-top">2</property>
+                    <property name="margin-bottom">2</property>
+                    <property name="ellipsize">middle</property>
+                  </object>
+                  <packing>
+                    <property name="expand">False</property>
+                    <property name="fill">True</property>
+                    <property name="position">0</property>
+                  </packing>
+                </child>
+              </object>
+              <packing>
+                <property name="resize">True</property>
+                <property name="shrink">False</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">True</property>
+            <property name="fill">True</property>
+            <property name="position">1</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkGrid" id="MemoryEditor_Add_Grid">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="margin-start">5</property>
+            <property name="margin-end">5</property>
+            <property name="margin-top">5</property>
+            <property name="row-spacing">2</property>
+            <property name="column-spacing">8</property>
+            <child>
+              <object class="GtkLabel" id="MemoryEditor_AddAddress_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="tooltip-text" translatable="yes">Memory address of the value</property>
+                <property name="halign">start</property>
+                <property name="label" translatable="yes">Addres_s:</property>
+                <property name="use-underline">True</property>
+                <property name="mnemonic-widget">MemoryEditor_AddAddress_Input</property>
+              </object>
+              <packing>
+                <property name="left-attach">0</property>
+                <property name="top-attach">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkEntry" id="MemoryEditor_AddAddress_Input">
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="width-chars">16</property>
+                <signal name="activate" handler="MemoryEditor_Add_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="left-attach">0</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="MemoryEditor_AddDescription_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="tooltip-text" translatable="yes">Give a brief description of the value</property>
+                <property name="halign">start</property>
+                <property name="label" translatable="yes">_Description:</property>
+                <property name="use-underline">True</property>
+                <property name="mnemonic-widget">MemoryEditor_AddDescription_Input</property>
+              </object>
+              <packing>
+                <property name="left-attach">1</property>
+                <property name="top-attach">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkEntry" id="MemoryEditor_AddDescription_Input">
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="hexpand">True</property>
+                <signal name="activate" handler="MemoryEditor_Add_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="left-attach">1</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="MemoryEditor_AddType_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="tooltip-text" translatable="yes">Specify type of target data</property>
+                <property name="halign">start</property>
+                <property name="label" translatable="yes">_Type:</property>
+                <property name="use-underline">True</property>
+                <property name="mnemonic-widget">MemoryEditor_AddType_ComboBoxText</property>
+              </object>
+              <packing>
+                <property name="left-attach">2</property>
+                <property name="top-attach">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkComboBoxText" id="MemoryEditor_AddType_ComboBoxText">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <signal name="changed" handler="MemoryEditor_AddType_changed_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="left-attach">2</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="MemoryEditor_AddSigned_CheckButton">
+                <property name="visible">True</property>
+                <property name="label" translatable="yes">S_igned</property>
+                <property name="can-focus">True</property>
+                <property name="receives-default">False</property>
+                <property name="tooltip-text" translatable="yes">The number can be negative</property>
+                <property name="use-underline">True</property>
+                <property name="active">True</property>
+                <property name="draw-indicator">True</property>
+              </object>
+              <packing>
+                <property name="left-attach">3</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="MemoryEditor_AddLength_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="tooltip-text" translatable="yes">Specify data length (string/bytearray only)</property>
+                <property name="halign">start</property>
+                <property name="label" translatable="yes">_Length:</property>
+                <property name="use-underline">True</property>
+                <property name="mnemonic-widget">MemoryEditor_AddLength_SpinButton</property>
+              </object>
+              <packing>
+                <property name="left-attach">4</property>
+                <property name="top-attach">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkSpinButton" id="MemoryEditor_AddLength_SpinButton">
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="width-chars">4</property>
+                <property name="adjustment">MemoryEditor_AddLength_Adjustment</property>
+                <property name="numeric">True</property>
+                <property name="value">16</property>
+                <signal name="activate" handler="MemoryEditor_Add_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="left-attach">4</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkButton" id="MemoryEditor_Add_Button">
+                <property name="visible">True</property>
+                <property name="label" translatable="yes">Add to cheat list</property>
+                <property name="can-focus">True</property>
+                <property name="receives-default">True</property>
+                <signal name="clicked" handler="MemoryEditor_Add_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="left-attach">5</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">2</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkSeparator" id="MemoryEditor_Separator">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="margin-top">5</property>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">3</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkLabel" id="MemoryEditor_Values_Label">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="halign">start</property>
+            <property name="margin-start">5</property>
+            <property name="margin-end">5</property>
+            <property name="margin-top">3</property>
+            <property name="margin-bottom">3</property>
+            <property name="selectable">True</property>
+            <property name="ellipsize">end</property>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">4</property>
+          </packing>
+        </child>
       </object>
     </child>
   </object>
@@ -220,6 +469,11 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
     <property name="visible">True</property>
     <property name="can-focus">False</property>
     <property name="icon-name">document-save</property>
+  </object>
+  <object class="GtkImage" id="settings_image">
+    <property name="visible">True</property>
+    <property name="can-focus">False</property>
+    <property name="icon-name">preferences-system-symbolic</property>
   </object>
   <object class="GtkImage" id="stop_image">
     <property name="visible">True</property>
@@ -231,360 +485,51 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
     <property name="can-focus">False</property>
     <property name="icon-name">computer</property>
   </object>
+  <object class="GtkImage" id="undo_image">
+    <property name="visible">True</property>
+    <property name="can-focus">False</property>
+    <property name="icon-name">edit-undo</property>
+  </object>
   <object class="GtkWindow" id="MainWindow">
     <property name="visible">True</property>
     <property name="can-focus">False</property>
     <property name="title" translatable="yes">GameConqueror</property>
     <property name="window-position">center</property>
-    <property name="default-width">550</property>
-    <property name="default-height">550</property>
+    <property name="default-width">777</property>
+    <property name="default-height">710</property>
     <property name="icon">GameConqueror_128x128.png</property>
     <child>
       <object class="GtkPaned" id="vpaned1">
         <property name="visible">True</property>
         <property name="can-focus">True</property>
         <property name="orientation">vertical</property>
+        <property name="position">463</property>
+        <property name="position-set">True</property>
         <child>
-          <object class="GtkPaned" id="hpaned1">
+          <object class="GtkBox" id="scanBox">
             <property name="visible">True</property>
             <property name="can-focus">False</property>
-            <property name="position">200</property>
-            <property name="position-set">True</property>
+            <property name="orientation">vertical</property>
             <child>
-              <object class="GtkBox" id="resultsBox">
-                <property name="width-request">200</property>
+              <!-- n-columns=4 n-rows=1 -->
+              <object class="GtkGrid" id="headGrid">
                 <property name="visible">True</property>
                 <property name="can-focus">False</property>
-                <property name="orientation">vertical</property>
+                <property name="margin-left">5</property>
+                <property name="margin-right">5</property>
+                <property name="margin-top">5</property>
+                <property name="column-spacing">5</property>
                 <child>
-                  <object class="GtkLabel" id="FoundCount_Label">
-                    <property name="visible">True</property>
-                    <property name="can-focus">False</property>
-                    <property name="halign">start</property>
-                    <property name="margin-left">5</property>
-                    <property name="margin-top">2</property>
-                    <property name="margin-bottom">2</property>
-                    <property name="label" translatable="yes">Found: 0</property>
-                  </object>
-                  <packing>
-                    <property name="expand">False</property>
-                    <property name="fill">False</property>
-                    <property name="position">0</property>
-                  </packing>
-                </child>
-                <child>
-                  <object class="GtkScrolledWindow" id="scrolledwindow2">
+                  <object class="GtkButton" id="Settings_Button">
+                    <property name="width-request">32</property>
+                    <property name="height-request">32</property>
                     <property name="visible">True</property>
                     <property name="can-focus">True</property>
-                    <child>
-                      <object class="GtkTreeView" id="ScanResult_TreeView">
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="rubber-banding">True</property>
-                        <signal name="button-press-event" handler="ScanResult_TreeView_button_press_event_cb" swapped="no"/>
-                        <signal name="key-press-event" handler="ScanResult_TreeView_key_press_event_cb" swapped="no"/>
-                        <signal name="popup-menu" handler="ScanResult_TreeView_popup_menu_cb" swapped="no"/>
-                        <child internal-child="selection">
-                          <object class="GtkTreeSelection" id="ScanResult_TreeSelection">
-                            <property name="mode">multiple</property>
-                          </object>
-                        </child>
-                      </object>
-                    </child>
-                  </object>
-                  <packing>
-                    <property name="expand">True</property>
-                    <property name="fill">True</property>
-                    <property name="position">1</property>
-                  </packing>
-                </child>
-              </object>
-              <packing>
-                <property name="resize">True</property>
-                <property name="shrink">False</property>
-              </packing>
-            </child>
-            <child>
-              <!-- n-columns=3 n-rows=4 -->
-              <object class="GtkGrid" id="mainGrid">
-                <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <property name="border-width">5</property>
-                <property name="row-spacing">5</property>
-                <child>
-                  <!-- n-columns=4 n-rows=3 -->
-                  <object class="GtkGrid" id="searchGrid">
-                    <property name="visible">True</property>
-                    <property name="can-focus">False</property>
-                    <child>
-                      <object class="GtkLabel" id="helpLabel">
-                        <property name="visible">True</property>
-                        <property name="can-focus">False</property>
-                        <property name="tooltip-markup" translatable="yes">Syntax:
-
- For numeric types:
-&lt;span font_family="monospace"&gt;
- &lt;b&gt;N&lt;/b&gt;         Exactly this number
- &lt;b&gt;N..M&lt;/b&gt;      Range between two numbers
- &lt;b&gt;?&lt;/b&gt;         Unknown initial value
- &lt;b&gt;&amp;gt; or +&lt;/b&gt;    Increased values
- &lt;b&gt;&amp;lt; or -&lt;/b&gt;    Decreased values
- &lt;b&gt;=&lt;/b&gt;         Unchanged values
- &lt;b&gt;!=&lt;/b&gt;        Changed values
- &lt;b&gt;&amp;gt; N&lt;/b&gt;       Greater than N
- &lt;b&gt;&amp;lt; N&lt;/b&gt;       Less than N
- &lt;b&gt;+ N&lt;/b&gt;       Increased by N
- &lt;b&gt;- N&lt;/b&gt;       Decreased by N
- &lt;b&gt;!= N&lt;/b&gt;      Other than N
-&lt;/span&gt;
- where N could be a number of a simple math expression embraced by (), e.g.
-&lt;span font_family="monospace"&gt; 12
- 0x34
- 5.67
- (- 8 * 9)&lt;/span&gt;
-
- For bytearray: use 2-char hexadecimal notation for each byte, separated by spaces
- e.g. &lt;span font_family="monospace"&gt;FE DC BA 98 76 54 32 10&lt;/span&gt;
- &lt;span font_family="monospace"&gt;??&lt;/span&gt; can be used as a wildcard value
-
- For string: enter the string directly</property>
-                        <property name="label" translatable="yes">_Value: &lt;span color="blue"&gt;&lt;u&gt;?&lt;/u&gt;&lt;/span&gt;</property>
-                        <property name="use-markup">True</property>
-                        <property name="use-underline">True</property>
-                        <property name="mnemonic-widget">Value_Input</property>
-                        <property name="single-line-mode">True</property>
-                      </object>
-                      <packing>
-                        <property name="left-attach">0</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkEntry" id="Value_Input">
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="tooltip-text" translatable="yes">Enter search value here (CTRL+K/L)</property>
-                        <property name="margin-left">5</property>
-                        <property name="margin-right">5</property>
-                        <property name="hexpand">True</property>
-                        <property name="activates-default">True</property>
-                        <property name="placeholder-text" translatable="yes">Insert value to search for (CTRL+K/L)</property>
-                        <signal name="activate" handler="Value_Input_activate_cb" swapped="no"/>
-                        <signal name="key-press-event" handler="value_input_key_press_event_cb" swapped="no"/>
-                        <accelerator key="k" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
-                        <accelerator key="l" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
-                      </object>
-                      <packing>
-                        <property name="left-attach">1</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="Scan_Button">
-                        <property name="width-request">32</property>
-                        <property name="height-request">32</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="can-default">True</property>
-                        <property name="receives-default">True</property>
-                        <property name="tooltip-text" translatable="yes">Scan (CTRL+ENTER)</property>
-                        <property name="margin-right">1</property>
-                        <property name="image">find_image</property>
-                        <signal name="clicked" handler="Scan_Button_clicked_cb" swapped="no"/>
-                        <accelerator key="Return" signal="activate" modifiers="GDK_CONTROL_MASK"/>
-                      </object>
-                      <packing>
-                        <property name="left-attach">2</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="Reset_Button">
-                        <property name="width-request">32</property>
-                        <property name="height-request">32</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">False</property>
-                        <property name="tooltip-text" translatable="yes">Reset (CTRL+R)</property>
-                        <property name="margin-left">1</property>
-                        <property name="image">refresh_image</property>
-                        <signal name="clicked" handler="Reset_Button_clicked_cb" swapped="no"/>
-                        <accelerator key="r" signal="activate" modifiers="GDK_CONTROL_MASK"/>
-                      </object>
-                      <packing>
-                        <property name="left-attach">3</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="Stop_Button">
-                        <property name="width-request">32</property>
-                        <property name="height-request">32</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">True</property>
-                        <property name="tooltip-text" translatable="yes">Stop scan</property>
-                        <property name="margin-right">1</property>
-                        <property name="image">stop_image</property>
-                        <signal name="clicked" handler="Stop_Button_clicked_cb" swapped="no"/>
-                      </object>
-                      <packing>
-                        <property name="left-attach">2</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                  </object>
-                  <packing>
-                    <property name="left-attach">0</property>
-                    <property name="top-attach">1</property>
-                  </packing>
-                </child>
-                <child>
-                  <!-- n-columns=3 n-rows=3 -->
-                  <object class="GtkGrid" id="headGrid">
-                    <property name="visible">True</property>
-                    <property name="can-focus">False</property>
-                    <property name="column-spacing">5</property>
-                    <child>
-                      <object class="GtkEventBox" id="Logo_EventBox">
-                        <property name="width-request">72</property>
-                        <property name="height-request">72</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">False</property>
-                        <property name="tooltip-text" translatable="yes">About</property>
-                        <property name="visible-window">False</property>
-                        <signal name="button-release-event" handler="Logo_EventBox_button_release_event_cb" swapped="no"/>
-                        <child>
-                          <object class="GtkImage" id="Logo_Image">
-                            <property name="width-request">72</property>
-                            <property name="height-request">72</property>
-                            <property name="visible">True</property>
-                            <property name="can-focus">False</property>
-                            <property name="pixbuf">GameConqueror_72x72.png</property>
-                          </object>
-                        </child>
-                      </object>
-                      <packing>
-                        <property name="left-attach">1</property>
-                        <property name="top-attach">0</property>
-                        <property name="height">2</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkProgressBar" id="ScanProgress_ProgressBar">
-                        <property name="visible">True</property>
-                        <property name="can-focus">False</property>
-                        <property name="valign">start</property>
-                        <property name="margin-top">5</property>
-                        <property name="hexpand">True</property>
-                        <property name="show-text">True</property>
-                      </object>
-                      <packing>
-                        <property name="left-attach">0</property>
-                        <property name="top-attach">1</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <!-- n-columns=3 n-rows=3 -->
-                      <object class="GtkGrid" id="processGrid">
-                        <property name="visible">True</property>
-                        <property name="can-focus">False</property>
-                        <property name="column-spacing">5</property>
-                        <child>
-                          <object class="GtkButton" id="SelectProcess_Button">
-                            <property name="width-request">32</property>
-                            <property name="height-request">32</property>
-                            <property name="visible">True</property>
-                            <property name="can-focus">True</property>
-                            <property name="receives-default">True</property>
-                            <property name="tooltip-text" translatable="yes">Select a process (CTRL+F)</property>
-                            <property name="image">system_image</property>
-                            <signal name="clicked" handler="SelectProcess_Button_clicked_cb" swapped="no"/>
-                            <accelerator key="f" signal="activate" modifiers="GDK_CONTROL_MASK"/>
-                          </object>
-                          <packing>
-                            <property name="left-attach">0</property>
-                            <property name="top-attach">0</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="GtkLabel" id="Process_Label">
-                            <property name="visible">True</property>
-                            <property name="can-focus">False</property>
-                            <property name="tooltip-text" translatable="yes">Select a process</property>
-                            <property name="label" translatable="yes">No process selected</property>
-                            <property name="ellipsize">end</property>
-                          </object>
-                          <packing>
-                            <property name="left-attach">1</property>
-                            <property name="top-attach">0</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <placeholder/>
-                        </child>
-                        <child>
-                          <placeholder/>
-                        </child>
-                        <child>
-                          <placeholder/>
-                        </child>
-                        <child>
-                          <placeholder/>
-                        </child>
-                        <child>
-                          <placeholder/>
-                        </child>
-                        <child>
-                          <placeholder/>
-                        </child>
-                        <child>
-                          <placeholder/>
-                        </child>
-                      </object>
-                      <packing>
-                        <property name="left-attach">0</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
+                    <property name="receives-default">True</property>
+                    <property name="tooltip-text" translatable="yes">Settings</property>
+                    <property name="image">settings_image</property>
+                    <property name="valign">center</property>
+                    <signal name="clicked" handler="Settings_Button_clicked_cb" swapped="no"/>
                   </object>
                   <packing>
                     <property name="left-attach">0</property>
@@ -592,32 +537,380 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                   </packing>
                 </child>
                 <child>
-                  <object class="GtkFrame" id="ScanOption_Frame">
+                  <object class="GtkButton" id="SelectProcess_Button">
+                    <property name="width-request">32</property>
+                    <property name="height-request">32</property>
+                    <property name="visible">True</property>
+                    <property name="can-focus">True</property>
+                    <property name="receives-default">True</property>
+                    <property name="tooltip-text" translatable="yes">Select a process (CTRL+F)</property>
+                    <property name="image">system_image</property>
+                    <property name="valign">center</property>
+                    <signal name="clicked" handler="SelectProcess_Button_clicked_cb" swapped="no"/>
+                    <accelerator key="f" signal="activate" modifiers="GDK_CONTROL_MASK"/>
+                  </object>
+                  <packing>
+                    <property name="left-attach">1</property>
+                    <property name="top-attach">0</property>
+                  </packing>
+                </child>
+                <child>
+                  <object class="GtkGrid" id="progressGrid">
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
-                    <property name="label-xalign">0</property>
-                    <property name="shadow-type">out</property>
+                    <property name="valign">center</property>
+                    <property name="row-spacing">5</property>
                     <child>
-                      <object class="GtkAlignment" id="alignment2">
+                      <object class="GtkLabel" id="Process_Label">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
-                        <property name="margin-left">10</property>
-                        <property name="margin-right">10</property>
-                        <property name="margin-bottom">5</property>
+                        <property name="tooltip-text" translatable="yes">Select a process</property>
+                        <property name="label" translatable="yes">No process selected</property>
+                        <property name="ellipsize">end</property>
+                      </object>
+                      <packing>
+                        <property name="left-attach">0</property>
+                        <property name="top-attach">0</property>
+                      </packing>
+                    </child>
+                    <child>
+                      <object class="GtkProgressBar" id="ScanProgress_ProgressBar">
+                        <property name="name">ScanProgress_ProgressBar</property>
+                        <property name="visible">True</property>
+                        <property name="can-focus">False</property>
+                        <property name="hexpand">True</property>
+                      </object>
+                      <packing>
+                        <property name="left-attach">0</property>
+                        <property name="top-attach">1</property>
+                      </packing>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="left-attach">2</property>
+                    <property name="top-attach">0</property>
+                  </packing>
+                </child>
+                <child>
+                  <object class="GtkEventBox" id="Logo_EventBox">
+                    <property name="visible">True</property>
+                    <property name="can-focus">False</property>
+                    <property name="tooltip-text" translatable="yes">About</property>
+                    <property name="visible-window">False</property>
+                    <signal name="button-release-event" handler="Logo_EventBox_button_release_event_cb" swapped="no"/>
+                    <child>
+                      <object class="GtkImage" id="Logo_Image">
+                        <property name="visible">True</property>
+                        <property name="can-focus">False</property>
+                      </object>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="left-attach">3</property>
+                    <property name="top-attach">0</property>
+                  </packing>
+                </child>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkNotebook" id="ScanTabs_Notebook">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="margin-top">5</property>
+                <property name="show-border">False</property>
+                <property name="scrollable">True</property>
+                <signal name="switch-page" handler="ScanTabs_Notebook_switch_page_cb" swapped="no"/>
+                <child type="action-end">
+                  <object class="GtkButton" id="NewTab_Button">
+                    <property name="name">NewTab_Button</property>
+                    <property name="visible">True</property>
+                    <property name="can-focus">False</property>
+                    <property name="receives-default">False</property>
+                    <property name="halign">center</property>
+                    <property name="valign">center</property>
+                    <property name="tooltip-text" translatable="yes">New tab (CTRL+T)</property>
+                    <property name="image">newtab_image</property>
+                    <property name="relief">none</property>
+                    <signal name="clicked" handler="NewTab_Button_clicked_cb" swapped="no"/>
+                  </object>
+                </child>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkPaned" id="hpaned1">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="position">326</property>
+                <property name="position-set">True</property>
+                <child>
+                  <object class="GtkBox" id="resultsBox">
+                    <property name="width-request">200</property>
+                    <property name="visible">True</property>
+                    <property name="can-focus">False</property>
+                    <property name="orientation">vertical</property>
+                    <child>
+                      <object class="GtkLabel" id="FoundCount_Label">
+                        <property name="visible">True</property>
+                        <property name="can-focus">False</property>
+                        <property name="halign">start</property>
+                        <property name="margin-left">5</property>
+                        <property name="margin-top">2</property>
+                        <property name="margin-bottom">2</property>
+                        <property name="label" translatable="yes">Found: 0</property>
+                      </object>
+                      <packing>
+                        <property name="expand">False</property>
+                        <property name="fill">False</property>
+                        <property name="position">0</property>
+                      </packing>
+                    </child>
+                    <child>
+                      <object class="GtkScrolledWindow" id="scrolledwindow2">
+                        <property name="visible">True</property>
+                        <property name="can-focus">True</property>
+                        <child>
+                          <object class="GtkTreeView" id="ScanResult_TreeView">
+                            <property name="visible">True</property>
+                            <property name="can-focus">True</property>
+                            <property name="rubber-banding">True</property>
+                            <signal name="button-press-event" handler="ScanResult_TreeView_button_press_event_cb" swapped="no"/>
+                            <signal name="key-press-event" handler="ScanResult_TreeView_key_press_event_cb" swapped="no"/>
+                            <signal name="popup-menu" handler="ScanResult_TreeView_popup_menu_cb" swapped="no"/>
+                            <child internal-child="selection">
+                              <object class="GtkTreeSelection" id="ScanResult_TreeSelection">
+                                <property name="mode">multiple</property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                      <packing>
+                        <property name="expand">True</property>
+                        <property name="fill">True</property>
+                        <property name="position">1</property>
+                      </packing>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="resize">True</property>
+                    <property name="shrink">False</property>
+                  </packing>
+                </child>
+                <child>
+                  <!-- n-columns=3 n-rows=4 -->
+                  <object class="GtkGrid" id="mainGrid">
+                    <property name="visible">True</property>
+                    <property name="can-focus">False</property>
+                    <property name="border-width">5</property>
+                    <property name="row-spacing">5</property>
+                    <child>
+                      <!-- n-columns=4 n-rows=3 -->
+                      <object class="GtkGrid" id="searchGrid">
+                        <property name="visible">True</property>
+                        <property name="can-focus">False</property>
+                        <property name="column-spacing">5</property>
+                        <child>
+                          <object class="GtkButton" id="Scan_Button">
+                            <property name="label" translatable="yes">Scan</property>
+                            <property name="width-request">80</property>
+                            <property name="visible">True</property>
+                            <property name="can-focus">True</property>
+                            <property name="can-default">True</property>
+                            <property name="receives-default">True</property>
+                            <property name="tooltip-text" translatable="yes">Scan (CTRL+ENTER)</property>
+                            <property name="image">find_image</property>
+                            <property name="always-show-image">True</property>
+                            <signal name="clicked" handler="Scan_Button_clicked_cb" swapped="no"/>
+                            <accelerator key="Return" signal="activate" modifiers="GDK_CONTROL_MASK"/>
+                          </object>
+                          <packing>
+                            <property name="left-attach">0</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="Stop_Button">
+                            <property name="label" translatable="yes">Stop</property>
+                            <property name="width-request">80</property>
+                            <property name="can-focus">True</property>
+                            <property name="receives-default">True</property>
+                            <property name="tooltip-text" translatable="yes">Stop scan</property>
+                            <property name="image">stop_image</property>
+                            <property name="always-show-image">True</property>
+                            <signal name="clicked" handler="Stop_Button_clicked_cb" swapped="no"/>
+                          </object>
+                          <packing>
+                            <property name="left-attach">0</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="Reset_Button">
+                            <property name="label" translatable="yes">Reset</property>
+                            <property name="width-request">80</property>
+                            <property name="visible">True</property>
+                            <property name="can-focus">True</property>
+                            <property name="receives-default">False</property>
+                            <property name="tooltip-text" translatable="yes">Reset (CTRL+R)</property>
+                            <property name="halign">end</property>
+                            <property name="image">refresh_image</property>
+                            <property name="always-show-image">True</property>
+                            <property name="hexpand">True</property>
+                            <signal name="clicked" handler="Reset_Button_clicked_cb" swapped="no"/>
+                            <accelerator key="r" signal="activate" modifiers="GDK_CONTROL_MASK"/>
+                          </object>
+                          <packing>
+                            <property name="left-attach">1</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="Undo_Button">
+                            <property name="label" translatable="yes">Undo scan</property>
+                            <property name="visible">True</property>
+                            <property name="sensitive">False</property>
+                            <property name="can-focus">True</property>
+                            <property name="receives-default">False</property>
+                            <property name="tooltip-text" translatable="yes">Go back to the matches from before the last scan</property>
+                            <property name="image">undo_image</property>
+                            <property name="always-show-image">True</property>
+                            <signal name="clicked" handler="Undo_Button_clicked_cb" swapped="no"/>
+                          </object>
+                          <packing>
+                            <property name="left-attach">2</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
                         <child>
                           <!-- n-columns=3 n-rows=3 -->
-                          <object class="GtkGrid" id="frameInternalGrid">
+                          <object class="GtkGrid" id="valueGrid">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
+                            <property name="margin-top">5</property>
+                            <property name="row-spacing">5</property>
                             <property name="column-spacing">5</property>
                             <child>
-                              <object class="GtkComboBoxText" id="ScanDataType_ComboBoxText">
+                              <object class="GtkLabel" id="helpLabel">
                                 <property name="visible">True</property>
                                 <property name="can-focus">False</property>
+                                <property name="label" translatable="yes">_Value:</property>
+                                <property name="use-underline">True</property>
+                                <property name="mnemonic-widget">Value_Input</property>
+                                <property name="single-line-mode">True</property>
+                                <property name="halign">start</property>
+                              </object>
+                              <packing>
+                                <property name="left-attach">0</property>
+                                <property name="top-attach">0</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkBox" id="valueInputBox">
+                                <property name="visible">True</property>
+                                <property name="can-focus">False</property>
+                                <property name="spacing">5</property>
+                                <child>
+                                  <object class="GtkEntry" id="Value_Input">
+                                    <property name="visible">True</property>
+                                    <property name="can-focus">True</property>
+                                    <property name="tooltip-text" translatable="yes">Enter search value here (CTRL+K/L)</property>
+                                    <property name="hexpand">True</property>
+                                    <property name="width-chars">8</property>
+                                    <property name="activates-default">True</property>
+                                    <property name="placeholder-text" translatable="yes">Insert value to search for (CTRL+K/L)</property>
+                                    <signal name="activate" handler="Value_Input_activate_cb" swapped="no"/>
+                                    <signal name="key-press-event" handler="value_input_key_press_event_cb" swapped="no"/>
+                                    <accelerator key="k" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
+                                    <accelerator key="l" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
+                                  </object>
+                                  <packing>
+                                    <property name="expand">True</property>
+                                    <property name="fill">True</property>
+                                    <property name="position">0</property>
+                                  </packing>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel" id="ValueAnd_Label">
+                                    <property name="can-focus">False</property>
+                                    <property name="label" translatable="yes" comments="between the two inputs of the scan type &quot;Value between...&quot;">and</property>
+                                  </object>
+                                  <packing>
+                                    <property name="expand">False</property>
+                                    <property name="fill">True</property>
+                                    <property name="position">1</property>
+                                  </packing>
+                                </child>
+                                <child>
+                                  <object class="GtkEntry" id="Value2_Input">
+                                    <property name="can-focus">True</property>
+                                    <property name="hexpand">True</property>
+                                    <property name="width-chars">8</property>
+                                    <property name="activates-default">True</property>
+                                    <signal name="activate" handler="Value_Input_activate_cb" swapped="no"/>
+                                    <signal name="key-press-event" handler="value_input_key_press_event_cb" swapped="no"/>
+                                  </object>
+                                  <packing>
+                                    <property name="expand">True</property>
+                                    <property name="fill">True</property>
+                                    <property name="position">2</property>
+                                  </packing>
+                                </child>
                               </object>
                               <packing>
                                 <property name="left-attach">1</property>
                                 <property name="top-attach">0</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkButton" id="ValueHelp_Button">
+                                <property name="visible">True</property>
+                                <property name="can-focus">True</property>
+                                <property name="receives-default">False</property>
+                                <property name="tooltip-text" translatable="yes">Show the search syntax</property>
+                                <property name="image">help_image</property>
+                                <property name="always-show-image">True</property>
+                                <property name="relief">none</property>
+                                <signal name="clicked" handler="ValueHelp_Button_clicked_cb" swapped="no"/>
+                              </object>
+                              <packing>
+                                <property name="left-attach">2</property>
+                                <property name="top-attach">0</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkLabel" id="scanTypeLabel">
+                                <property name="visible">True</property>
+                                <property name="can-focus">False</property>
+                                <property name="tooltip-text" translatable="yes">Specify how the memory is compared</property>
+                                <property name="halign">start</property>
+                                <property name="label" translatable="yes">Sca_n Type:</property>
+                                <property name="use-underline">True</property>
+                                <property name="mnemonic-widget">ScanType_ComboBoxText</property>
+                              </object>
+                              <packing>
+                                <property name="left-attach">0</property>
+                                <property name="top-attach">1</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkComboBoxText" id="ScanType_ComboBoxText">
+                                <property name="visible">True</property>
+                                <property name="can-focus">False</property>
+                                <signal name="changed" handler="ScanType_ComboBoxText_changed_cb" swapped="no"/>
+                              </object>
+                              <packing>
+                                <property name="left-attach">1</property>
+                                <property name="top-attach">1</property>
                               </packing>
                             </child>
                             <child>
@@ -632,197 +925,428 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                               </object>
                               <packing>
                                 <property name="left-attach">0</property>
-                                <property name="top-attach">0</property>
+                                <property name="top-attach">2</property>
                               </packing>
                             </child>
                             <child>
-                              <object class="GtkAlignment" id="alignment3">
+                              <object class="GtkComboBoxText" id="ScanDataType_ComboBoxText">
                                 <property name="visible">True</property>
                                 <property name="can-focus">False</property>
-                                <property name="hexpand">True</property>
-                                <child>
-                                  <placeholder/>
-                                </child>
-                              </object>
-                              <packing>
-                                <property name="left-attach">2</property>
-                                <property name="top-attach">0</property>
-                                <property name="height">2</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkLabel" id="searchLabel">
-                                <property name="visible">True</property>
-                                <property name="can-focus">False</property>
-                                <property name="tooltip-markup" translatable="yes">&lt;b&gt;Basic:&lt;/b&gt;      Fastest but may miss some values
-&lt;b&gt;Normal:&lt;/b&gt;  Works for most cases
-&lt;b&gt;Full:&lt;/b&gt;         Never miss values but slowest</property>
-                                <property name="halign">start</property>
-                                <property name="label" translatable="yes">_Search Scope:</property>
-                                <property name="use-underline">True</property>
-                                <property name="mnemonic-widget">SearchScope_Scale</property>
-                              </object>
-                              <packing>
-                                <property name="left-attach">0</property>
-                                <property name="top-attach">1</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkScale" id="SearchScope_Scale">
-                                <property name="width-request">120</property>
-                                <property name="visible">True</property>
-                                <property name="can-focus">True</property>
-                                <property name="adjustment">SearchScope_Scale_Adjustment</property>
-                                <property name="digits">0</property>
-                                <property name="value-pos">bottom</property>
-                                <signal name="format-value" handler="SearchScope_Scale_format_value_cb" swapped="no"/>
+                                <signal name="changed" handler="ScanDataType_ComboBoxText_changed_cb" swapped="no"/>
                               </object>
                               <packing>
                                 <property name="left-attach">1</property>
-                                <property name="top-attach">1</property>
+                                <property name="top-attach">2</property>
                               </packing>
                             </child>
                             <child>
-                              <placeholder/>
+                              <object class="GtkButton" id="DataTypeHelp_Button">
+                                <property name="visible">True</property>
+                                <property name="can-focus">True</property>
+                                <property name="receives-default">False</property>
+                                <property name="tooltip-text" translatable="yes">Explain the data types</property>
+                                <property name="image">datatypehelp_image</property>
+                                <property name="always-show-image">True</property>
+                                <property name="relief">none</property>
+                                <signal name="clicked" handler="DataTypeHelp_Button_clicked_cb" swapped="no"/>
+                              </object>
+                              <packing>
+                                <property name="left-attach">2</property>
+                                <property name="top-attach">2</property>
+                              </packing>
                             </child>
+                          </object>
+                          <packing>
+                            <property name="left-attach">0</property>
+                            <property name="top-attach">1</property>
+                            <property name="width">3</property>
+                          </packing>
+                        </child>
+                      </object>
+                      <packing>
+                        <property name="left-attach">0</property>
+                        <property name="top-attach">1</property>
+                      </packing>
+                    </child>
+                    <child>
+                      <object class="GtkFrame" id="ScanOption_Frame">
+                        <property name="visible">True</property>
+                        <property name="can-focus">False</property>
+                        <property name="margin-top">10</property>
+                        <property name="label-xalign">0.03</property>
+                        <property name="shadow-type">out</property>
+                        <child>
+                          <object class="GtkAlignment" id="alignment2">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="margin-left">10</property>
+                            <property name="margin-right">10</property>
+                            <property name="margin-bottom">5</property>
                             <child>
-                              <placeholder/>
+                              <!-- n-columns=3 n-rows=3 -->
+                              <object class="GtkGrid" id="frameInternalGrid">
+                                <property name="visible">True</property>
+                                <property name="can-focus">False</property>
+                                <property name="column-spacing">5</property>
+                                <child>
+                                  <object class="GtkLabel" id="searchLabel">
+                                    <property name="visible">True</property>
+                                    <property name="can-focus">False</property>
+                                    <property name="tooltip-markup" translatable="yes">&lt;b&gt;Basic:&lt;/b&gt;      Fastest but may miss some values
+&lt;b&gt;Normal:&lt;/b&gt;  Works for most cases
+&lt;b&gt;Writable:&lt;/b&gt;  Slower but only misses values in read-only memory
+&lt;b&gt;Full:&lt;/b&gt;         Never miss values but slowest</property>
+                                    <property name="halign">start</property>
+                                    <property name="label" translatable="yes">_Search Scope:</property>
+                                    <property name="use-underline">True</property>
+                                    <property name="mnemonic-widget">SearchScope_Scale</property>
+                                  </object>
+                                  <packing>
+                                    <property name="left-attach">0</property>
+                                    <property name="top-attach">0</property>
+                                  </packing>
+                                </child>
+                                <child>
+                                  <object class="GtkScale" id="SearchScope_Scale">
+                                    <property name="width-request">120</property>
+                                    <property name="visible">True</property>
+                                    <property name="can-focus">True</property>
+                                    <property name="adjustment">SearchScope_Scale_Adjustment</property>
+                                    <property name="draw-value">False</property>
+                                    <property name="round-digits">0</property>
+                                    <signal name="value-changed" handler="SearchScope_Scale_value_changed_cb" swapped="no"/>
+                                  </object>
+                                  <packing>
+                                    <property name="left-attach">1</property>
+                                    <property name="top-attach">0</property>
+                                  </packing>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel" id="SearchScope_Value_Label">
+                                    <property name="visible">True</property>
+                                    <property name="can-focus">False</property>
+                                    <property name="halign">start</property>
+                                    <property name="hexpand">True</property>
+                                    <property name="width-chars">8</property>
+                                    <property name="xalign">0</property>
+                                  </object>
+                                  <packing>
+                                    <property name="left-attach">2</property>
+                                    <property name="top-attach">0</property>
+                                  </packing>
+                                </child>
+                                <child>
+                                  <object class="GtkLabel" id="SearchScope_Description_Label">
+                                    <property name="visible">True</property>
+                                    <property name="can-focus">False</property>
+                                    <property name="margin-top">2</property>
+                                    <property name="wrap">True</property>
+                                    <property name="max-width-chars">40</property>
+                                    <property name="xalign">0</property>
+                                    <style>
+                                      <class name="dim-label"/>
+                                    </style>
+                                  </object>
+                                  <packing>
+                                    <property name="left-attach">0</property>
+                                    <property name="top-attach">1</property>
+                                    <property name="width">3</property>
+                                  </packing>
+                                </child>
+                                <child>
+                                  <!-- n-columns=4 n-rows=2 -->
+                                  <object class="GtkGrid" id="scanRangeGrid">
+                                    <property name="visible">True</property>
+                                    <property name="can-focus">False</property>
+                                    <property name="margin-top">5</property>
+                                    <property name="row-spacing">5</property>
+                                    <property name="column-spacing">5</property>
+                                    <child>
+                                      <object class="GtkLabel" id="scanRangeStartLabel">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">False</property>
+                                        <property name="label" translatable="yes">Star_t:</property>
+                                        <property name="use-underline">True</property>
+                                        <property name="mnemonic-widget">ScanRangeStart_Input</property>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">0</property>
+                                        <property name="top-attach">0</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkEntry" id="ScanRangeStart_Input">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">True</property>
+                                        <property name="tooltip-text" translatable="yes">First address to scan (hexadecimal)</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="width-chars">16</property>
+                                        <signal name="activate" handler="Value_Input_activate_cb" swapped="no"/>
+                                        <signal name="changed" handler="ScanRange_Input_changed_cb" swapped="no"/>
+                                        <signal name="focus-out-event" handler="ScanRange_Input_focus_out_event_cb" swapped="no"/>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">1</property>
+                                        <property name="top-attach">0</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkLabel" id="scanRangeStopLabel">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">False</property>
+                                        <property name="label" translatable="yes">Sto_p:</property>
+                                        <property name="use-underline">True</property>
+                                        <property name="mnemonic-widget">ScanRangeStop_Input</property>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">2</property>
+                                        <property name="top-attach">0</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkEntry" id="ScanRangeStop_Input">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">True</property>
+                                        <property name="tooltip-text" translatable="yes">Last address to scan (hexadecimal)</property>
+                                        <property name="hexpand">True</property>
+                                        <property name="width-chars">16</property>
+                                        <signal name="activate" handler="Value_Input_activate_cb" swapped="no"/>
+                                        <signal name="changed" handler="ScanRange_Input_changed_cb" swapped="no"/>
+                                        <signal name="focus-out-event" handler="ScanRange_Input_focus_out_event_cb" swapped="no"/>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">3</property>
+                                        <property name="top-attach">0</property>
+                                      </packing>
+                                    </child>
+                                    <child>
+                                      <object class="GtkBox" id="scanRangeBox">
+                                        <property name="visible">True</property>
+                                        <property name="can-focus">False</property>
+                                        <property name="spacing">5</property>
+                                        <child>
+                                          <object class="GtkButton" id="ChooseRegion_Button">
+                                            <property name="label" translatable="yes">Choose region...</property>
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">True</property>
+                                            <property name="receives-default">False</property>
+                                            <property name="tooltip-text" translatable="yes">Set the range to one or more memory regions of the process</property>
+                                            <signal name="clicked" handler="ChooseRegion_Button_clicked_cb" swapped="no"/>
+                                          </object>
+                                          <packing>
+                                            <property name="expand">False</property>
+                                            <property name="fill">True</property>
+                                            <property name="position">0</property>
+                                          </packing>
+                                        </child>
+                                        <child>
+                                          <object class="GtkButton" id="FullRange_Button">
+                                            <property name="label" translatable="yes">Full range</property>
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">True</property>
+                                            <property name="receives-default">False</property>
+                                            <property name="tooltip-text" translatable="yes">Scan all addresses again</property>
+                                            <signal name="clicked" handler="FullRange_Button_clicked_cb" swapped="no"/>
+                                          </object>
+                                          <packing>
+                                            <property name="expand">False</property>
+                                            <property name="fill">True</property>
+                                            <property name="position">1</property>
+                                          </packing>
+                                        </child>
+                                        <child>
+                                          <object class="GtkLabel" id="RegionSummary_Label">
+                                            <property name="visible">True</property>
+                                            <property name="can-focus">False</property>
+                                            <property name="tooltip-text" translatable="yes">Memory regions that match the search scope and the range</property>
+                                            <property name="ellipsize">end</property>
+                                            <property name="xalign">1</property>
+                                          </object>
+                                          <packing>
+                                            <property name="expand">True</property>
+                                            <property name="fill">True</property>
+                                            <property name="position">2</property>
+                                          </packing>
+                                        </child>
+                                      </object>
+                                      <packing>
+                                        <property name="left-attach">0</property>
+                                        <property name="top-attach">1</property>
+                                        <property name="width">4</property>
+                                      </packing>
+                                    </child>
+                                  </object>
+                                  <packing>
+                                    <property name="left-attach">0</property>
+                                    <property name="top-attach">2</property>
+                                    <property name="width">3</property>
+                                  </packing>
+                                </child>
+                              </object>
                             </child>
+                          </object>
+                        </child>
+                        <child type="label">
+                          <object class="GtkLabel" id="scanOptionLabel">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="label" translatable="yes">Memory Scan Options</property>
+                          </object>
+                        </child>
+                      </object>
+                      <packing>
+                        <property name="left-attach">0</property>
+                        <property name="top-attach">2</property>
+                      </packing>
+                    </child>
+                    <child>
+                      <!-- n-columns=6 n-rows=3 -->
+                      <object class="GtkGrid" id="buttonGrid">
+                        <property name="visible">True</property>
+                        <property name="can-focus">False</property>
+                        <property name="valign">end</property>
+                        <property name="vexpand">True</property>
+                        <property name="column-spacing">2</property>
+                        <child>
+                          <object class="GtkButton" id="MemoryEditor_Button">
+                            <property name="width-request">32</property>
+                            <property name="height-request">32</property>
+                            <property name="visible">True</property>
+                            <property name="can-focus">True</property>
+                            <property name="receives-default">True</property>
+                            <property name="tooltip-text" translatable="yes">Memory Editor (CTRL+SHIFT+M)</property>
+                            <property name="image">edit_image</property>
+                            <signal name="clicked" handler="MemoryEditor_Button_clicked_cb" swapped="no"/>
+                            <accelerator key="m" signal="activate" modifiers="GDK_SHIFT_MASK | GDK_CONTROL_MASK"/>
+                          </object>
+                          <packing>
+                            <property name="left-attach">5</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="SaveCheat_Button">
+                            <property name="width-request">32</property>
+                            <property name="height-request">32</property>
+                            <property name="visible">True</property>
+                            <property name="can-focus">True</property>
+                            <property name="receives-default">True</property>
+                            <property name="tooltip-text" translatable="yes">Save address list to file (CTRL+S)</property>
+                            <property name="image">save_image</property>
+                            <signal name="clicked" handler="SaveCheat_Button_clicked_cb" swapped="no"/>
+                            <accelerator key="s" signal="activate" modifiers="GDK_CONTROL_MASK"/>
+                          </object>
+                          <packing>
+                            <property name="left-attach">3</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="LoadCheat_Button">
+                            <property name="width-request">32</property>
+                            <property name="height-request">32</property>
+                            <property name="visible">True</property>
+                            <property name="can-focus">True</property>
+                            <property name="receives-default">True</property>
+                            <property name="tooltip-text" translatable="yes">Load address list from file (CTRL+O)</property>
+                            <property name="image">load_image</property>
+                            <signal name="clicked" handler="LoadCheat_Button_clicked_cb" swapped="no"/>
+                            <accelerator key="o" signal="activate" modifiers="GDK_CONTROL_MASK"/>
+                          </object>
+                          <packing>
+                            <property name="left-attach">2</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="RemoveAllCheat_Button">
+                            <property name="width-request">32</property>
+                            <property name="height-request">32</property>
+                            <property name="visible">True</property>
+                            <property name="can-focus">True</property>
+                            <property name="receives-default">True</property>
+                            <property name="tooltip-text" translatable="yes">Remove all entries (CTRL+D)</property>
+                            <property name="image">delete_image</property>
+                            <signal name="clicked" handler="RemoveAllCheat_Button_clicked_cb" swapped="no"/>
+                            <accelerator key="d" signal="activate" modifiers="GDK_CONTROL_MASK"/>
+                          </object>
+                          <packing>
+                            <property name="left-attach">1</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="GtkButton" id="ManuallyAddCheat_Button">
+                            <property name="width-request">32</property>
+                            <property name="height-request">32</property>
+                            <property name="visible">True</property>
+                            <property name="can-focus">True</property>
+                            <property name="receives-default">True</property>
+                            <property name="tooltip-text" translatable="yes">Manually add an entry (CTRL+M)</property>
+                            <property name="image">add_image</property>
+                            <signal name="clicked" handler="ManuallyAddCheat_Button_clicked_cb" swapped="no"/>
+                            <accelerator key="m" signal="activate" modifiers="GDK_CONTROL_MASK"/>
+                          </object>
+                          <packing>
+                            <property name="left-attach">0</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="GtkAlignment" id="alignment4">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="hexpand">True</property>
                             <child>
                               <placeholder/>
                             </child>
                           </object>
+                          <packing>
+                            <property name="left-attach">4</property>
+                            <property name="top-attach">0</property>
+                          </packing>
                         </child>
-                      </object>
-                    </child>
-                    <child type="label">
-                      <object class="GtkLabel" id="buttonLabel">
-                        <property name="visible">True</property>
-                        <property name="can-focus">False</property>
-                      </object>
-                    </child>
-                  </object>
-                  <packing>
-                    <property name="left-attach">0</property>
-                    <property name="top-attach">2</property>
-                  </packing>
-                </child>
-                <child>
-                  <!-- n-columns=6 n-rows=3 -->
-                  <object class="GtkGrid" id="buttonGrid">
-                    <property name="visible">True</property>
-                    <property name="can-focus">False</property>
-                    <property name="column-spacing">2</property>
-                    <child>
-                      <object class="GtkButton" id="MemoryEditor_Button">
-                        <property name="width-request">32</property>
-                        <property name="height-request">32</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">True</property>
-                        <property name="tooltip-text" translatable="yes">Memory Editor (CTRL+SHIFT+M)</property>
-                        <property name="image">edit_image</property>
-                        <signal name="clicked" handler="MemoryEditor_Button_clicked_cb" swapped="no"/>
-                        <accelerator key="m" signal="activate" modifiers="GDK_SHIFT_MASK | GDK_CONTROL_MASK"/>
-                      </object>
-                      <packing>
-                        <property name="left-attach">5</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="SaveCheat_Button">
-                        <property name="width-request">32</property>
-                        <property name="height-request">32</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">True</property>
-                        <property name="tooltip-text" translatable="yes">Save address list to file (CTRL+S)</property>
-                        <property name="image">save_image</property>
-                        <signal name="clicked" handler="SaveCheat_Button_clicked_cb" swapped="no"/>
-                        <accelerator key="s" signal="activate" modifiers="GDK_CONTROL_MASK"/>
-                      </object>
-                      <packing>
-                        <property name="left-attach">3</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="LoadCheat_Button">
-                        <property name="width-request">32</property>
-                        <property name="height-request">32</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">True</property>
-                        <property name="tooltip-text" translatable="yes">Load address list from file (CTRL+O)</property>
-                        <property name="image">load_image</property>
-                        <signal name="clicked" handler="LoadCheat_Button_clicked_cb" swapped="no"/>
-                        <accelerator key="o" signal="activate" modifiers="GDK_CONTROL_MASK"/>
-                      </object>
-                      <packing>
-                        <property name="left-attach">2</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="RemoveAllCheat_Button">
-                        <property name="width-request">32</property>
-                        <property name="height-request">32</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">True</property>
-                        <property name="tooltip-text" translatable="yes">Remove all entries (CTRL+D)</property>
-                        <property name="image">delete_image</property>
-                        <signal name="clicked" handler="RemoveAllCheat_Button_clicked_cb" swapped="no"/>
-                        <accelerator key="d" signal="activate" modifiers="GDK_CONTROL_MASK"/>
-                      </object>
-                      <packing>
-                        <property name="left-attach">1</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkButton" id="ManuallyAddCheat_Button">
-                        <property name="width-request">32</property>
-                        <property name="height-request">32</property>
-                        <property name="visible">True</property>
-                        <property name="can-focus">True</property>
-                        <property name="receives-default">True</property>
-                        <property name="tooltip-text" translatable="yes">Manually add an entry (CTRL+M)</property>
-                        <property name="image">add_image</property>
-                        <signal name="clicked" handler="ManuallyAddCheat_Button_clicked_cb" swapped="no"/>
-                        <accelerator key="m" signal="activate" modifiers="GDK_CONTROL_MASK"/>
-                      </object>
-                      <packing>
-                        <property name="left-attach">0</property>
-                        <property name="top-attach">0</property>
-                      </packing>
-                    </child>
-                    <child>
-                      <object class="GtkAlignment" id="alignment4">
-                        <property name="visible">True</property>
-                        <property name="can-focus">False</property>
-                        <property name="hexpand">True</property>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
+                        <child>
+                          <placeholder/>
+                        </child>
                         <child>
                           <placeholder/>
                         </child>
                       </object>
                       <packing>
-                        <property name="left-attach">4</property>
-                        <property name="top-attach">0</property>
+                        <property name="left-attach">0</property>
+                        <property name="top-attach">3</property>
                       </packing>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
-                    </child>
-                    <child>
-                      <placeholder/>
                     </child>
                     <child>
                       <placeholder/>
@@ -850,38 +1374,15 @@ along with GameConqueror.  If not, see <http://www.gnu.org/licenses/>.
                     </child>
                   </object>
                   <packing>
-                    <property name="left-attach">0</property>
-                    <property name="top-attach">3</property>
+                    <property name="resize">True</property>
+                    <property name="shrink">False</property>
                   </packing>
-                </child>
-                <child>
-                  <placeholder/>
-                </child>
-                <child>
-                  <placeholder/>
-                </child>
-                <child>
-                  <placeholder/>
-                </child>
-                <child>
-                  <placeholder/>
-                </child>
-                <child>
-                  <placeholder/>
-                </child>
-                <child>
-                  <placeholder/>
-                </child>
-                <child>
-                  <placeholder/>
-                </child>
-                <child>
-                  <placeholder/>
                 </child>
               </object>
               <packing>
-                <property name="resize">True</property>
-                <property name="shrink">False</property>
+                <property name="expand">True</property>
+                <property name="fill">True</property>
+                <property name="position">2</property>
               </packing>
             </child>
           </object>
@@ -1160,130 +1661,10 @@ Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe</property>
     </action-widgets>
     <accelerator key="w" signal="close" modifiers="GDK_CONTROL_MASK"/>
   </object>
-  <object class="GtkDialog" id="EditMemoryDialog">
-    <property name="can-focus">False</property>
-    <property name="border-width">5</property>
-    <property name="title" translatable="yes">Memory editor configuration</property>
-    <property name="resizable">False</property>
-    <property name="modal">True</property>
-    <property name="icon">GameConqueror_128x128.png</property>
-    <property name="type-hint">dialog</property>
-    <property name="transient-for">MainWindow</property>
-    <child internal-child="vbox">
-      <object class="GtkBox">
-        <property name="visible">True</property>
-        <property name="can-focus">False</property>
-        <property name="orientation">vertical</property>
-        <property name="spacing">10</property>
-        <child internal-child="action_area">
-          <object class="GtkButtonBox">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="baseline-position">bottom</property>
-            <property name="layout-style">end</property>
-            <child>
-              <object class="GtkButton" id="EditMemorySaveButton">
-                <property name="label" translatable="yes">_Save</property>
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="receives-default">False</property>
-                <property name="use-underline">True</property>
-                <signal name="clicked" handler="SaveMemoryDialog_cb" swapped="no"/>
-              </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">False</property>
-                <property name="position">0</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkButton" id="EditMemoryCloseButton">
-                <property name="label" translatable="yes">_Close</property>
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="receives-default">False</property>
-                <property name="use-underline">True</property>
-                <signal name="clicked" handler="CloseMemoryDialog_cb" swapped="no"/>
-              </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">False</property>
-                <property name="position">1</property>
-              </packing>
-            </child>
-          </object>
-          <packing>
-            <property name="expand">False</property>
-            <property name="fill">True</property>
-            <property name="pack-type">end</property>
-            <property name="position">0</property>
-          </packing>
-        </child>
-        <child>
-          <!-- n-columns=2 n-rows=2 -->
-          <object class="GtkGrid" id="addValueGrid1">
-            <property name="visible">True</property>
-            <property name="can-focus">False</property>
-            <property name="row-spacing">2</property>
-            <property name="column-spacing">10</property>
-            <child>
-              <object class="GtkComboBoxText" id="DisplayType_ComboBoxText">
-                <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <property name="active">0</property>
-                <items>
-                  <item translatable="yes">byte</item>
-                  <item translatable="yes">float32</item>
-                  <item translatable="yes">float64</item>
-                  <item translatable="yes">int32</item>
-                  <item translatable="yes">int64</item>
-                </items>
-              </object>
-              <packing>
-                <property name="left-attach">1</property>
-                <property name="top-attach">0</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkLabel" id="Address_Label1">
-                <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <property name="tooltip-text" translatable="yes">Memory address of the value</property>
-                <property name="halign">start</property>
-                <property name="label" translatable="yes">Display:</property>
-                <property name="use-underline">True</property>
-                <property name="mnemonic-widget">Address_Input</property>
-              </object>
-              <packing>
-                <property name="left-attach">0</property>
-                <property name="top-attach">0</property>
-              </packing>
-            </child>
-            <child>
-              <placeholder/>
-            </child>
-            <child>
-              <placeholder/>
-            </child>
-          </object>
-          <packing>
-            <property name="expand">True</property>
-            <property name="fill">True</property>
-            <property name="position">0</property>
-          </packing>
-        </child>
-      </object>
-    </child>
-    <action-widgets>
-      <action-widget response="0">EditMemorySaveButton</action-widget>
-      <action-widget response="0">EditMemoryCloseButton</action-widget>
-    </action-widgets>
-    <accelerator key="w" signal="close" modifiers="GDK_CONTROL_MASK"/>
-  </object>
   <object class="GtkDialog" id="ProcessListDialog">
     <property name="can-focus">False</property>
     <property name="border-width">5</property>
-    <property name="title" translatable="yes">Type to search for a process</property>
+    <property name="title" translatable="yes">Select a process</property>
     <property name="modal">True</property>
     <property name="default-width">400</property>
     <property name="default-height">500</property>
@@ -1444,19 +1825,75 @@ Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe</property>
           </packing>
         </child>
         <child>
-          <object class="GtkScrolledWindow" id="scrolledwindow1">
+          <object class="GtkNotebook" id="ProcessList_Notebook">
             <property name="visible">True</property>
             <property name="can-focus">True</property>
+            <signal name="switch-page" handler="ProcessList_Notebook_switch_page_cb" after="yes" swapped="no"/>
             <child>
-              <object class="GtkTreeView" id="ProcessList_TreeView">
+              <object class="GtkScrolledWindow" id="ApplicationList_ScrolledWindow">
                 <property name="visible">True</property>
                 <property name="can-focus">True</property>
-                <signal name="row-activated" handler="ProcessList_TreeView_row_activated_cb" swapped="no"/>
-                <child internal-child="selection">
-                  <object class="GtkTreeSelection" id="ProcessList_TreeSelection"/>
+                <child>
+                  <object class="GtkTreeView" id="ApplicationList_TreeView">
+                    <property name="visible">True</property>
+                    <property name="can-focus">True</property>
+                    <property name="has-tooltip">True</property>
+                    <signal name="query-tooltip" handler="ProcessList_TreeView_query_tooltip_cb" swapped="no"/>
+                    <signal name="row-activated" handler="ProcessList_TreeView_row_activated_cb" swapped="no"/>
+                    <child internal-child="selection">
+                      <object class="GtkTreeSelection" id="ApplicationList_TreeSelection"/>
+                    </child>
+                    <accelerator key="semicolon" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
+                  </object>
                 </child>
-                <accelerator key="semicolon" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
               </object>
+              <packing>
+                <property name="position">0</property>
+              </packing>
+            </child>
+            <child type="tab">
+              <object class="GtkLabel" id="ApplicationList_Tab_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Applications</property>
+              </object>
+              <packing>
+                <property name="position">0</property>
+                <property name="tab-fill">False</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkScrolledWindow" id="ProcessList_ScrolledWindow">
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <child>
+                  <object class="GtkTreeView" id="ProcessList_TreeView">
+                    <property name="visible">True</property>
+                    <property name="can-focus">True</property>
+                    <property name="has-tooltip">True</property>
+                    <signal name="query-tooltip" handler="ProcessList_TreeView_query_tooltip_cb" swapped="no"/>
+                    <signal name="row-activated" handler="ProcessList_TreeView_row_activated_cb" swapped="no"/>
+                    <child internal-child="selection">
+                      <object class="GtkTreeSelection" id="ProcessList_TreeSelection"/>
+                    </child>
+                    <accelerator key="semicolon" signal="grab-focus" modifiers="GDK_CONTROL_MASK"/>
+                  </object>
+                </child>
+              </object>
+              <packing>
+                <property name="position">1</property>
+              </packing>
+            </child>
+            <child type="tab">
+              <object class="GtkLabel" id="ProcessList_Tab_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Processes</property>
+              </object>
+              <packing>
+                <property name="position">1</property>
+                <property name="tab-fill">False</property>
+              </packing>
             </child>
           </object>
           <packing>
@@ -1472,5 +1909,465 @@ Special thanks: Igor Gnatenko, Mattias Muenster, Zhang Zhe</property>
       <action-widget response="-6">ProcessListDialog_Cancel_Button</action-widget>
     </action-widgets>
     <accelerator key="w" signal="close" modifiers="GDK_CONTROL_MASK"/>
+  </object>
+  <object class="GtkDialog" id="SettingsDialog">
+    <property name="can-focus">False</property>
+    <property name="border-width">5</property>
+    <property name="title" translatable="yes">Settings</property>
+    <property name="resizable">False</property>
+    <property name="modal">True</property>
+    <property name="window-position">center-on-parent</property>
+    <property name="icon">GameConqueror_128x128.png</property>
+    <property name="type-hint">dialog</property>
+    <property name="transient-for">MainWindow</property>
+    <child internal-child="vbox">
+      <object class="GtkBox" id="SettingsDialog_Box">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">10</property>
+        <child internal-child="action_area">
+          <object class="GtkButtonBox" id="SettingsDialog_ActionArea">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="layout-style">end</property>
+            <child>
+              <object class="GtkButton" id="SettingsDialog_Close_Button">
+                <property name="label" translatable="yes">_Close</property>
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="receives-default">True</property>
+                <property name="use-underline">True</property>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">False</property>
+                <property name="position">0</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">False</property>
+            <property name="pack-type">end</property>
+            <property name="position">0</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkBox" id="Theme_Box">
+            <property name="width-request">240</property>
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="border-width">5</property>
+            <property name="orientation">vertical</property>
+            <property name="spacing">5</property>
+            <child>
+              <object class="GtkLabel" id="Theme_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Theme</property>
+                <property name="xalign">0</property>
+                <attributes>
+                  <attribute name="weight" value="bold"/>
+                </attributes>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkRadioButton" id="ThemeSystem_RadioButton">
+                <property name="label" translatable="yes">System</property>
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="receives-default">False</property>
+                <property name="draw-indicator">True</property>
+                <signal name="toggled" handler="Theme_RadioButton_toggled_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkRadioButton" id="ThemeDark_RadioButton">
+                <property name="label" translatable="yes">Dark</property>
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="receives-default">False</property>
+                <property name="draw-indicator">True</property>
+                <property name="group">ThemeSystem_RadioButton</property>
+                <signal name="toggled" handler="Theme_RadioButton_toggled_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">2</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkRadioButton" id="ThemeLight_RadioButton">
+                <property name="label" translatable="yes">Light</property>
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="receives-default">False</property>
+                <property name="draw-indicator">True</property>
+                <property name="group">ThemeSystem_RadioButton</property>
+                <signal name="toggled" handler="Theme_RadioButton_toggled_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">3</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">1</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkBox" id="Language_Box">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="border-width">5</property>
+            <property name="orientation">vertical</property>
+            <property name="spacing">5</property>
+            <child>
+              <object class="GtkLabel" id="Language_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Language</property>
+                <property name="xalign">0</property>
+                <attributes>
+                  <attribute name="weight" value="bold"/>
+                </attributes>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkComboBoxText" id="Language_ComboBoxText">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <signal name="changed" handler="Language_ComboBoxText_changed_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="LanguageRestart_Label">
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Restart GameConqueror to change the language</property>
+                <property name="wrap">True</property>
+                <property name="max-width-chars">30</property>
+                <property name="xalign">0</property>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">2</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">2</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkBox" id="ResultColumns_Box">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="border-width">5</property>
+            <property name="orientation">vertical</property>
+            <property name="spacing">5</property>
+            <child>
+              <object class="GtkLabel" id="ResultColumns_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Scan result columns</property>
+                <property name="xalign">0</property>
+                <attributes>
+                  <attribute name="weight" value="bold"/>
+                </attributes>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkBox" id="ResultColumns_List_Box">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="spacing">5</property>
+                <child>
+                  <object class="GtkFrame" id="ResultColumns_Frame">
+                    <property name="visible">True</property>
+                    <property name="can-focus">False</property>
+                    <property name="label-xalign">0</property>
+                    <property name="shadow-type">in</property>
+                    <child>
+                      <!-- the model and the columns are set in GameConqueror.py -->
+                      <object class="GtkTreeView" id="ResultColumns_TreeView">
+                        <property name="visible">True</property>
+                        <property name="can-focus">True</property>
+                        <property name="headers-visible">False</property>
+                        <property name="reorderable">True</property>
+                        <property name="enable-search">False</property>
+                      </object>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="expand">True</property>
+                    <property name="fill">True</property>
+                    <property name="position">0</property>
+                  </packing>
+                </child>
+                <child>
+                  <object class="GtkBox" id="ResultColumns_Button_Box">
+                    <property name="visible">True</property>
+                    <property name="can-focus">False</property>
+                    <property name="orientation">vertical</property>
+                    <property name="spacing">5</property>
+                    <child>
+                      <object class="GtkButton" id="ResultColumnUp_Button">
+                        <property name="visible">True</property>
+                        <property name="can-focus">True</property>
+                        <property name="receives-default">False</property>
+                        <property name="tooltip-text" translatable="yes">Move up</property>
+                        <signal name="clicked" handler="ResultColumnUp_Button_clicked_cb" swapped="no"/>
+                        <child>
+                          <object class="GtkImage" id="ResultColumnUp_Image">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="icon-name">go-up</property>
+                          </object>
+                        </child>
+                      </object>
+                      <packing>
+                        <property name="expand">False</property>
+                        <property name="fill">True</property>
+                        <property name="position">0</property>
+                      </packing>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="ResultColumnDown_Button">
+                        <property name="visible">True</property>
+                        <property name="can-focus">True</property>
+                        <property name="receives-default">False</property>
+                        <property name="tooltip-text" translatable="yes">Move down</property>
+                        <signal name="clicked" handler="ResultColumnDown_Button_clicked_cb" swapped="no"/>
+                        <child>
+                          <object class="GtkImage" id="ResultColumnDown_Image">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="icon-name">go-down</property>
+                          </object>
+                        </child>
+                      </object>
+                      <packing>
+                        <property name="expand">False</property>
+                        <property name="fill">True</property>
+                        <property name="position">1</property>
+                      </packing>
+                    </child>
+                  </object>
+                  <packing>
+                    <property name="expand">False</property>
+                    <property name="fill">True</property>
+                    <property name="position">1</property>
+                  </packing>
+                </child>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">1</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkLabel" id="ResultColumns_Hint_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Address and Value are always shown first. Previous is the value during the last scan.</property>
+                <property name="wrap">True</property>
+                <property name="max-width-chars">30</property>
+                <property name="xalign">0</property>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">2</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">3</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkBox" id="CheatListColumns_Box">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="border-width">5</property>
+            <property name="orientation">vertical</property>
+            <property name="spacing">5</property>
+            <child>
+              <object class="GtkLabel" id="CheatListColumns_Label">
+                <property name="visible">True</property>
+                <property name="can-focus">False</property>
+                <property name="label" translatable="yes">Cheat list columns</property>
+                <property name="xalign">0</property>
+                <attributes>
+                  <attribute name="weight" value="bold"/>
+                </attributes>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">0</property>
+              </packing>
+            </child>
+            <child>
+              <object class="GtkCheckButton" id="CheatListValueHex_CheckButton">
+                <property name="label" translatable="yes">Value (hex)</property>
+                <property name="visible">True</property>
+                <property name="can-focus">True</property>
+                <property name="receives-default">False</property>
+                <property name="draw-indicator">True</property>
+                <signal name="toggled" handler="CheatListValueHex_CheckButton_toggled_cb" swapped="no"/>
+              </object>
+              <packing>
+                <property name="expand">False</property>
+                <property name="fill">True</property>
+                <property name="position">1</property>
+              </packing>
+            </child>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">4</property>
+          </packing>
+        </child>
+      </object>
+    </child>
+    <action-widgets>
+      <action-widget response="-7">SettingsDialog_Close_Button</action-widget>
+    </action-widgets>
+  </object>
+  <object class="GtkWindow" id="DataTypeHelp_Window">
+    <property name="can-focus">False</property>
+    <property name="title" translatable="yes">GameConqueror - Data Types</property>
+    <property name="resizable">False</property>
+    <property name="icon">GameConqueror_128x128.png</property>
+    <property name="type-hint">dialog</property>
+    <property name="transient-for">MainWindow</property>
+    <signal name="delete-event" handler="hide_window_on_delete_event_cb" swapped="no"/>
+    <signal name="key-press-event" handler="helpwindow_key_press_event_cb" swapped="no"/>
+    <child>
+      <object class="GtkBox" id="DataTypeHelp_Box">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="margin">10</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">15</property>
+        <child>
+          <!-- the rows are added by init_datatypehelp -->
+          <object class="GtkGrid" id="DataTypeHelp_Grid">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="row-spacing">6</property>
+            <property name="column-spacing">20</property>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">0</property>
+          </packing>
+        </child>
+        <child>
+          <object class="GtkLabel" id="DataTypeHelp_Label">
+            <property name="visible">True</property>
+            <property name="can-focus">False</property>
+            <property name="label" translatable="yes">Integer types match both signed and unsigned numbers.
+
+If you do not know the type, try int32 or float32 first, and then number.
+
+Many programs call float32 just "float". Here, float searches for float64 as well.</property>
+            <property name="xalign">0</property>
+          </object>
+          <packing>
+            <property name="expand">False</property>
+            <property name="fill">True</property>
+            <property name="position">1</property>
+          </packing>
+        </child>
+      </object>
+    </child>
+  </object>
+  <object class="GtkWindow" id="ValueHelp_Window">
+    <property name="can-focus">False</property>
+    <property name="title" translatable="yes">GameConqueror - Search Syntax</property>
+    <property name="resizable">False</property>
+    <property name="icon">GameConqueror_128x128.png</property>
+    <property name="type-hint">dialog</property>
+    <property name="transient-for">MainWindow</property>
+    <signal name="delete-event" handler="hide_window_on_delete_event_cb" swapped="no"/>
+    <signal name="key-press-event" handler="helpwindow_key_press_event_cb" swapped="no"/>
+    <child>
+      <object class="GtkLabel" id="ValueHelp_Label">
+        <property name="visible">True</property>
+        <property name="can-focus">False</property>
+        <property name="margin">10</property>
+        <property name="label" translatable="yes">Syntax:
+
+ For numeric types:
+&lt;span font_family="monospace"&gt;
+ &lt;b&gt;N&lt;/b&gt;         Exactly this number
+ &lt;b&gt;N..M&lt;/b&gt;      Range between two numbers
+ &lt;b&gt;?&lt;/b&gt;         Unknown initial value
+ &lt;b&gt;&amp;gt; or +&lt;/b&gt;    Increased values
+ &lt;b&gt;&amp;lt; or -&lt;/b&gt;    Decreased values
+ &lt;b&gt;=&lt;/b&gt;         Unchanged values
+ &lt;b&gt;!=&lt;/b&gt;        Changed values
+ &lt;b&gt;&amp;gt; N&lt;/b&gt;       Greater than N
+ &lt;b&gt;&amp;lt; N&lt;/b&gt;       Less than N
+ &lt;b&gt;+ N&lt;/b&gt;       Increased by N
+ &lt;b&gt;- N&lt;/b&gt;       Decreased by N
+ &lt;b&gt;!= N&lt;/b&gt;      Other than N
+&lt;/span&gt;
+ where N could be a number of a simple math expression embraced by (), e.g.
+&lt;span font_family="monospace"&gt; 12
+ 0x34
+ 5.67
+ (- 8 * 9)&lt;/span&gt;
+
+ For bytearray: use 2-char hexadecimal notation for each byte, separated by spaces
+ e.g. &lt;span font_family="monospace"&gt;FE DC BA 98 76 54 32 10&lt;/span&gt;
+ &lt;span font_family="monospace"&gt;??&lt;/span&gt; can be used as a wildcard value
+
+ For string: enter the string directly</property>
+        <property name="use-markup">True</property>
+        <property name="xalign">0</property>
+      </object>
+    </child>
   </object>
 </interface>

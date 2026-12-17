@@ -35,8 +35,9 @@
 
 /* Public structs */
 
-/* Single match struct */
-typedef struct {
+/* Single match struct. There is one for every byte covered by the matches.
+   It is packed to not waste a fourth of the memory for padding. */
+typedef struct __attribute__((packed)) {
     uint8_t old_value;
     match_flags match_info;
 } old_value_and_match_info;
@@ -47,7 +48,7 @@ typedef struct {
    - the number_of_bytes refers to the number of bytes in the child
      process's memory that are covered, not the number of bytes the struct
      takes up. It's the length of data. */
-typedef struct __attribute__((packed,aligned(sizeof(old_value_and_match_info)))) {
+typedef struct __attribute__((packed)) {
     void *first_byte_in_child;
     size_t number_of_bytes;
     old_value_and_match_info data[0];
@@ -253,6 +254,67 @@ add_element (matches_and_old_values_array **array,
     return swath;
 }
 
+/* Add `count` elements at once, which are for consecutive addresses. They may be
+   in the same array, if the place that they are written to is not after them. */
+static inline matches_and_old_values_swath *
+add_elements (matches_and_old_values_array **array,
+              matches_and_old_values_swath *swath,
+              void *remote_address,
+              const old_value_and_match_info *elements,
+              size_t count)
+{
+    old_value_and_match_info *dataptr;
+
+    /* this one takes care of the gap before it */
+    swath = add_element(array, swath, remote_address,
+                        elements->old_value, elements->match_info);
+    ++elements;
+    --count;
+
+    dataptr = local_address_beyond_last_element(swath);
+    *array = allocate_enough_to_reach(*array, dataptr + count, &swath);
+    dataptr = local_address_beyond_last_element(swath);
+
+    /* they stay where they are as long as everything matches */
+    if (dataptr != elements)
+        memmove(dataptr, elements, count * sizeof(*elements));
+    swath->number_of_bytes += count;
+
+    return swath;
+}
+
+/* Add `count` matches at once, which are for consecutive addresses and all have
+   the same flags. There has to be at least one. Returns NULL if memory ran out. */
+static inline matches_and_old_values_swath *
+add_equal_matches (matches_and_old_values_array **array,
+                   matches_and_old_values_swath *swath,
+                   void *remote_address,
+                   const uint8_t *bytes,
+                   match_flags flags,
+                   size_t count)
+{
+    old_value_and_match_info *dataptr;
+
+    /* this one takes care of the gap before it */
+    swath = add_element(array, swath, remote_address, *bytes, flags);
+    ++bytes;
+    --count;
+
+    dataptr = local_address_beyond_last_element(swath);
+    *array = allocate_enough_to_reach(*array, dataptr + count, &swath);
+    if (*array == NULL)
+        return NULL;
+    dataptr = local_address_beyond_last_element(swath);
+
+    for (size_t i = 0; i < count; ++i) {
+        dataptr[i].old_value = bytes[i];
+        dataptr[i].match_info = flags;
+    }
+    swath->number_of_bytes += count;
+
+    return swath;
+}
+
 /* only at most sizeof(int64_t) bytes will be read,
    if more bytes are needed (e.g. bytearray),
    read them separately (for performance) */
@@ -261,7 +323,8 @@ data_to_val_aux (const matches_and_old_values_swath *swath,
                  size_t index, size_t swath_length)
 {
     unsigned int i;
-    volatile value_t val;
+    value_t val;
+    uint64_t bytes = 0;
     size_t max_bytes = swath_length - index;
 
     /* Init all possible flags in a single go.
@@ -277,10 +340,23 @@ data_to_val_aux (const matches_and_old_values_swath *swath,
     if (max_bytes < 2) val.flags &= ~flags_16b;
     if (max_bytes < 1) val.flags = flags_empty;
 
-    for (i = 0; i < max_bytes; ++i) {
-        /* Both uint8_t, no explicit casting needed */
-        val.bytes[i] = swath->data[index + i].old_value;
+    /* Put the bytes together in a register. Writing them to `val` one by one is
+     * several times slower, as the CPU has to wait for all of them to be stored
+     * before it can read them back as a single number. */
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+# define OLD_BYTE(i) ((uint64_t)swath->data[index + (i)].old_value << (56 - 8 * (i)))
+#else
+# define OLD_BYTE(i) ((uint64_t)swath->data[index + (i)].old_value << (8 * (i)))
+#endif
+    if (max_bytes == 8) {
+        bytes = OLD_BYTE(0) | OLD_BYTE(1) | OLD_BYTE(2) | OLD_BYTE(3) |
+                OLD_BYTE(4) | OLD_BYTE(5) | OLD_BYTE(6) | OLD_BYTE(7);
+    } else {
+        for (i = 0; i < max_bytes; ++i)
+            bytes |= OLD_BYTE(i);
     }
+#undef OLD_BYTE
+    val.uint64_value = bytes;
 
     /* Truncate to the old flags, which are stored with the first matched byte */
     val.flags &= swath->data[index].match_info;

@@ -54,6 +54,7 @@
 #include "interrupt.h"
 #include "scanmem.h"
 #include "scanroutines.h"
+#include "session.h"
 #include "sets.h"
 #include "show_message.h"
 
@@ -562,6 +563,7 @@ bool handler__reset(globals_t * vars, char **argv, unsigned argc)
     vars->scan_progress = 0;
 
     if (vars->matches) { free(vars->matches); vars->matches = NULL; vars->num_matches = 0; }
+    undo_clear();
 
     /* refresh list of regions */
     l_destroy(vars->regions);
@@ -573,7 +575,9 @@ bool handler__reset(globals_t * vars, char **argv, unsigned argc)
     }
 
     /* read in maps if a pid is known */
-    if (vars->target && sm_readmaps(vars->target, vars->regions, vars->options.region_scan_level) != true) {
+    if (vars->target && sm_readmaps(vars->target, vars->regions, vars->options.region_scan_level,
+                                    vars->options.region_scan_start,
+                                    vars->options.region_scan_stop) != true) {
         show_error("sorry, there was a problem getting a list of regions to search.\n");
         show_warn("the pid may be invalid, or you don't have permission.\n");
         vars->target = 0;
@@ -619,7 +623,12 @@ bool handler__snapshot(globals_t *vars, char **argv, unsigned argc)
     }
 
     /* remove any existing matches */
-    if (vars->matches) { free(vars->matches); vars->matches = NULL; vars->num_matches = 0; }
+    if (vars->matches) {
+        free(vars->matches);
+        vars->matches = NULL;
+        vars->num_matches = 0;
+        undo_clear();
+    }
 
     if (sm_searchregions(vars, MATCHANY, NULL) != true) {
         show_error("failed to save target address space.\n");
@@ -658,6 +667,9 @@ bool handler__dregion(globals_t *vars, char **argv, unsigned argc)
         show_error("failed to parse the set, try `help dregion`.\n");
         return false;
     }
+
+    /* the history may hold matches in the regions to be removed */
+    undo_clear();
 
     /* loop for every reg_id in the set */
     for (size_t set_idx = 0; set_idx < reg_set.size; set_idx++) {
@@ -702,6 +714,8 @@ bool handler__dregion(globals_t *vars, char **argv, unsigned argc)
 
         l_remove(vars->regions, pp, NULL);
     }
+
+    set_cleanup(&reg_set);
 
     return true;
 }
@@ -1525,7 +1539,7 @@ bool handler__write(globals_t * vars, char **argv, unsigned argc)
     {
         data_width = 8;
         datatype = 0;
-        fmt = "%"PRId64;
+        fmt = "%"PRIu64; /* also reads negative numbers; PRId64 limits large unsigned ones */
     }
     else if (st == FLOAT32)
     {
@@ -1670,6 +1684,24 @@ retl:
     return ret;
 }
 
+/* parse a hexadecimal address with or without 0x */
+static bool parse_address(const char *str, unsigned long *address)
+{
+    char *end;
+
+    /* strtoul() would accept spaces and signs */
+    if (!isxdigit((unsigned char)str[0]))
+        return false;
+
+    errno = 0;
+    unsigned long value = strtoul(str, &end, 16);
+    if (errno != 0 || *end != '\0')
+        return false;
+
+    *address = value;
+    return true;
+}
+
 bool handler__option(globals_t * vars, char **argv, unsigned argc)
 {
     /* this might need to change */
@@ -1700,6 +1732,22 @@ bool handler__option(globals_t * vars, char **argv, unsigned argc)
         else
         {
             show_error("bad value for region_scan_level, see `help option`.\n");
+            return false;
+        }
+    }
+    else if (strcasecmp(argv[1], "region_scan_start") == 0)
+    {
+        if (!parse_address(argv[2], &vars->options.region_scan_start))
+        {
+            show_error("bad value for region_scan_start, see `help option`.\n");
+            return false;
+        }
+    }
+    else if (strcasecmp(argv[1], "region_scan_stop") == 0)
+    {
+        if (!parse_address(argv[2], &vars->options.region_scan_stop))
+        {
+            show_error("bad value for region_scan_stop, see `help option`.\n");
             return false;
         }
     }

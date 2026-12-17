@@ -5,7 +5,7 @@
     Copyright (C) 2009           Eli Dupree <elidupree@charter.net>
     Copyright (C) 2009-2013      WANG Lu <coolwanglu@gmail.com>
     Copyright (C) 2016           Sebastian Parschauer <s.parschauer@gmx.de>
- 
+
     This file is part of libscanmem.
 
     This library is free software: you can redistribute it and/or modify
@@ -29,6 +29,7 @@
 #include "config.h"
 
 #include <unistd.h>
+#include <limits.h>
 #include <stdio.h>
 #include <sys/types.h>
 #include <stdlib.h>
@@ -38,6 +39,8 @@
 #include "scanmem.h"
 #include "commands.h"
 #include "handlers.h"
+#include "matchpack.h"
+#include "session.h"
 #include "show_message.h"
 
 
@@ -45,6 +48,12 @@ void sm_printversion(FILE *outfd)
 {
     fprintf(outfd, "libscanmem version %s\n", PACKAGE_VERSION);
 }
+
+/* option defaults that every session starts with */
+#define DEFAULT_SCAN_DATA_TYPE ANYINTEGER
+#define DEFAULT_REGION_SCAN_LEVEL REGION_HEAP_STACK_EXECUTABLE_BSS
+#define DEFAULT_REGION_SCAN_START 0
+#define DEFAULT_REGION_SCAN_STOP ULONG_MAX
 
 /* global settings */
 globals_t sm_globals = {
@@ -63,13 +72,364 @@ globals_t sm_globals = {
         1,                      /* alignment */
         0,                      /* debug */
         0,                      /* backend */
-        ANYINTEGER,             /* scan_data_type */
-        REGION_HEAP_STACK_EXECUTABLE_BSS, /* region_detail_level */
+        DEFAULT_SCAN_DATA_TYPE, /* scan_data_type */
+        DEFAULT_REGION_SCAN_LEVEL, /* region_detail_level */
         1,                      /* dump_with_ascii */
         0,                      /* reverse_endianness */
         0,                      /* no_ptrace */
+        DEFAULT_REGION_SCAN_START, /* region_scan_start */
+        DEFAULT_REGION_SCAN_STOP,  /* region_scan_stop */
     }
 };
+
+/* Older undo steps are dropped once the history of a session exceeds this.
+ * Compressed matches count with their compressed size. */
+#define UNDO_MAX_BYTES ((size_t)256 << 20)
+
+/* The state before a scan. The matches are either in `matches` or in `pack`.
+ * Both are NULL if there was no scan before it. */
+typedef struct undo_entry {
+    matches_and_old_values_array *matches;
+    match_pack_t *pack;         /* the same, but compressed */
+    unsigned long num_matches;
+    struct undo_entry *next;    /* the next older one */
+} undo_entry_t;
+
+struct sm_session {
+    /* Copies of the `sm_globals` fields, outdated while the session is active */
+    matches_and_old_values_array *matches;
+    unsigned long num_matches;
+    double scan_progress;
+    list_t *regions;
+    scan_data_type_t scan_data_type;
+    region_scan_level_t region_scan_level;
+    unsigned long region_scan_start;
+    unsigned long region_scan_stop;
+
+    undo_entry_t *undo;         /* newest first, always up to date */
+    struct sm_session *next;
+};
+
+static sm_session_t default_session;
+static sm_session_t *active_session = &default_session;
+static sm_session_t *sessions = NULL;   /* all but the default one */
+static bool undo_is_enabled = false;
+
+static void session_save(sm_session_t *session)
+{
+    session->matches = sm_globals.matches;
+    session->num_matches = sm_globals.num_matches;
+    session->scan_progress = sm_globals.scan_progress;
+    session->regions = sm_globals.regions;
+    session->scan_data_type = sm_globals.options.scan_data_type;
+    session->region_scan_level = sm_globals.options.region_scan_level;
+    session->region_scan_start = sm_globals.options.region_scan_start;
+    session->region_scan_stop = sm_globals.options.region_scan_stop;
+}
+
+static void session_load(const sm_session_t *session)
+{
+    sm_globals.matches = session->matches;
+    sm_globals.num_matches = session->num_matches;
+    sm_globals.scan_progress = session->scan_progress;
+    sm_globals.regions = session->regions;
+    sm_globals.options.scan_data_type = session->scan_data_type;
+    sm_globals.options.region_scan_level = session->region_scan_level;
+    sm_globals.options.region_scan_start = session->region_scan_start;
+    sm_globals.options.region_scan_stop = session->region_scan_stop;
+}
+
+static void free_undo_entries(undo_entry_t *entry)
+{
+    while (entry) {
+        undo_entry_t *next = entry->next;
+
+        free(entry->matches);
+        if (entry->pack) {
+            match_pack_free(entry->pack);
+        }
+        free(entry);
+        entry = next;
+    }
+}
+
+/* free what a saved session holds, but not the session itself */
+static void session_free_contents(sm_session_t *session)
+{
+    free(session->matches);
+    session->matches = NULL;
+    session->num_matches = 0;
+    session->scan_progress = 0;
+
+    l_destroy(session->regions);
+    session->regions = NULL;
+
+    free_undo_entries(session->undo);
+    session->undo = NULL;
+}
+
+sm_session_t *sm_session_new(void)
+{
+    sm_session_t *session = calloc(1, sizeof(*session));
+
+    if (session == NULL) {
+        return NULL;
+    }
+
+    /* scans expect a list, even if it is empty */
+    if ((session->regions = l_init()) == NULL) {
+        free(session);
+        return NULL;
+    }
+    session->scan_data_type = DEFAULT_SCAN_DATA_TYPE;
+    session->region_scan_level = DEFAULT_REGION_SCAN_LEVEL;
+    session->region_scan_start = DEFAULT_REGION_SCAN_START;
+    session->region_scan_stop = DEFAULT_REGION_SCAN_STOP;
+
+    session->next = sessions;
+    sessions = session;
+
+    return session;
+}
+
+bool sm_session_select(sm_session_t *session)
+{
+    const sm_session_t *known;
+
+    if (session == NULL)
+        session = &default_session;
+
+    for (known = sessions; known && known != session; known = known->next)
+        ;
+    if (known == NULL && session != &default_session)
+        return false;
+
+    if (session != active_session) {
+        session_save(active_session);
+        session_load(session);
+        active_session = session;
+    }
+
+    return true;
+}
+
+bool sm_session_free(sm_session_t *session)
+{
+    sm_session_t **link;
+
+    if (session == NULL || session == active_session)
+        return false;
+
+    for (link = &sessions; *link; link = &(*link)->next) {
+        if (*link == session) {
+            *link = session->next;
+            session_free_contents(session);
+            free(session);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool undo_enabled(void)
+{
+    return undo_is_enabled;
+}
+
+static size_t undo_entry_bytes(const undo_entry_t *entry)
+{
+    if (entry->pack) {
+        return match_pack_size(entry->pack);
+    }
+
+    return entry->matches ? entry->matches->bytes_allocated : 0;
+}
+
+/* Keep the newest entry in any case and as many older ones as the limit allows */
+static void undo_apply_limit(void)
+{
+    undo_entry_t *entry = active_session->undo;
+    size_t total_bytes = undo_entry_bytes(entry);
+
+    for ( ; entry->next; entry = entry->next) {
+        total_bytes += undo_entry_bytes(entry->next);
+
+        if (total_bytes > UNDO_MAX_BYTES) {
+            free_undo_entries(entry->next);
+            entry->next = NULL;
+            break;
+        }
+    }
+}
+
+bool undo_push(globals_t *vars)
+{
+    undo_entry_t *entry = malloc(sizeof(*entry));
+
+    if (entry == NULL)
+        return false;
+
+    entry->matches = vars->matches;
+    entry->pack = NULL;
+    entry->num_matches = vars->num_matches;
+    entry->next = active_session->undo;
+    active_session->undo = entry;
+
+    vars->matches = NULL;
+    vars->num_matches = 0;
+
+    return true;
+}
+
+void undo_read_start(void)
+{
+    undo_entry_t *entry = active_session->undo;
+
+    if ((entry->pack = match_pack_start(entry->matches)) != NULL)
+        /* It belongs to the pack now. */
+        entry->matches = NULL;
+    else
+        undo_apply_limit();
+}
+
+void undo_read_until(const void *position)
+{
+    undo_entry_t *entry = active_session->undo;
+
+    if (entry->pack) {
+        match_pack_advance(entry->pack, position);
+
+        /* Make room as early as possible; not only at the end of the scan. */
+        undo_apply_limit();
+    }
+}
+
+void undo_read_end(void)
+{
+    undo_entry_t *entry = active_session->undo;
+
+    if (entry->pack) {
+        match_pack_finish(entry->pack);
+    }
+
+    undo_apply_limit();
+}
+
+bool undo_pop(globals_t *vars)
+{
+    undo_entry_t *entry = active_session->undo;
+
+    if (entry == NULL) {
+        return false;
+    }
+
+    if (entry->pack) {
+        matches_and_old_values_array *matches = match_pack_restore(entry->pack, &vars->matches);
+
+        if (matches == NULL) {
+            show_error("could not allocate match array\n");
+            return false;
+        }
+        vars->matches = matches;
+    } else {
+        free(vars->matches);
+        vars->matches = entry->matches;
+    }
+    vars->num_matches = entry->num_matches;
+    vars->scan_progress = vars->matches ? MAX_PROGRESS : 0;
+
+    active_session->undo = entry->next;
+    free(entry);
+
+    return true;
+}
+
+void undo_clear(void)
+{
+    free_undo_entries(active_session->undo);
+    active_session->undo = NULL;
+}
+
+void sm_set_undo_enabled(bool enabled)
+{
+    undo_is_enabled = enabled;
+
+    /* Without undo the matches are changed in place so that a history
+       which is kept would miss steps once undo is turned on again */
+    if (!enabled) {
+        sm_session_t *session;
+
+        free_undo_entries(default_session.undo);
+        default_session.undo = NULL;
+        for (session = sessions; session; session = session->next) {
+            free_undo_entries(session->undo);
+            session->undo = NULL;
+        }
+    }
+}
+
+size_t sm_get_undo_count(void)
+{
+    const undo_entry_t *entry;
+    size_t count = 0;
+
+    for (entry = active_session->undo; entry; entry = entry->next) {
+        ++count;
+    }
+
+    return count;
+}
+
+bool sm_undo_scan(void)
+{
+    return undo_pop(&sm_globals);
+}
+
+bool sm_is_scanned(void)
+{
+    return sm_globals.matches != NULL;
+}
+
+void sm_read_scanned_values(size_t count, const uint64_t *addresses, const size_t *lengths,
+                            uint8_t *values, bool *found)
+{
+    matches_and_old_values_swath *swath = sm_globals.matches ? sm_globals.matches->swaths : NULL;
+
+    for (size_t i = 0; i < count; values += lengths[i], i++) {
+        uintptr_t start;
+        size_t index;
+
+        found[i] = false;
+
+        /* Go on to the swath with this address. The last one has no bytes. */
+        while (swath && swath->number_of_bytes &&
+               addresses[i] >= (uintptr_t)swath->first_byte_in_child + swath->number_of_bytes)
+            swath = local_address_beyond_last_element(swath);
+        if (swath == NULL || swath->number_of_bytes == 0)
+            continue;
+
+        start = (uintptr_t)swath->first_byte_in_child;
+        if (addresses[i] < start)
+            continue;
+        index = addresses[i] - start;
+        if (lengths[i] > swath->number_of_bytes - index)
+            continue;
+
+        for (size_t j = 0; j < lengths[i]; j++)
+            values[j] = swath->data[index + j].old_value;
+        found[i] = true;
+    }
+}
+
+size_t sm_get_region_read_states(size_t count, uint8_t *states)
+{
+    size_t i = 0;
+
+    for (element_t *np = sm_globals.regions->head; np && i < count; np = np->next, i++)
+        states[i] = ((const region_t *)np->data)->read_state;
+    return sm_globals.regions->size;
+}
 
 /* signal handler - use async-signal safe functions ONLY! */
 static void sighandler(int n)
@@ -200,14 +560,18 @@ bool sm_init(void)
 void sm_cleanup(void)
 {
     /* free any allocated memory used */
-    l_destroy(sm_globals.regions);
     if (sm_globals.commands)
         sm_free_all_completions(sm_globals.commands);
     l_destroy(sm_globals.commands);
+    sm_globals.commands = NULL;
 
-    /* free matches array */
-    if (sm_globals.matches)
-        free(sm_globals.matches);
+    /* free the matches, regions and undo history of every session */
+    sm_session_select(NULL);
+    while (sessions)
+        sm_session_free(sessions);
+    session_save(&default_session);
+    session_free_contents(&default_session);
+    session_load(&default_session);
 
     /* attempt to detach just in case */
     sm_detach(sm_globals.target);
